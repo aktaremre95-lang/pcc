@@ -77,6 +77,7 @@ button.kpi:hover{border-color:var(--accent)}
 .tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filters select,.filters input,.inline input,.inline select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:38px;max-width:100%}
+.newscat{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:38px;max-width:100%}
 .filters input[type=search]{flex:1;min-width:160px}
 .inline{display:flex;gap:8px;flex-wrap:wrap}
 .inline input.title{flex:1;min-width:180px}
@@ -859,7 +860,7 @@ function vNews(v,d){
   var r=n.data, items=r.items.filter(function(i){ return (!ui.news.src||i.sourceId===ui.news.src)&&(!ui.news.cat||(i.categories||[]).indexOf(ui.news.cat)!==-1)&&(!ui.news.brk||i.breaking); });
   v.appendChild(el('div',{class:'inline'},[el('button',{class:'btn sm'+(ui.news.src?'':' active'),type:'button',onclick:function(){ui.news.src='';render();}},['Tüm kaynaklar'])].concat(r.sources.map(function(s){ return el('button',{class:'btn sm'+(ui.news.src===s.id?' active':''),type:'button',onclick:function(){ui.news.src=s.id;render();}},[s.name]); })).concat([
     el('button',{class:'btn sm'+(ui.news.brk?' active':''),type:'button',onclick:function(){ui.news.brk=!ui.news.brk;render();}},['Son dakika (kaynak etiketli)'])])));
-  if(r.categories.length){ var sel=el('select',{'aria-label':'Kategori',onchange:function(){ui.news.cat=this.value;render();}},[el('option',{value:'',text:'Tüm kategoriler (kaynağın verdiği etiketler)'})].concat(r.categories.map(function(c){return el('option',{value:c,text:c});}))); sel.value=ui.news.cat; v.appendChild(sel); }
+  if(r.categories.length){ var sel=el('select',{'aria-label':'Kategori',class:'newscat',onchange:function(){ui.news.cat=this.value;render();}},[el('option',{value:'',text:'Tüm kategoriler (kaynağın verdiği etiketler)'})].concat(r.categories.map(function(c){return el('option',{value:c,text:c});}))); sel.value=ui.news.cat; v.appendChild(sel); }
   var bad=r.sources.filter(function(s){return s.status==='FAILED'||s.status==='STALE';});
   if(r.state==='UNAVAILABLE') v.appendChild(el('div',{class:'err-box',text:'Hiçbir haber kaynağına şu an erişilemiyor. Gösterilecek gerçek haber yok.'}));
   else if(bad.length) v.appendChild(el('div',{class:'banner',text:bad.length+' kaynakta sorun var: '+bad.map(function(s){return s.name;}).join(', ')+'. Diğer kaynaklar normal çalışıyor.'}));

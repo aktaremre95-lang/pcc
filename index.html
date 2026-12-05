@@ -69,7 +69,8 @@ button.kpi:hover{border-color:var(--accent)}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 .chip:hover{border-color:var(--accent)}.chip[aria-pressed=true]{background:var(--nav);color:var(--text);border-color:#35507a}
 .chip b{margin-left:5px;color:var(--text)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;position:relative}
+.tab{scroll-snap-align:center}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -110,8 +111,10 @@ body.authed .login{display:none}
   .side-out{display:block}
   .top{gap:8px;padding:10px 14px;flex-wrap:wrap}.top h1{font-size:17px}.top .btn{padding:8px 10px}
   .fresh{order:9;flex-basis:100%;text-align:left;font-size:11px;margin-top:-4px}
-  .side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .2s;width:min(300px,86vw)}
-  .side.open{transform:none;box-shadow:0 0 40px #000a}
+  .side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);visibility:hidden;transition:transform .18s ease-out,visibility 0s linear .18s;width:min(300px,86vw)}
+  .side.open{transform:none;visibility:visible;transition:transform .18s ease-out,visibility 0s;box-shadow:0 0 40px #000a}
+  .tabs{mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+  .cmd .end{flex-basis:100%}
   .menu{display:block}
   .content{padding:14px 14px calc(var(--cmdh) + 28px)}
   .cmdbar{left:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
@@ -123,7 +126,26 @@ body.authed .login{display:none}
   .filters select{flex:1 1 40%;min-width:0}
   .drawer{width:100%}
 }
-@media (prefers-reduced-motion:reduce){.side{transition:none}}
+@media (prefers-reduced-motion:reduce){.side,.side.open{transition:none}}
+.strip{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);background:#16202e;border-radius:10px;padding:7px 10px;font-size:12px;color:var(--muted);line-height:1.4}
+.strip b{color:var(--text);font-weight:600}
+.cmd{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.cmd:first-of-type{border-top:0}
+.cmd .hd{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:flex-start}
+.cmd .tx{flex:1 1 240px;min-width:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmd .end{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cmd .tl{color:var(--muted);font-size:12px;display:grid;gap:2px;overflow-wrap:anywhere}
+.cmd .acts{display:flex;gap:6px;flex-wrap:wrap}
+.res{background:#14202f;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.res .k{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.res.bad{background:#3a2229;border-color:#6b3a42;color:#ffc9c9}
+.res.ask{background:#2d2818;border-color:#6a5a34;color:#f6dc9f}
+.issues{margin:0;padding-left:18px;color:var(--warn);font-size:12px;line-height:1.5}
+.btn.armed{border-color:var(--warn);color:var(--warn)}
+.btn.good{border-color:#2f6b55}.btn.bad{border-color:#6b3a42}
+details.aud summary{cursor:pointer;color:var(--accent);font-size:12px;padding:2px 0}
+details.aud .al{font-size:12px;color:var(--muted);padding:2px 0;overflow-wrap:anywhere}
+html{scroll-padding-bottom:calc(var(--cmdh) + 16px);scroll-padding-top:70px}
 </style>
 </head>
 <body>
@@ -158,7 +180,7 @@ body.authed .login{display:none}
     <label>Module<select id="cmdmod"></select></label>
     <label>Priority<select id="cmdprio"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
     <span class="count" id="cmdcount">0 / 2000</span>
-    <span class="hint" id="cmdhint">Agent automation is NOT enabled: the command is stored in the queue only and will not be processed automatically. Ctrl/⌘+Enter to queue.</span>
+    <span class="hint" id="cmdhint">Stored as “New”. No automatic agent reads the queue: ChatGPT or Claude handle it only when started manually (manual pilot). Status and result appear in AI Command Center. Ctrl/⌘+Enter to queue.</span>
   </div>
   <div class="sr" id="cmdlive" role="status" aria-live="polite"></div>
 </form>
@@ -167,13 +189,16 @@ body.authed .login{display:none}
 <script>
 (function(){
 'use strict';
-var CLIENT_VERSION = '0.6.0';
+var CLIENT_VERSION = '0.7.0';
+var AGENTS = ['ChatGPT','Claude'];
+var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
+var POLL_MS = 20000;
 var ACTIVE = ['Overview','Daily Briefing','DPO & Cruise Recruitment','Daily Action Center','AI Command Center','System Health','Settings'];
 var LATER = ['Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News'];
 var ALL = ACTIVE.slice(0,5).concat(LATER).concat(['System Health','Settings']);
 var CMD_MODULES = ['AI Command Center','Overview','Daily Briefing','DPO & Cruise Recruitment','Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News','Daily Action Center','System Health','Settings'];
 var state = {data:null, view:'Overview', session:null, loadedAt:null, loading:false};
-var ui = {dpoTab:'follow', follow:{group:'all',prio:'',region:'',status:'',role:'',q:'',limit:40}, apps:{status:'',prio:'',sector:'',role:'',q:'',limit:40}, act:{status:'open',prio:''}, cmd:{status:''}, cmdTouched:false};
+var ui = {dpoTab:'follow', follow:{group:'all',prio:'',region:'',status:'',role:'',q:'',limit:40}, apps:{status:'',prio:'',sector:'',role:'',q:'',limit:40}, act:{status:'open',prio:''}, cmd:{status:''}, cmdTouched:false, open:{}};
 var $ = function(id){return document.getElementById(id)};
 
 /* safe DOM builder: text only, never innerHTML with data */
@@ -202,8 +227,20 @@ function ago(iso){
   var h=Math.round(m/60); if(h<48) return h+' h ago'; return Math.round(h/24)+' d ago';
 }
 function hhmm(d){ try{ return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}).format(d)+' Bali'; }catch(e){ return ''; } }
+function fmtTs(s){ s=String(s||''); return /^\d{4}-\d\d-\d\dT\d\d:\d\d.*\+08:00$/.test(s)?s.slice(0,10)+' '+s.slice(11,16)+' Bali':s; }
+function mins(a,b){ var x=Date.parse(a), y=Date.parse(b); return isNaN(x)||isNaN(y)?null:Math.max(0,Math.round((y-x)/60000)); }
 function lc(s){ return String(s==null?'':s).toLowerCase(); }
 function uniq(list,key){ var o={}; list.forEach(function(x){ if(x[key]) o[x[key]]=1; }); return Object.keys(o).sort(); }
+/* Display-only normalisation of region: case/spacing variants share one filter entry; blanks become “Unknown”; the tracker is never changed and the original text stays in each row and in the details. */
+var UNKNOWN_REGION='Unknown (not stated)';
+function rkey(s){ return lc(String(s||'').replace(/\s+/g,' ').trim()); }
+function regionOptions(rows){
+  var cnt={}, hasBlank=false;
+  rows.forEach(function(a){ var k=rkey(a.region); if(!k){ hasBlank=true; return; } var lab=String(a.region).replace(/\s+/g,' ').trim(); (cnt[k]=cnt[k]||{})[lab]=((cnt[k]||{})[lab]||0)+1; });
+  var out=Object.keys(cnt).map(function(k){ var up=function(x){return /[A-Z]/.test(x)?1:0}; var labs=Object.keys(cnt[k]).sort(function(a,b){return cnt[k][b]-cnt[k][a]||up(b)-up(a)||(a<b?-1:a>b?1:0)}); return labs[0]; }).sort(function(a,b){return a.localeCompare(b)});
+  if(hasBlank) out.push(UNKNOWN_REGION); return out;
+}
+function regionMatch(a,sel){ return !sel||(sel===UNKNOWN_REGION?!rkey(a.region):rkey(a.region)===rkey(sel)); }
 function qmatch(q, parts){ var h=lc(parts.join(' ')); return lc(q).split(/\s+/).filter(Boolean).every(function(w){ return h.indexOf(w)!==-1; }); }
 
 var PUBLIC = {api_beginLogin:1, api_login:1};
@@ -291,12 +328,14 @@ function derived(d){
   var open=d.actions.filter(function(a){return a.status==='Open'||a.status==='In progress'});
   var overdue=open.filter(function(a){return a.due_date&&a.due_date<today});
   var dueToday=open.filter(function(a){return a.due_date&&a.due_date===today});
-  var queued=d.commands.filter(function(c){return c.status==='New'});
+  var cm=d.commands||[];
+  var queued=cm.filter(function(c){return c.status==='New'}), running=cm.filter(function(c){return c.status==='In progress'}), awaiting=cm.filter(function(c){return c.status==='Awaiting approval'});
+  var attention=cm.filter(function(c){return (c.issues&&c.issues.length)||c.stale||c.status==='Failed'});
   var bad=d.health.filter(function(h){return h.status==='ERROR'}), warn=d.health.filter(function(h){return h.status==='WARN'});
   var rec=d.recorded||[], lastRec=rec.map(function(r){return r.last_check}).filter(Boolean).sort().pop()||'';
-  var agents=(d.integrations||[]).filter(function(i){return /agent/i.test(i.direction)||/scheduled run/i.test(i.name)});
-  var agentsOn=agents.filter(function(i){return /^(ENABLED|ACTIVE|LIVE)$/i.test(i.access)||/^(ENABLED|ACTIVE|LIVE)$/i.test(i.status)});
-  return {dc:dc,open:open,overdue:overdue,dueToday:dueToday,queued:queued,bad:bad,warn:warn,lastRec:lastRec,agents:agents,agentsOn:agentsOn,
+  var as=d.agentStatus||{automated:'NOT_ENABLED',pcc:[],standalone:[],data:[],pilot:{}};
+  return {dc:dc,open:open,overdue:overdue,dueToday:dueToday,queued:queued,running:running,awaiting:awaiting,attention:attention,inflight:queued.length+running.length+awaiting.length,
+    bad:bad,warn:warn,lastRec:lastRec,as:as,
     dpoDue:(dc.overdue||0)+(dc.due||0), blocked:dc.blocked||0, actionable:dc.actionable||0};
 }
 function fresh(){
@@ -309,7 +348,7 @@ function fresh(){
 function nav(){
   var s=$('side'); s.textContent=''; var d=state.data, x=d?derived(d):null;
   var counts={'DPO & Cruise Recruitment':x&&x.dpoDue?[x.dpoDue,'err']:null,'Daily Action Center':x&&(x.overdue.length+x.dueToday.length)?[x.overdue.length+x.dueToday.length,'err']:(x&&x.open.length?[x.open.length,'n']:null),
-    'AI Command Center':x&&x.queued.length?[x.queued.length,'n']:null,'System Health':x&&(x.bad.length+x.warn.length)?[x.bad.length+x.warn.length,'err']:null};
+    'AI Command Center':x&&x.awaiting.length?[x.awaiting.length,'err']:(x&&x.inflight?[x.inflight,'n']:null),'System Health':x&&(x.bad.length+x.warn.length)?[x.bad.length+x.warn.length,'err']:null};
   s.appendChild(el('div',{class:'brand'},['PCC — Master Control',el('small',{text:'Personal Command Center'})]));
   function btn(m,off){
     var c=counts[m];
@@ -330,15 +369,18 @@ function go(m){
   window.scrollTo(0,0);
 }
 
-function load(){
+function load(quiet){
   if(state.loading) return Promise.resolve();
-  state.loading=true; $('refresh').disabled=true;
+  quiet=quiet===true;
+  state.loading=true; if(!quiet) $('refresh').disabled=true;
   if(!state.data){ $('view').textContent=''; $('view').appendChild(el('div',{class:'empty',text:'Loading…'})); }
   return call('api_bootstrap').then(function(d){
     if(!d||!d.ok) throw new Error((d&&d.error)||'Unknown error');
-    setData(d); render();
+    var sig=JSON.stringify([d.commands,d.queue,d.pilot,d.health,d.actions]), changed=sig!==state.sig; state.sig=sig;
+    setData(d); if(!quiet||changed) render();
   }).catch(function(e){
     if(e.message==='AUTH') return;
+    if(quiet) return;
     if(state.data){ toast('Refresh failed: '+e.message+' — showing the previous data'); return; }
     $('view').textContent=''; $('view').appendChild(el('div',{class:'err-box',text:'Could not load data: '+e.message}));
   }).then(function(){ state.loading=false; $('refresh').disabled=false; });
@@ -357,24 +399,29 @@ function prioTone(p){ return p==='P1'?'err':p==='P2'?'warn':'mute'; }
 function statusTone(s){
   var u=String(s).toUpperCase();
   if(u==='BOUNCED'||u==='REJECTED'||/RED/.test(u)||u==='ERROR'||u==='FAILED') return 'err';
+  if(u==='AWAITING APPROVAL'||u==='APPROVED') return 'warn';
+  if(u==='CANCELLED'||u==='NOT_ENABLED') return 'mute';
   if(u==='NEEDS_VERIFICATION'||u==='WAIT_DUE'||u==='PORTAL_REQUIRED') return 'warn';
   if(u==='REPLIED'||u==='DONE'||u==='OK') return 'ok';
   if(u==='SENT'||u==='READY_FOR_DRAFT'||u==='DRAFT_CREATED'||u==='NEW'||u==='OPEN'||u==='IN PROGRESS') return 'info';
   if(s==='Reddedildi') return 'err'; if(s==='Gönderildi') return 'info'; if(/yan[ıi]t/i.test(s)) return 'ok';
   return 'mute';
 }
-function healthTone(s){ return {OK:'ok',ERROR:'err',WARN:'warn',STALE:'warn',NOT_CHECKED:'mute',UNKNOWN:'mute'}[s]||'mute'; }
-function agentBanner(d){
-  var x=derived(d);
-  if(!x.agents.length) return el('div',{class:'banner',text:'Agent integrations: no registry entries were found, so nothing is assumed to be active. Queued commands are stored only.'});
-  if(x.agentsOn.length) return el('div',{class:'banner',text:'Registry shows '+x.agentsOn.length+' agent integration(s) ENABLED. Status is read from the Integration Registry and has not been verified end-to-end by this dashboard.'});
-  return el('div',{class:'banner'},[el('b',{text:'Agent automation: NOT ENABLED. '}),'ChatGPT and Claude scheduled runs are registered but switched off. Commands you queue are stored in Master Control only — nothing reads or executes them automatically, and no run schedule is verified.']);
+function healthTone(s){ return {OK:'ok',ERROR:'err',WARN:'warn',STALE:'warn',NOT_ENABLED:'mute',NOT_CHECKED:'mute',UNKNOWN:'mute'}[s]||'mute'; }
+/** Compact, non-blocking status of the PCC<->agent link. Standalone schedules are NOT part of this and are never described as on or off. */
+function agentStrip(d){
+  var a=d.agentStatus, p=d.pilot||{};
+  if(!a) return el('div',{class:'strip'},['Agent integration status unavailable.']);
+  var kids=[pill(a.automated==='ENABLED'?'Automated agents: ENABLED per registry':'Automated agents: NOT ENABLED',a.automated==='ENABLED'?'warn':'mute')];
+  AGENTS.forEach(function(g){ var n=(p[g]&&p[g].verified)||0; kids.push(pill(g+' manual pilot: '+n+' verified',n?'ok':'mute')); });
+  kids.push(el('span',{text:'Standalone agent schedules are separate and not managed or verified by PCC.'}));
+  return el('div',{class:'strip',role:'note'},kids);
 }
 function dpoFollowRow(a, onOpen){
   var g=GROUPS[a.group]||GROUPS.other;
   return el('div',{class:'row click',role:'button',tabindex:'0',onclick:function(){onOpen(a)},onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onOpen(a);} }},[
     pill(a.priority||'—',prioTone(a.priority)),
-    el('div',{class:'grow'},[el('div',{class:'t',text:a.company+(a.role?' — '+a.role:'')}),el('div',{class:'m',text:[a.region,a.followUp?'follow-up '+a.followUp:'no follow-up date',a.owner].filter(Boolean).join(' · ')})]),
+    el('div',{class:'grow'},[el('div',{class:'t',text:a.company+(a.role?' — '+a.role:'')}),el('div',{class:'m',text:[a.region||'region not stated',a.followUp?'follow-up '+a.followUp:'no follow-up date',a.owner].filter(Boolean).join(' · ')})]),
     el('div',{class:'end'},[pill(g[0],g[1]),pill(a.status||'—',statusTone(a.status))])]);
 }
 function kvTable(rows){ return el('table',{class:'kv'},rows.filter(function(r){return r[1]!==''&&r[1]!=null}).map(function(r){ return el('tr',null,[el('td',{text:r[0]}),el('td',{text:String(r[1])})]); })); }
@@ -398,10 +445,10 @@ function closeDrawer(){
 }
 function detailFollow(a){
   var g=GROUPS[a.group]||GROUPS.other;
-  openDrawer(a.company, a.role, [['Category',g[0]],['Status',a.status],['Priority',a.priority],['Follow-up date',a.followUp],['Region',a.region],['Action type',a.actionType],['Source',a.source],['Owner',a.owner],['Last updated in tracker',a.updated],['Why / questions to ask',a.why],['Note',a.note],['Action ID',a.id]]);
+  openDrawer(a.company, a.role, [['Category',g[0]],['Status',a.status],['Priority',a.priority],['Follow-up date',a.followUp],['Region (as written in tracker)',a.region||'(blank)'],['Action type',a.actionType],['Source',a.source],['Owner',a.owner],['Last updated in tracker',a.updated],['Why / questions to ask',a.why],['Note',a.note],['Action ID',a.id]]);
 }
 function detailApp(a){
-  openDrawer(a.company, a.role, [['Status',a.status],['Reply signal',a.signal],['Priority',a.priority],['Sector',a.sector],['Role group (auto)',a.roleGroup],['First contact',a.first],['Last contact',a.last],['Next step',a.next],['Follow-up date',a.followUp],['Note',a.note]]);
+  openDrawer(a.company, a.role, [['Status',a.status],['Reply signal',a.signal],['Priority',a.priority],['Sector',a.sector],['Role group (automatic guess; original role above)',a.roleGroup],['First contact',a.first],['Last contact',a.last],['Next step',a.next],['Follow-up date',a.followUp],['Note',a.note]]);
 }
 function select(label, opts, val, onch){
   var s=el('select',{'aria-label':label},[el('option',{value:'',text:label+': all'})].concat(opts.map(function(o){ return el('option',{value:o,text:o}); })));
@@ -414,7 +461,7 @@ function searchBox(val, ph, onch){
 /* ---------- Overview ---------- */
 function vOverview(v,d){
   var x=derived(d), dpo=d.dpo;
-  v.appendChild(agentBanner(d));
+  v.appendChild(agentStrip(d));
   if(d.errors&&d.errors.length) v.appendChild(el('div',{class:'err-box',text:d.errors.join(' | ')}));
   var sysVal = x.bad.length ? x.bad.length+' issue'+(x.bad.length>1?'s':'') : (x.warn.length ? x.warn.length+' warning' : 'OK');
   var recTxt = x.lastRec ? 'last recorded check '+ago(x.lastRec) : 'no recorded health check yet';
@@ -422,7 +469,7 @@ function vOverview(v,d){
     kpi('My actions open',x.open.length,x.overdue.length?x.overdue.length+' overdue · '+x.dueToday.length+' due today':(x.dueToday.length?x.dueToday.length+' due today':'none overdue'),x.overdue.length?'err':'',function(){go('Daily Action Center')}),
     kpi('DPO follow-ups due',dpo?x.dpoDue:'—',dpo?((x.dc.overdue||0)+' overdue · '+(x.dc.due||0)+' due today'):'DPO tracker not read',x.dc.overdue?'err':(x.dpoDue?'warn':''),function(){ ui.dpoTab='follow'; ui.follow.group=(x.dc.overdue?'overdue':(x.dc.due?'due':'all')); go('DPO & Cruise Recruitment'); }),
     kpi('DPO blocked / verify',dpo?x.blocked:'—',dpo?'bounced, needs verification, portal':'DPO tracker not read',x.blocked?'warn':'',function(){ ui.dpoTab='follow'; ui.follow.group='blocked'; go('DPO & Cruise Recruitment'); }),
-    kpi('Commands queued',x.queued.length,'stored only — not processed (agents off)','',function(){go('AI Command Center')}),
+    kpi('AI commands in flight',x.inflight,x.awaiting.length?x.awaiting.length+' awaiting YOUR approval · '+x.queued.length+' new · '+x.running.length+' in progress':x.queued.length+' new · '+x.running.length+' in progress'+(x.attention.length?' · '+x.attention.length+' need attention':''),x.awaiting.length?'warn':(x.attention.length?'warn':''),function(){ ui.cmd.status=x.awaiting.length?'Awaiting approval':''; go('AI Command Center'); }),
     kpi('System status',sysVal,x.bad.length||x.warn.length?'see System Health':'live checks passed · '+recTxt,x.bad.length?'err':(x.warn.length?'warn':'ok'),function(){go('System Health')})
   ]));
   var two=el('div',{class:'two'});
@@ -433,12 +480,20 @@ function vOverview(v,d){
   two.appendChild(card('DPO — blocked / needs verification',blk.length?blk.map(function(a){return dpoFollowRow(a,detailFollow)}):[el('div',{class:'empty',text:dpo?'No blocked rows.':'DPO tracker could not be read.'})]));
   var top=x.open.slice().sort(function(a,b){ var ao=a.due_date&&a.due_date<d.today?0:1, bo=b.due_date&&b.due_date<d.today?0:1; return ao-bo||String(a.priority).localeCompare(String(b.priority))||String(a.due_date||'9').localeCompare(String(b.due_date||'9')); }).slice(0,5);
   two.appendChild(card('Daily priorities (my actions)',top.length?top.map(actionRow):[el('div',{class:'empty',text:'No open actions. Add one in Daily Action Center.'})]));
+  var resp=(d.commands||[]).filter(function(c){return c.status==='Done'||c.status==='Failed'||c.status==='Awaiting approval'}).sort(function(a,b){return String(b.updated_at).localeCompare(String(a.updated_at))}).slice(0,3);
+  var respCard=card('Latest agent responses',resp.length?resp.map(function(c){
+    return el('div',{class:'row click',role:'button',tabindex:'0',onclick:function(){ ui.open[c.command_id]=true; ui.cmd.status=''; go('AI Command Center'); },onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ui.open[c.command_id]=true; go('AI Command Center'); } }},[
+      el('div',{class:'grow'},[el('div',{class:'t',text:(c.test?'[TEST] ':'')+c.command_text.slice(0,110)}),el('div',{class:'m',text:c.assigned_agent+' · '+fmtTs(c.updated_at)+' · '+(c.status==='Awaiting approval'?c.approval_request.slice(0,140):(c.status==='Failed'?c.error.slice(0,140):c.result_summary.slice(0,160)))})]),
+      el('div',{class:'end'},[c.evidence==='VERIFIED'?pill('verified','ok'):null,pill(c.status,statusTone(c.status))])]);
+  }):[el('div',{class:'empty',text:'No agent has answered a command yet. Submit one with the command bar below; the response appears here once the agent writes it.'})]);
   two.appendChild(card('Data sources & freshness',[kvTable([
     ['Master Control (actions, commands)','live — read at '+hhmm(state.loadedAt)],
     ['DPO tracker',dpo?'read-only — read at '+hhmm(state.loadedAt)+(dpo.latestUpdate?'; newest row update '+dpo.latestUpdate:''):'NOT read: '+(d.errors.filter(function(e){return /^DPO/.test(e)})[0]||'unknown error')],
     ['DPO counts vs tracker totals',dpo?reconText(dpo.reconcile):'—'],
-    ['Agent runs','not enabled — no verified schedule'],
+    ['PCC ↔ agents',x.as.automated==='ENABLED'?'automated ENABLED per registry':'automated NOT_ENABLED · manual pilot verified: '+AGENTS.map(function(g){return g+' '+(((d.pilot||{})[g]||{}).verified||0)}).join(', ')],
+    ['Standalone agent schedules','outside PCC — not managed or verified here'],
     ['Daily briefing',d.briefing?'last entry '+(d.briefing.date||'?')+' by '+(d.briefing.agent||'?'):'none written yet']])]));
+  two.insertBefore(respCard,two.firstChild);
   v.appendChild(two);
 }
 function reconText(r){
@@ -449,7 +504,7 @@ function reconText(r){
 /* ---------- Daily Briefing ---------- */
 function vBriefing(v,d){
   var b=d.briefing;
-  v.appendChild(agentBanner(d));
+  v.appendChild(agentStrip(d));
   if(!b) return v.appendChild(card('Daily Briefing',[el('div',{class:'empty',text:'No briefing has been written. Briefings come only from the “Daily Briefings” tab, which agents fill once their runs are enabled. Nothing is generated or simulated here.'})]));
   v.appendChild(card('Daily Briefing',[el('div',{class:'brief'},[
     el('p',{class:'note',text:b.date+' · '+b.agent+' · '+b.language}),
@@ -467,6 +522,7 @@ function vDpo(v,d){
     return el('button',{class:'tab',role:'tab',type:'button','aria-selected':ui.dpoTab===t[0]?'true':'false',onclick:function(){ ui.dpoTab=t[0]; render(); }},[t[1]]);
   }));
   v.appendChild(bar); v.appendChild(body);
+  setTimeout(function(){ var sel=bar.querySelector('[aria-selected=true]'); if(sel&&sel.scrollIntoView) try{ sel.scrollIntoView({inline:'nearest',block:'nearest'}); }catch(e){} },0);
   if(ui.dpoTab==='apps') dpoApps(body,d); else if(ui.dpoTab==='sum') dpoSummary(body,d); else dpoFollow(body,d);
 }
 function dpoFollow(body,d){
@@ -478,12 +534,12 @@ function dpoFollow(body,d){
   function draw(){ Array.prototype.forEach.call(chips.children,function(c){ c.setAttribute('aria-pressed',c.dataset.key===f.group?'true':'false'); }); }
   filt.appendChild(searchBox(f.q,'Search company, role, region…',function(x){ f.q=x; f.limit=40; update(); }));
   filt.appendChild(select('Priority',['P1','P2','P3'],f.prio,function(x){ f.prio=x; f.limit=40; update(); }));
-  filt.appendChild(select('Region',uniq(rows,'region'),f.region,function(x){ f.region=x; f.limit=40; update(); }));
+  filt.appendChild(select('Region',regionOptions(rows),f.region,function(x){ f.region=x; f.limit=40; update(); }));
   filt.appendChild(select('Status',uniq(rows,'status'),f.status,function(x){ f.status=x; f.limit=40; update(); }));
   filt.appendChild(select('Role group',uniq(rows,'roleGroup'),f.role,function(x){ f.role=x; f.limit=40; update(); }));
   body.appendChild(chips); body.appendChild(filt); body.appendChild(info); body.appendChild(list);
   function update(){
-    var m=rows.filter(function(a){ return (f.group==='all'||a.group===f.group)&&(!f.prio||a.priority===f.prio)&&(!f.region||a.region===f.region)&&(!f.status||a.status===f.status)&&(!f.role||a.roleGroup===f.role)&&(!f.q||qmatch(f.q,[a.company,a.role,a.region,a.status,a.id])); });
+    var m=rows.filter(function(a){ return (f.group==='all'||a.group===f.group)&&(!f.prio||a.priority===f.prio)&&regionMatch(a,f.region)&&(!f.status||a.status===f.status)&&(!f.role||a.roleGroup===f.role)&&(!f.q||qmatch(f.q,[a.company,a.role,a.region,a.status,a.id])); });
     list.textContent=''; info.textContent='Showing '+Math.min(m.length,f.limit)+' of '+m.length+' matching ('+rows.length+' in tracker queue). Click a row for read-only details.';
     var c=el('section',{class:'card'});
     if(!m.length){ c.appendChild(el('div',{class:'empty',text:'No follow-ups match these filters.'})); c.appendChild(el('button',{class:'btn sm',type:'button',onclick:function(){ ui.follow={group:'all',prio:'',region:'',status:'',role:'',q:'',limit:40}; render(); }},['Clear filters'])); }
@@ -578,30 +634,88 @@ function vActions(v,d){
 
 /* ---------- AI Command Center ---------- */
 function safeLink(u){ return /^https:\/\/(docs|drive)\.google\.com\//.test(String(u||'')); }
+function twoStep(label, cls, run){
+  var b=el('button',{class:'btn sm '+(cls||''),type:'button'},[label]), armed=false, h;
+  b.addEventListener('click',function(){
+    if(!armed){ armed=true; b.textContent='Confirm: '+label; b.classList.add('armed'); h=setTimeout(function(){ armed=false; b.textContent=label; b.classList.remove('armed'); },5000); return; }
+    clearTimeout(h); b.disabled=true; run(b);
+  });
+  return b;
+}
+/** Owner-side lifecycle action. `from` is the status the owner saw: the server refuses if the row changed meanwhile. */
+function ownerAct(c,to){
+  return function(b){
+    call('api_setCommandStatus',c.command_id,to,c.status).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:c.command_id+' → '+to); return load(); })
+      .catch(function(e){ b.disabled=false; toast('Not changed: '+e.message); if(/changed in the meantime/.test(e.message)) load(true); });
+  };
+}
+function accessPill(i){
+  var a=String(i.access||'').toUpperCase(), st=String(i.status||'').toUpperCase();
+  if(/^(ENABLED|ACTIVE|LIVE)$/.test(a)||/^(ENABLED|LIVE)$/.test(st)) return pill((i.access||i.status)+(a==='READ_ONLY'?'':''),'warn');
+  if(st==='ACTIVE_READ_ONLY') return pill('ACTIVE · READ-ONLY','ok');
+  if(a==='NOT_ENABLED') return pill('NOT ENABLED','mute');
+  if(a==='NOT_MANAGED_BY_PCC') return pill('NOT MANAGED BY PCC','mute');
+  return pill(i.access||i.status||'—','mute');
+}
+function integrationsCard(d){
+  var as=d.agentStatus||{pcc:[],standalone:[],data:[]}, p=d.pilot||{};
+  function row(i,extra){ return el('div',{class:'row'},[accessPill(i),el('div',{class:'grow'},[el('div',{class:'t',text:i.name}),el('div',{class:'m',text:[i.direction,'registry status '+(i.status||'?'),i.notes].filter(Boolean).join(' · ')}),extra?el('div',{class:'m',text:extra}):null])]); }
+  var kids=[el('div',{class:'note',text:'1 · PCC ↔ agent command integration (this dashboard’s Command Queue)'})];
+  as.pcc.forEach(function(i){ var e=p[i.owner]; kids.push(row(i,e?'Verified end-to-end runs: '+e.verified+(e.last?' (last '+fmtTs(e.last)+')':'')+(e.inProgress?' · '+e.inProgress+' in progress':'')+(e.awaiting?' · '+e.awaiting+' awaiting approval':'')+(e.failed?' · '+e.failed+' failed':''):'')); });
+  if(!as.pcc.length) kids.push(el('div',{class:'empty',text:'No PCC agent integration registered.'}));
+  kids.push(el('div',{class:'note',text:'2 · Standalone automations (exist outside PCC; their schedule state is NOT managed or verified by this dashboard)'}));
+  as.standalone.forEach(function(i){ kids.push(row(i)); });
+  if(!as.standalone.length) kids.push(el('div',{class:'empty',text:'None registered.'}));
+  kids.push(el('div',{class:'note',text:'3 · Data sources PCC reads'}));
+  as.data.forEach(function(i){ kids.push(row(i)); });
+  return card('Integration status (from the Integration Registry + computed evidence)',kids);
+}
+function cmdRow(c){
+  var ev=c.evidence==='VERIFIED', open=!!ui.open[c.command_id];
+  var dur=c.claimed_at&&c.completed_at?mins(c.claimed_at,c.completed_at):null;
+  var tl=[el('div',{text:c.command_id+' · '+c.module+' → '+c.assigned_agent+' · by '+(c.created_by||'?')}),
+    el('div',{text:'created '+fmtTs(c.created_at)+(c.claimed_at?' · claimed '+fmtTs(c.claimed_at)+' by '+(c.claimed_by||'?')+(c.attempt?' (attempt '+c.attempt+')':''):' · not claimed yet')+(c.completed_at?' · finished '+fmtTs(c.completed_at)+(dur!=null?' ('+dur+' min after claim)':''):'')+(c.updated_at&&c.updated_at!==c.created_at?' · updated '+fmtTs(c.updated_at):'')})];
+  if(c.status==='New') tl.push(el('div',{text:'Waiting for '+c.assigned_agent+'. Nothing processes this automatically; the agent picks it up only when started manually.'}));
+  var body=[el('div',{class:'hd'},[pill(c.priority,prioTone(c.priority)),el('div',{class:'tx',text:c.command_text}),
+    el('div',{class:'end'},[c.test?pill('TEST','mute'):null,ev?pill('verified end-to-end','ok'):null,c.stale?pill('stale '+c.stale_minutes+' min','warn'):null,pill(c.status,statusTone(c.status))])]),
+    el('div',{class:'tl'},tl)];
+  if(c.status==='Awaiting approval') body.push(el('div',{class:'res ask'},[el('span',{class:'k',text:'Approval requested by '+(c.claimed_by||'agent')+' — nothing is done until you approve'}),c.approval_request||'(no request text)']));
+  if(c.result_summary) body.push(el('div',{class:'res'},[el('span',{class:'k',text:'Result from '+(c.claimed_by||c.assigned_agent)}),c.result_summary]));
+  if(c.result_link) body.push(safeLink(c.result_link)?el('div',{class:'tl'},[el('a',{class:'lnk',href:c.result_link,target:'_blank',rel:'noopener noreferrer',text:'Open linked output document'})]):el('div',{class:'tl',text:'A result link is present but is not a Google Docs/Drive URL, so it is not shown.'}));
+  if(c.error) body.push(el('div',{class:'res bad'},[el('span',{class:'k',text:'Error'}),c.error]));
+  if(c.issues&&c.issues.length) body.push(el('ul',{class:'issues','aria-label':'Integrity findings'},c.issues.map(function(i){ return el('li',{text:i}); })));
+  var acts=[];
+  if(c.status==='Awaiting approval'){ acts.push(twoStep('Approve','good',ownerAct(c,'Approved'))); acts.push(twoStep('Reject','bad',ownerAct(c,'Rejected'))); }
+  if(c.status==='New'||c.status==='Awaiting approval'||c.status==='Approved') acts.push(el('button',{class:'btn sm',type:'button',onclick:function(ev){ var b=ev.target; b.disabled=true; ownerAct(c,'Cancelled')(b); }},['Cancel']));
+  if(c.stale) acts.push(twoStep('Mark failed (stale claim)','bad',ownerAct(c,'Failed')));
+  if(c.status==='Failed') acts.push(twoStep('Requeue as New','',ownerAct(c,'New')));
+  if(acts.length) body.push(el('div',{class:'acts'},acts));
+  var aud=el('details',{class:'aud'},[el('summary',{text:'Audit evidence ('+(c.audit||[]).length+' entries for this command)'})]);
+  if(open) aud.setAttribute('open','');
+  aud.addEventListener('toggle',function(){ ui.open[c.command_id]=aud.open; });
+  (c.audit||[]).forEach(function(a){ aud.appendChild(el('div',{class:'al',text:fmtTs(a.ts)+' · '+a.actor+' · '+a.action+' · '+a.result+(a.detail?' · '+a.detail:'')})); });
+  if(!(c.audit||[]).length) aud.appendChild(el('div',{class:'al',text:'No Audit Log entry mentions this command yet (agents must write their own).'}));
+  body.push(aud);
+  var n=el('div',{class:'cmd','data-id':c.command_id,'data-status':c.status},body); return n;
+}
 function vCommands(v,d){
-  v.appendChild(agentBanner(d));
-  var x=derived(d), regs=x.agents;
-  v.appendChild(card('Agent integrations (per Integration Registry)',regs.length?regs.map(function(i){
-    var on=/^(ENABLED|ACTIVE|LIVE)$/i.test(i.access)||/^(ENABLED|ACTIVE|LIVE)$/i.test(i.status);
-    return el('div',{class:'row'},[pill(on?'ENABLED':'NOT ENABLED',on?'warn':'mute'),el('div',{class:'grow'},[el('div',{class:'t',text:i.name}),el('div',{class:'m',text:i.direction+' · owner '+i.owner+(i.notes?' · '+i.notes:'')})])]);
-  }):[el('div',{class:'empty',text:'No agent integrations registered.'})]));
-  v.appendChild(el('div',{class:'note',text:'Status lifecycle: New (stored by you) → agent-owned states such as Claimed/Done are written by an enabled agent only. In this release the only change you can make is to cancel a command that is still New. Stored commands carry timestamps, the verified e-mail of who queued them, and any result link an agent adds.'}));
-  var sts=['New','Cancelled','Done']; var other=uniq(d.commands,'status').filter(function(s){return sts.indexOf(s)===-1}); sts=sts.concat(other);
+  v.appendChild(agentStrip(d));
+  var x=derived(d), q=d.queue||{total:0,byStatus:{},withIssues:0,stale:0};
+  if(d.queue&&!d.queue.lifecycleReady) v.appendChild(el('div',{class:'err-box',text:'The Command Queue sheet lacks the lifecycle columns. Agent lifecycle is disabled until they are added (see the migration step).'}));
+  var lifeNote=el('div',{class:'note',text:'Lifecycle: New → In progress (agent claims it) → Done / Failed, or → Awaiting approval → you Approve/Reject. Agents write their own steps and audit rows in the Master Control sheet; you can cancel New/awaiting/approved commands, approve or reject requests, fail a stale claim (>'+(q.staleMinutes||120)+' min) or requeue a failed one. “Verified end-to-end” is computed, never typed: status Done + consistent timestamps + result text + an Audit Log row by the claiming agent. The list refreshes every '+(POLL_MS/1000)+' s while this page is open.'});
   var f=ui.cmd, chips=el('div',{class:'chips',role:'group','aria-label':'Filter commands'}), list=el('div');
   function chip(key,label,n){ var b=el('button',{class:'chip',type:'button','aria-pressed':f.status===key?'true':'false',onclick:function(){ f.status=key; Array.prototype.forEach.call(chips.children,function(k){ k.setAttribute('aria-pressed',k.dataset.key===f.status?'true':'false'); }); update(); }},[label,el('b',{text:String(n)})]); b.dataset.key=key; return b; }
-  chips.appendChild(chip('','All',d.commands.length)); sts.forEach(function(s){ var n=d.commands.filter(function(c){return c.status===s}).length; if(n||s==='New') chips.appendChild(chip(s,s,n)); });
-  v.appendChild(chips); v.appendChild(list);
+  var by=q.byStatus||{};
+  chips.appendChild(chip('','All',d.commands.length));
+  if(x.attention.length) chips.appendChild(chip('_attn','Needs attention',x.attention.length));
+  CQ_STATUSES.forEach(function(st){ var n=d.commands.filter(function(c){return c.status===st}).length; if(n||st==='New') chips.appendChild(chip(st,st,n)); });
+  var extra=d.commands.filter(function(c){return CQ_STATUSES.indexOf(c.status)===-1}); if(extra.length) chips.appendChild(chip('_unk','Unknown status',extra.length));
+  var info=el('details',{class:'aud',id:'intinfo'},[el('summary',{text:'Integration status, lifecycle rules and evidence definition'}),integrationsCard(d),lifeNote]);
+  if(ui.intOpen) info.setAttribute('open',''); info.addEventListener('toggle',function(){ ui.intOpen=info.open; });
+  v.appendChild(chips); v.appendChild(list); v.appendChild(info);
   function update(){
-    var m=d.commands.filter(function(c){ return !f.status||c.status===f.status; });
-    list.textContent=''; list.appendChild(card('Command queue ('+m.length+' of latest '+d.commands.length+')',m.length?m.map(function(c){
-      var cancel=c.status==='New'?el('button',{class:'btn sm',type:'button',onclick:function(ev){ var b=ev.target; b.disabled=true; call('api_setCommandStatus',c.command_id,'Cancelled').then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Cancelled '+c.command_id); return load(); }).catch(function(e){ b.disabled=false; toast('Error: '+e.message); }); }},['Cancel']):null;
-      return el('div',{class:'row'},[pill(c.priority,prioTone(c.priority)),el('div',{class:'grow'},[el('div',{class:'t',text:c.command_text}),
-        el('div',{class:'m',text:c.command_id+' · '+c.module+' → '+c.assigned_agent+' · by '+(c.created_by||'?')}),
-        el('div',{class:'m',text:'created '+c.created_at+(c.updated_at&&c.updated_at!==c.created_at?' · updated '+c.updated_at:'')+(c.status==='New'?' · stored only, not processed':'')}),
-        c.result_summary?el('div',{class:'m',text:'Result: '+c.result_summary}):null,
-        c.result_link?(safeLink(c.result_link)?el('div',{class:'m'},[el('a',{class:'lnk',href:c.result_link,target:'_blank',rel:'noopener noreferrer',text:'Result link'})]):el('div',{class:'m',text:'Result link present (not a Google Drive/Docs URL, not shown)'})):null]),
-        el('div',{class:'end'},[pill(c.status,statusTone(c.status)),cancel])]);
-    }):[el('div',{class:'empty',text:'No commands in this filter. Use the command bar below.'})]));
+    var m=d.commands.filter(function(c){ return !f.status||(f.status==='_attn'?x.attention.indexOf(c)!==-1:(f.status==='_unk'?CQ_STATUSES.indexOf(c.status)===-1:c.status===f.status)); });
+    list.textContent=''; list.appendChild(card('Command queue ('+m.length+' of latest '+d.commands.length+(q.total>d.commands.length?'; '+q.total+' in sheet':'')+')',m.length?m.map(cmdRow):[el('div',{class:'empty',text:'No commands in this filter. Use the command bar below.'})]));
   }
   update();
 }
@@ -614,16 +728,19 @@ function vHealth(v,d){
   v.appendChild(card('Live checks (computed during this page load)',d.health.map(function(h){ return el('div',{class:'row'},[pill(h.status,healthTone(h.status)),el('div',{class:'grow'},[el('div',{class:'t',text:h.component}),el('div',{class:'m',text:h.message})])]); })));
   var rec=d.recorded||[];
   v.appendChild(card('Recorded health check (last time someone clicked “Run health check”)',rec.length?rec.map(function(h){ return el('div',{class:'row'},[pill(h.effective,healthTone(h.effective)),el('div',{class:'grow'},[el('div',{class:'t',text:h.component}),el('div',{class:'m',text:(h.message||'')+(h.last_check?' · checked '+h.last_check+' ('+ago(h.last_check)+')':' · never checked')})])]); }):[el('div',{class:'empty',text:'No recorded rows.'})]));
-  v.appendChild(el('div',{class:'note',text:'NOT_CHECKED = no check has ever been recorded for that row. STALE = the last OK is older than 24 hours. A component is only shown OK when a check really succeeded.'}));
+  v.appendChild(el('div',{class:'note',text:'NOT_ENABLED = a feature that is deliberately switched off (not an error, and not “OK”). NOT_CHECKED = no check has ever been recorded for that row. STALE = the last OK is older than 24 hours. A component is only shown OK when a check really succeeded.'}));
   v.appendChild(featuresCard(d));
 }
 function featuresCard(d){
-  var x=derived(d);
-  var on=[['Google sign-in (3 allow-listed accounts)','verified server-side'],['PCC Master Control database','read/write: commands, actions, audit log, health'],['DPO tracker view','READ-ONLY, redacted'],['Command Queue','storage only — not processed'],['Daily Action Center','create / start / done / cancel / reopen']];
-  var off=[['ChatGPT scheduled run',x.agents.length?'registry: NOT_ENABLED':'not registered'],['Claude scheduled run',x.agents.length?'registry: NOT_ENABLED':'not registered'],['Economy & Markets','later phase'],['Portfolio','later phase'],['Pimo & Bright Discovery Studio','later phase'],['World News & Breaking News','later phase'],['Android APK','roadmap only']];
-  if(x.agentsOn.length) off=off.filter(function(o){return !/scheduled run/.test(o[0])});
+  var x=derived(d), p=d.pilot||{};
+  var on=[['Google sign-in (3 allow-listed accounts)','verified server-side'],['PCC Master Control database','read/write: commands, actions, audit log, health'],['DPO tracker view','READ-ONLY, redacted'],['Command lifecycle','New → In progress → Done / Failed / Awaiting approval; statuses, claims, results, errors, approvals, audit evidence'],['Daily Action Center','create / start / done / cancel / reopen']];
+  var pil=AGENTS.map(function(g){ var n=(p[g]&&p[g].verified)||0; return [g+' ↔ PCC manual pilot', n+' verified end-to-end run(s) (computed from the queue)'+(x.as.automated==='ENABLED'?'':' · automated reading NOT_ENABLED')]; });
+  var off=[['Automated agent consumption of the queue',x.as.automated==='ENABLED'?'registry marks it ENABLED (unverified)':'NOT_ENABLED — manual pilot only'],['Economy & Markets','later phase'],['Portfolio','later phase'],['Pimo & Bright Discovery Studio','later phase'],['World News & Breaking News','later phase'],['Android APK','roadmap only']];
+  var sa=(x.as.standalone||[]).map(function(i){ return [i.name,'standalone automation outside PCC — schedule state not managed or verified here']; });
   var two=el('div',{class:'two'});
   two.appendChild(card('Active in v'+CLIENT_VERSION,on.map(function(o){ return el('div',{class:'row'},[pill('ACTIVE','ok'),el('div',{class:'grow'},[el('div',{class:'t',text:o[0]}),el('div',{class:'m',text:o[1]})])]); })));
+  two.appendChild(card('Agent link (manual pilot)',pil.map(function(o){ return el('div',{class:'row'},[pill('MANUAL','info'),el('div',{class:'grow'},[el('div',{class:'t',text:o[0]}),el('div',{class:'m',text:o[1]})])]); })));
+  if(sa.length) two.appendChild(card('Outside PCC (not managed here)',sa.map(function(o){ return el('div',{class:'row'},[pill('NOT MANAGED','mute'),el('div',{class:'grow'},[el('div',{class:'t',text:o[0]}),el('div',{class:'m',text:o[1]})])]); })));
   two.appendChild(card('Not enabled',off.map(function(o){ return el('div',{class:'row'},[pill('NOT ENABLED','mute'),el('div',{class:'grow'},[el('div',{class:'t',text:o[0]}),el('div',{class:'m',text:o[1]})])]); })));
   return two;
 }
@@ -652,8 +769,8 @@ function initBar(){
     call('api_submitCommand',{text:t,module:m.value,agent:$('cmdagent').value,priority:$('cmdprio').value,requestId:uuid()})
       .then(function(r){ if(!r.ok) throw new Error(r.error);
         ta.value=''; grow(); setOpen(false);
-        var msg=(r.duplicate?'Already queued':'Queued '+r.id+' for '+$('cmdagent').value)+' — stored only; agents are not enabled, so it will not run automatically.'+(r.warning?' WARNING: '+r.warning:'');
-        toast(msg); $('cmdlive').textContent=msg; return load(); })
+        var msg=(r.duplicate?'Already queued':'Queued '+r.id+' for '+$('cmdagent').value+' as New')+' — waiting for the agent (manual pilot, nothing runs automatically). Track it in AI Command Center.'+(r.warning?' WARNING: '+r.warning:'');
+        toast(msg); $('cmdlive').textContent=msg; ui.cmd.status=''; return load().then(function(){ if(state.view!=='AI Command Center') go('AI Command Center'); }); })
       .catch(function(e){ toast('Not queued: '+e.message+' (your text is kept)'); $('cmdlive').textContent='Not queued: '+e.message; })
       .then(function(){ btn.disabled=false; btn.textContent='Queue'; });
   });
@@ -664,11 +781,12 @@ function initBar(){
 $('menu').addEventListener('click',function(){ openNav(!$('side').classList.contains('open')); });
 $('navbg').addEventListener('click',function(){ openNav(false); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('side').classList.contains('open')) openNav(false); });
-$('refresh').addEventListener('click',load);
+$('refresh').addEventListener('click',function(){ load(); });
+setInterval(function(){ if(state.session&&state.data&&!document.hidden&&state.view==='AI Command Center'&&!document.querySelector('.btn.armed')) load(true); },POLL_MS);
 $('logout').addEventListener('click',function(){ var s=state.session; signedOut('Signed out.'); if(s) transport('api_logout',[s]).catch(function(){}); });
 (function(){ var sv=fetchStore('pcc_view'); if(sv&&ALL.indexOf(sv)!==-1) state.view=sv; $('title').textContent=state.view; })();
 nav(); initBar(); initAuth();
-window.__pcc={go:go,state:state,ui:ui};
+window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch};
 })();
 </script>
 </body>

@@ -65,6 +65,8 @@ button.kpi:hover{border-color:var(--accent)}
 .banner.good{border-color:#2f6b55;background:#17302a;color:#a8e6c9}
 .note{color:var(--muted);font-size:13px;line-height:1.5}
 .brief p{margin:0 0 10px;line-height:1.55}
+.srcs{display:flex;flex-wrap:wrap;gap:8px}.lnk{color:var(--accent,#7aa7ff);text-decoration:none;border:1px solid var(--line,#2a3140);border-radius:999px;padding:4px 10px;font-size:13px;word-break:break-all}
+.hist{border-top:1px solid var(--line,#2a3140);padding:8px 0}.hist summary{cursor:pointer;line-height:1.5}.hist .brief{padding:8px 0 0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 .chip:hover{border-color:var(--accent)}.chip[aria-pressed=true]{background:var(--nav);color:var(--text);border-color:#35507a}
@@ -189,15 +191,15 @@ html{scroll-padding-bottom:calc(var(--cmdh) + 16px);scroll-padding-top:70px}
 <script>
 (function(){
 'use strict';
-var CLIENT_VERSION = '0.7.0';
+var CLIENT_VERSION = '0.9.0';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
-var ACTIVE = ['Overview','Daily Briefing','DPO & Cruise Recruitment','Daily Action Center','AI Command Center','System Health','Settings'];
+var ACTIVE = ['Daily Briefing','Overview','DPO & Cruise Recruitment','Daily Action Center','AI Command Center','System Health','Settings'];
 var LATER = ['Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News'];
 var ALL = ACTIVE.slice(0,5).concat(LATER).concat(['System Health','Settings']);
 var CMD_MODULES = ['AI Command Center','Overview','Daily Briefing','DPO & Cruise Recruitment','Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News','Daily Action Center','System Health','Settings'];
-var state = {data:null, view:'Overview', session:null, loadedAt:null, loading:false};
+var state = {data:null, view:'Daily Briefing', session:null, loadedAt:null, loading:false};
 var ui = {dpoTab:'follow', follow:{group:'all',prio:'',region:'',status:'',role:'',q:'',limit:40}, apps:{status:'',prio:'',sector:'',role:'',q:'',limit:40}, act:{status:'open',prio:''}, cmd:{status:''}, cmdTouched:false, open:{}};
 var $ = function(id){return document.getElementById(id)};
 
@@ -501,14 +503,58 @@ function reconText(r){
   return one('applications',r.apps)+' · '+one('queue',r.queue);
 }
 
-/* ---------- Daily Briefing ---------- */
+/* ---------- Daily Briefing (landing screen; read-only, nothing generated here) ---------- */
+function safeHttps(u){ u=String(u||''); return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/[^\s<>"']*)?$/i.test(u) && !/[?&#](?:[a-z_]*(?:token|secret|password|passwd|pwd|apikey|api_key|auth|signature|session|credential)[a-z_]*|key|sig|code)=/i.test(u); }
+function stateTone(s){ return {FRESH:'ok',OK:'ok',PARTIAL:'warn',STALE:'warn',NONE:'mute',UNAVAILABLE:'err'}[s]||'mute'; }
+function srcLinks(list){
+  list=list||[]; if(!list.length) return el('div',{class:'empty',text:'No source links were provided with this briefing.'});
+  return el('div',{class:'srcs'},list.map(function(x){ return safeHttps(x.url)?el('a',{class:'lnk',href:x.url,target:'_blank',rel:'noopener noreferrer',text:x.host+' ↗'}):el('span',{class:'m',text:'(blocked link)'}); }));
+}
+function listRows(items,none){
+  return items&&items.length?items.map(function(t,i){ return el('div',{class:'row'},[el('div',{class:'end'},[pill(String(i+1),'mute')]),el('div',{class:'grow'},[el('div',{class:'t',text:t})])]); }):[el('div',{class:'empty',text:none})];
+}
+function briefMeta(b){ return [b.date,b.agent,b.language,b.created_at?'published '+fmtTs(b.created_at):''].filter(Boolean).join(' · '); }
 function vBriefing(v,d){
-  var b=d.briefing;
-  v.appendChild(agentStrip(d));
-  if(!b) return v.appendChild(card('Daily Briefing',[el('div',{class:'empty',text:'No briefing has been written. Briefings come only from the “Daily Briefings” tab, which agents fill once their runs are enabled. Nothing is generated or simulated here.'})]));
-  v.appendChild(card('Daily Briefing',[el('div',{class:'brief'},[
-    el('p',{class:'note',text:b.date+' · '+b.agent+' · '+b.language}),
-    el('p',{text:b.summary}), b.top_priorities?el('p',{text:'Öncelikler: '+b.top_priorities}):null, b.risks?el('p',{text:'Riskler: '+b.risks}):null])]));
+  var bs=d.briefingState||{state:'UNAVAILABLE',message:'Briefing status not provided by the server.'}, latest=d.briefing, b=d.briefingComplete||(bs.state==='PARTIAL'?latest:null), x=derived(d), dpo=d.dpo, ds=d.dpoState||{state:dpo?'OK':'UNAVAILABLE',message:''};
+  var strip=[pill('Briefing: '+bs.state,stateTone(bs.state)), pill('DPO source: '+ds.state,stateTone(ds.state)),
+    el('span',{text:bs.lastSuccessAt?'Last complete briefing: '+fmtTs(bs.lastSuccessAt)+' ('+ago(bs.lastSuccessAt)+')':'No successful briefing yet'}), el('span',{text:'Screen loaded '+hhmm(state.loadedAt)})];
+  v.appendChild(el('div',{class:'strip',role:'note'},strip));
+  if(bs.state!=='FRESH') v.appendChild(el('div',{class:bs.state==='UNAVAILABLE'?'err-box':'banner',text:({NONE:'No briefing yet. ',STALE:'STALE. ',PARTIAL:'PARTIAL. ',UNAVAILABLE:'UNAVAILABLE. '}[bs.state]||'')+bs.message+' Briefings are written by ChatGPT or Claude to the “Daily Briefings” tab; nothing is generated or simulated on this screen.'}));
+  if(latest&&latest!==b&&d.briefingComplete&&!bs.latestComplete) v.appendChild(card('Newer briefing is incomplete',[el('div',{class:'brief'},[el('p',{class:'note',text:briefMeta(latest)}),el('p',{class:'note',text:'Not shown as the briefing of record. Missing/invalid: '+((latest.missing||[]).map(function(m){return 'missing '+m}).concat(latest.issues||[]).join(' · ')||'unknown')+'. The summary below is the last COMPLETE briefing.'})])]));
+  if(b){
+    var iss=(b.issues||[]).concat((b.missing||[]).map(function(m){return 'missing '+m}));
+    v.appendChild(card('Executive summary',[el('div',{class:'brief'},[el('p',{class:'note',text:briefMeta(b)}), b.summary?el('p',{text:b.summary}):el('p',{class:'empty',text:'This briefing has no summary.'}), iss.length?el('p',{class:'note',text:'Data quality: '+iss.join(' · ')}):null])]));
+    v.appendChild(el('div',{class:'two'},[
+      card('Top priorities & important developments',listRows(b.priorities,'No priorities were provided in this briefing.')),
+      card('Risks',listRows(b.risks,'No risks were provided in this briefing.'))]));
+  }
+  // Required owner actions: only real rows from existing sources (Action Center, DPO tracker, command approvals)
+  var rows=[];
+  x.awaiting.forEach(function(c){ rows.push(el('div',{class:'row click',role:'button',tabindex:'0',onclick:function(){ ui.cmd.status='Awaiting approval'; go('AI Command Center'); }},[el('div',{class:'grow'},[el('div',{class:'t',text:'Approval needed: '+c.command_text.slice(0,110)}),el('div',{class:'m',text:c.assigned_agent+' · '+c.approval_request.slice(0,140)})]),el('div',{class:'end'},[pill('approval','warn')])])); });
+  x.overdue.concat(x.dueToday).slice(0,6).forEach(function(a){ rows.push(actionRow(a)); });
+  var attn=dpo?dpo.actions.filter(function(a){return a.group==='overdue'||a.group==='due'||a.group==='actionable'}).slice(0,5):[];
+  attn.forEach(function(a){ rows.push(dpoFollowRow(a,detailFollow)); });
+  v.appendChild(card('Required owner actions',rows.length?rows:[el('div',{class:'empty',text:(dpo?'':'DPO tracker unavailable — DPO actions unknown. ')+'Nothing overdue, due today or awaiting your approval in the connected sources.'})]));
+  // DPO & Cruise recruitment summary (existing read-only integration)
+  var dk=[];
+  if(dpo){
+    var g=x.dc, st=dpo.apps.byStatus||{}, top=Object.keys(st).sort(function(a,b){return st[b]-st[a]}).slice(0,5).map(function(k){return k+' '+st[k]}).join(' · ');
+    dk=[kvTable([['Applications tracked',String(dpo.apps.total)],['Application statuses (top)',top],['Follow-ups',(g.overdue||0)+' overdue · '+(g.due||0)+' due today · '+(g.actionable||0)+' need action · '+(g.waiting||0)+' waiting · '+(g.blocked||0)+' blocked/verify'],
+      ['Newest tracker row update',dpo.latestUpdate||'not dated'],['Read at',hhmm(state.loadedAt)+' (read-only)'],['Counts vs tracker totals',reconText(dpo.reconcile)]]),
+      ds.state!=='OK'?el('div',{class:'banner',text:ds.state+': '+ds.message}):null];
+  } else dk=[el('div',{class:'err-box',text:'UNAVAILABLE: '+(ds.message||'DPO tracker could not be read')+' No DPO figures are shown.'})];
+  v.appendChild(card('DPO & Cruise recruitment',dk,dpo?el('button',{class:'more',type:'button',onclick:function(){ui.dpoTab='follow';go('DPO & Cruise Recruitment')}},['Open DPO →']):null));
+  // sources + freshness
+  v.appendChild(el('div',{class:'two'},[
+    card('Sources of the briefing shown',[b?srcLinks(b.sources):el('div',{class:'empty',text:'No briefing, so no sources.'})]),
+    card('Data freshness',[kvTable([['Last complete briefing',bs.lastSuccessAt?fmtTs(bs.lastSuccessAt)+' · '+ago(bs.lastSuccessAt):'none'],['Briefings stored',String(bs.total||0)],
+      ['DPO tracker',ds.state+(ds.latestUpdate?' · newest row update '+ds.latestUpdate:'')],['Master Control (actions, commands)','read at '+hhmm(state.loadedAt)],['Last recorded health check',x.lastRec?fmtTs(x.lastRec)+' · '+ago(x.lastRec):'none recorded']])])]));
+  // history
+  var bk=b?b.id+'|'+b.created_at:'', hist=(d.briefings||[]).filter(function(h){ return (h.id+'|'+h.created_at)!==bk; });
+  v.appendChild(card('Historical briefings',hist.length?hist.map(function(h){
+    return el('details',{class:'hist'},[el('summary',null,[el('span',{text:h.date+' · '+h.agent+' '}),pill(h.complete?'complete':'partial',h.complete?'ok':'warn'),el('span',{class:'m',text:' '+(h.summary||'(no summary)').slice(0,90)})]),
+      el('div',{class:'brief'},[el('p',{class:'note',text:briefMeta(h)}),el('p',{text:h.summary||''}),el('div',{class:'t',text:'Priorities'}),el('div',null,listRows(h.priorities,'None provided.')),el('div',{class:'t',text:'Risks'}),el('div',null,listRows(h.risks,'None provided.')),srcLinks(h.sources)])]);
+  }):[el('div',{class:'empty',text:'No earlier briefings yet.'})]));
 }
 
 /* ---------- DPO module ---------- */
@@ -784,7 +830,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('side').
 $('refresh').addEventListener('click',function(){ load(); });
 setInterval(function(){ if(state.session&&state.data&&!document.hidden&&state.view==='AI Command Center'&&!document.querySelector('.btn.armed')) load(true); },POLL_MS);
 $('logout').addEventListener('click',function(){ var s=state.session; signedOut('Signed out.'); if(s) transport('api_logout',[s]).catch(function(){}); });
-(function(){ var sv=fetchStore('pcc_view'); if(sv&&ALL.indexOf(sv)!==-1) state.view=sv; $('title').textContent=state.view; })();
+(function(){ $('title').textContent=state.view; })(); // the briefing is always the landing screen
 nav(); initBar(); initAuth();
 window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch};
 })();

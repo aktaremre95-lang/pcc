@@ -191,11 +191,11 @@ html{scroll-padding-bottom:calc(var(--cmdh) + 16px);scroll-padding-top:70px}
 <script>
 (function(){
 'use strict';
-var CLIENT_VERSION = '0.9.0';
+var CLIENT_VERSION = '0.10.0';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
-var ACTIVE = ['Daily Briefing','Overview','DPO & Cruise Recruitment','Daily Action Center','AI Command Center','System Health','Settings'];
+var ACTIVE = ['Daily Briefing','Overview','DPO & Cruise Recruitment','Daily Action Center','AI Command Center','Automation Control','System Health','Settings'];
 var LATER = ['Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News'];
 var ALL = ACTIVE.slice(0,5).concat(LATER).concat(['System Health','Settings']);
 var CMD_MODULES = ['AI Command Center','Overview','Daily Briefing','DPO & Cruise Recruitment','Economy & Markets','Portfolio','Pimo & Bright Discovery Studio','World News & Breaking News','Daily Action Center','System Health','Settings'];
@@ -390,7 +390,7 @@ function load(quiet){
 
 function render(){
   var d=state.data, v=$('view'); if(!d) return; v.textContent=''; $('title').textContent=state.view;
-  var f={'Overview':vOverview,'Daily Briefing':vBriefing,'DPO & Cruise Recruitment':vDpo,'Daily Action Center':vActions,'AI Command Center':vCommands,'System Health':vHealth,'Settings':vSettings}[state.view];
+  var f={'Overview':vOverview,'Daily Briefing':vBriefing,'DPO & Cruise Recruitment':vDpo,'Daily Action Center':vActions,'AI Command Center':vCommands,'Automation Control':vAutomation,'System Health':vHealth,'Settings':vSettings}[state.view];
   if(f) f(v,d); else v.appendChild(card(state.view,[el('div',{class:'banner',text:'NOT ENABLED. This module is planned for a later phase and is intentionally outside the current release. No data is collected or shown for it.'})]));
 }
 
@@ -767,6 +767,20 @@ function vCommands(v,d){
 }
 
 /* ---------- System Health ---------- */
+function fmtDur(sec){ if(sec===null||sec===undefined) return 'unknown'; if(sec<60) return sec+' s'; var m=Math.floor(sec/60); return m<60?m+' min '+(sec%60)+' s':Math.floor(m/60)+' h '+(m%60)+' min'; }
+function connTone(c){ c=String(c||'').toUpperCase(); if(({VERIFIED:1,AVAILABLE:1,OK:1,CONNECTED:1})[c]) return 'ok'; if(({UNAVAILABLE:1,ERROR:1,FAILED:1,DISCONNECTED:1})[c]) return 'err'; if(/REPORTED/.test(c)) return 'warn'; return 'mute'; }
+function opTone(r){ return r.verified?'ok':(r.operational_status==='PARTIAL'||r.operational_status==='REPORTED'?'warn':(/FAIL|ERROR/.test(r.operational_status)?'err':'mute')); }
+function runStatus(r){ return [pill('Scheduler: '+r.scheduler_status,r.scheduler_completed?'mute':'warn'), pill(r.verified?'Operational: VERIFIED':'Operational: '+r.operational_status+' (not verified)',opTone(r)), pill('Connector: '+r.connector_status,connTone(r.connector_status))]; }
+function runMetrics(r){ var m=r.metrics, k=[['new opportunities','new_opportunities'],['new actions','new_actions'],['verified drafts','verified_drafts'],['duplicates','duplicate_opportunities']]; return k.map(function(x){ return x[0]+': '+(m[x[1]]===null?'not reported':m[x[1]]); }).join(' · '); }
+function evLink(r){ return r.evidence_url?el('a',{class:'lnk',href:r.evidence_url.url||r.evidence_url,target:'_blank',rel:'noopener noreferrer',text:'Evidence'}):el('span',{class:'m',text:r.evidence_hidden?'Evidence link hidden (unsafe URL)':'No evidence link'}); }
+function vAutomation(v,d){
+  var a=d.automation||{state:'UNAVAILABLE',message:'Automation status not provided by the server.',automations:[],runs:[]};
+  v.appendChild(el('div',{class:'strip',role:'note'},[pill('Automation runs: '+a.state,stateTone(a.state)),el('span',{text:'Read-only. Scheduler completion is not proof of verified operational success.'}),el('span',{text:'Screen loaded '+hhmm(state.loadedAt)})]));
+  if(a.state==='UNAVAILABLE'||a.state==='NONE'){ v.appendChild(card(a.state==='NONE'?'No runs yet':'Automation runs unavailable',[el('div',{class:'m',text:a.message||''})])); return; }
+  a.automations.forEach(function(x){ var r=x.latest;
+    v.appendChild(card(x.name,[el('div',{class:'row'},[el('div',{class:'grow'},[el('div',{class:'t',text:(r.agent||'?')+' · '+r.run_mode+' · latest run '+fmtTs(r.started_at)}),el('div',{class:'m',text:'Duration: '+fmtDur(r.duration_s)+' · '+runMetrics(r)}),el('div',{class:'m',text:r.coverage_summary||'No coverage summary'}),r.blocker?el('div',{class:'m',text:'Blocker / intervention: '+r.blocker}):el('div',{class:'m',text:'Intervention: '+r.intervention}),el('div',{class:'m',text:x.last_verified_at?'Last verified success: '+fmtTs(x.last_verified_at):'No verified success recorded'})]),el('div',{class:'end'},runStatus(r).concat([evLink(r)]))])])); });
+  v.appendChild(card('Recent run history ('+a.runs.length+' of '+a.total+')',a.runs.map(function(r){ return el('div',{class:'row'},[el('div',{class:'grow'},[el('div',{class:'t',text:r.automation_name+' · '+fmtTs(r.started_at)}),el('div',{class:'m',text:'Duration: '+fmtDur(r.duration_s)+' · '+runMetrics(r)})]),el('div',{class:'end'},runStatus(r).concat([evLink(r)]))]); })));
+}
 function vHealth(v,d){
   var x=derived(d);
   var b=el('button',{class:'btn',type:'button',onclick:function(){ b.disabled=true; call('api_runHealthCheck').then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Health check recorded'); return load(); }).catch(function(e){toast('Error: '+e.message)}).then(function(){b.disabled=false}); }},['Run health check & record']);

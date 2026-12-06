@@ -371,7 +371,7 @@ a.lnk{color:var(--accent)}
 (function(){
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
-var CLIENT_VERSION = '0.12.4';
+var CLIENT_VERSION = '0.13.0';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
@@ -1990,11 +1990,42 @@ function scanBox(g,d){
   });
   return el('div',{class:'agent'},kids);
 }
+/* ---- v0.13.0 Recovery section (inside the Career operations report; read-only, states in Turkish) ---- */
+var CR_ST_TR={VERIFIED:['Doğrulandı','ok'],REPORTED:['Bildirildi · doğrulanmadı','info'],PENDING:['Bekliyor','warn'],BLOCKED:['Engelli','err'],FAILED:['Başarısız','err'],UNKNOWN:['Bilinmiyor','warn']};
+var CR_STAGE_TR={RESEARCH:'Araştırma',VERIFY:'Doğrulama',GMAIL_RECONCILE:'Gmail mutabakatı',TRACKER_WRITE:'Tracker yazımı',SOURCE_RECOVERY:'Kaynak kurtarma',DELIVERY:'Teslim',RUN_REPORT:'Çalışma raporu'};
+var CR_REPLAY_TR={READBACK_FIRST:'Önce geri oku',VERIFY_ONLY:'Yalnızca doğrula',WAIT:'Önceki aşama bekleniyor',BLOCKED:'Engel kalkana kadar bekler'};
+function crStage(r){ return CR_STAGE_TR[r.stage]||r.stage; }
+function recoveryRow(r){
+  var st=CR_ST_TR[r.status]||CR_ST_TR.UNKNOWN, pills=[pill(st[0],st[1])], meta=[];
+  if(r.flags&&r.flags.indexOf('STALE')!==-1) pills.push(pill('Gecikmiş','warn'));
+  if(CR_REPLAY_TR[r.replay]) pills.push(pill(CR_REPLAY_TR[r.replay],'mute'));
+  if(r.status==='BLOCKED'&&r.notes) meta.push('Engel: '+r.notes);
+  if(r.next_action) meta.push('Sonraki adım: '+r.next_action);
+  if(r.checkpoint_after) meta.push('Son kontrol noktası: '+r.checkpoint_after);
+  if(r.updated_at) meta.push('Güncelleme: '+fmtNat(r.updated_at));
+  return el('div',{class:'src'},[el('div',null,[el('div',{text:crStage(r)+' · '+r.scope}),el('div',{class:'mt'},meta.map(function(t){ return el('span',{text:t}); })),r.evidence?ext(r.evidence,'Kanıtı aç →'):null]),el('div',{class:'inline'},pills)]);
+}
+function recoverySection(d){
+  var rc=d.careerRecovery||{state:'NONE',agents:[]}, kids=[el('h4',{text:'Kurtarma durumu'})];
+  if(rc.state!=='OK'){ kids.push(el('div',{class:'m',text:rc.state==='UNAVAILABLE'?'Kurtarma kayıtları okunamadı.':'Kurtarma kaydı yok.'})); return el('div',{class:'agent'},kids); }
+  kids.push(el('div',{class:'m',text:'Bildirildi, ajanın söylediğidir; Doğrulandı yalnızca kanıt ve kontrol noktası çapraz kontrolünden sonra yazılır. Doğrulanmış aşama tekrar çalıştırılmaz.'}));
+  (rc.agents||[]).forEach(function(a){
+    var open=(a.records||[]).filter(function(r){ return r.status!=='VERIFIED'; }), lv=a.lastVerified;
+    kids.push(el('div',{class:'inline'},[el('b',{text:a.agent}),a.counts?el('span',{class:'m',text:' · doğrulanan '+a.counts.verified+' · bildirilen '+a.counts.reported+' · bekleyen '+a.counts.pending+' · engelli '+a.counts.blocked}):null]));
+    kids.push(el('div',{class:'m',text:lv?'Son doğrulanan aşama: '+crStage(lv)+' · '+lv.scope+(lv.updated_at?' · '+fmtNat(lv.updated_at):''):'Henüz doğrulanmış aşama yok.'}));
+    open.slice(0,6).forEach(function(r){ kids.push(recoveryRow(r)); });
+    if(open.length>6) kids.push(el('div',{class:'m',text:'+ '+(open.length-6)+' kayıt daha'}));
+    (a.findings||[]).forEach(function(f){ kids.push(el('div',{class:'m',text:f.text+' → '+f.action})); });
+  });
+  if(rc.conflicts&&rc.conflicts.length) kids.push(el('div',{class:'m',text:'Ajan / çalışma kimliği çelişen '+rc.conflicts.length+' kayıt hiçbir ajanın ilerlemesine sayılmadı; ilgili ajan düzeltmeli.'}));
+  return el('div',{class:'agent'},kids);
+}
 careerScanCard=function(d){
   var cr=d.careerRuns||{agents:[]}, sl=d.scanLog||{state:'NONE'}, kids=[];
   kids.push(el('div',{class:'m',text:'Her ajanın kaydı yalnızca kendi gün ve çalışma kimliğiyle eşleşir; farklı günlerin kayıtları birleştirilmez. Sayılar kendi birimleriyle gösterilir, toplanmaz.'}));
   if(sl.state!=='OK') kids.push(el('div',{class:'m',text:sl.state==='UNAVAILABLE'?'Tarama günlüğü okunamadı; kaynak durumları gösterilemiyor.':'Kaynak bazlı tarama günlüğü henüz yayınlanmadı.'}));
   kids.push(el('div',{class:'scan'},cr.agents.map(function(g){ return scanBox(g,d); })));
+  kids.push(el('div',{class:'scan'},[recoverySection(d)]));
   return el('details',{class:'aud scand'},[el('summary',{text:'Günlük Kariyer Tarama Raporu'}),el('div',{class:'dbody'},kids)]);
 };
 function interventionCard(d){ return card('Müdahale Gereken Eksikler',[interventionCards(d)]); }

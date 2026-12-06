@@ -287,8 +287,8 @@ a.lnk{color:var(--accent)}
 /* Pimo book families */
 .bfam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:var(--space-lg)}
 .bfam .fam{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-sm)}
-.bfam .fh{display:flex;gap:var(--space-md);align-items:center}.bfam .cv{width:56px;height:76px;border-radius:var(--radius-control);border:1px solid var(--border);object-fit:cover;background:var(--bg);flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--font-meta);text-align:center}
-.mk14{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-xs) var(--space-md);padding-top:var(--space-sm)}.mk14 .mk{display:flex;gap:var(--space-sm);align-items:center;font-size:var(--font-meta);color:var(--muted)}.mk14 .mk.ok a{color:var(--accent)}
+.fh{display:flex;gap:var(--space-md);align-items:center}.cv{width:56px;height:76px;border-radius:var(--radius-control);border:1px solid var(--border);object-fit:cover;background:var(--bg);flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--font-meta);text-align:center}
+.mk14{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-xs) var(--space-md);padding-top:var(--space-sm)}.mk14 .mk{display:flex;gap:var(--space-sm);align-items:center;font-size:var(--font-meta);color:var(--muted)}.mk14 .mk.ok a{color:var(--accent)}.mk14 .mk .btn{margin-left:auto}button.fam{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-sm);color:var(--text)}button.fam:hover,button.fam:focus-visible{border-color:var(--accent)}button.fam:focus-visible{outline:2px solid var(--accent)}.mk14.mk14{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.mk14 .mk{flex-wrap:nowrap}.mk14 .mk a{white-space:nowrap}.mk14 .mk .st{flex:1;min-width:0}svg.flag{width:22px;height:15px;flex:none;border-radius:2px;border:1px solid var(--border)}
 @media (max-width:820px){.content{padding:var(--space-md)}.top{padding:var(--space-sm) var(--space-md)}.top h1{font-size:20px}.bsum{grid-template-columns:22px 1fr}}
 @media (max-width:580px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cdet svg{height:180px}.brief{padding:0 var(--space-md)}.hello h2{font-size:20px}}
 </style>
@@ -334,7 +334,7 @@ a.lnk{color:var(--accent)}
 <script>
 (function(){
 'use strict';
-var CLIENT_VERSION = '0.12.2';
+var CLIENT_VERSION = '0.12.3';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
@@ -1430,26 +1430,44 @@ function outreachCard(d){
 }
 var LINK_TR={VERIFIED:['Doğrulanmış kayıt','ok'],RECORDED_UNVERIFIED:['Kayıtlı, doğrulanmadı','warn'],MISSING:['Link yok','err'],MARKET_MISMATCH:['Pazar yeri uyumsuz','err']};
 /* ===== v0.12.2 Pimo: compact book library (family -> language edition -> 14 marketplaces) ===== */
-var BOOK_FAM=[{id:'farm',title:'Pimo Visits the Farm',re:/farm|bauernhof|granja/i},{id:'xmas',title:'Pimo’s Christmas Adventure',re:/christmas|weihnacht|navidad/i}];
-var BOOK_LANG=[['EN','English',/^(en|english|ingilizce)/i],['DE','Deutsch',/^(de|german|deutsch|almanca)/i],['ES','Español',/^(es|spanish|español|espanol|ispanyolca)/i]];
-var MK14=[['US','Amazon.com','amazon.com'],['UK','Amazon.co.uk','amazon.co.uk'],['DE','Amazon.de','amazon.de'],['FR','Amazon.fr','amazon.fr'],['ES','Amazon.es','amazon.es'],['IT','Amazon.it','amazon.it'],['NL','Amazon.nl','amazon.nl'],['PL','Amazon.pl','amazon.pl'],['SE','Amazon.se','amazon.se'],['JP','Amazon.co.jp','amazon.co.jp'],['BR','Amazon.com.br','amazon.com.br'],['CA','Amazon.ca','amazon.ca'],['MX','Amazon.com.mx','amazon.com.mx'],['AU','Amazon.com.au','amazon.com.au']];
-function mkOf(b){ var h=lc(b.host||''), m=lc(b.marketplace||''); for(var i=0;i<MK14.length;i++){ if(h&&(h===MK14[i][2]||h==='www.'+MK14[i][2])) return MK14[i][0]; } var c=m.toUpperCase().replace(/^GB$/,'UK'); for(var j=0;j<MK14.length;j++) if(MK14[j][0]===c) return c; return ''; }
+var BOOK_FAM=[{id:'farm',title:'Pimo Visits the Farm',eds:[['EN','English','B0HRPLVK4W'],['DE','Deutsch','B0HSLR1YW9'],['ES','Español','B0HT8S68WL']]},{id:'xmas',title:'Pimo’s Christmas Adventure',eds:[['EN','English','B0HT25MPS8'],['DE','Deutsch','B0HT2X8PDW'],['ES','Español','B0HT8BLJ14']]}];
+var MK14=[['US','Amazon.com','amazon.com'],['UK','Amazon.co.uk','amazon.co.uk'],['DE','Amazon.de','amazon.de'],['FR','Amazon.fr','amazon.fr'],['ES','Amazon.es','amazon.es'],['IT','Amazon.it','amazon.it'],['NL','Amazon.nl','amazon.nl'],['PL','Amazon.pl','amazon.pl'],['SE','Amazon.se','amazon.se'],['BE','Amazon.com.be','amazon.com.be'],['IE','Amazon.ie','amazon.ie'],['JP','Amazon.co.jp','amazon.co.jp'],['CA','Amazon.ca','amazon.ca'],['AU','Amazon.com.au','amazon.com.au']];
+function mkOf(b){ var m=lc(b.marketplace||'').toUpperCase().replace(/^GB$/,'UK'); for(var j=0;j<MK14.length;j++) if(MK14[j][0]===m) return m; var h=lc(b.host||''); for(var i=0;i<MK14.length;i++){ if(h&&(h===MK14[i][2]||h==='www.'+MK14[i][2])) return MK14[i][0]; } return ''; }
+var FLAG_SVG={"US":"<rect width=\"30\" height=\"20\" fill=\"#fff\"/><path fill=\"#B22234\" d=\"M0 0h30v1.54H0zM0 3.08h30v1.54H0zM0 6.15h30v1.54H0zM0 9.23h30v1.54H0zM0 12.3h30v1.54H0zM0 15.4h30v1.54H0zM0 18.46h30V20H0z\"/><rect width=\"12\" height=\"10.8\" fill=\"#3C3B6E\"/>","UK":"<rect width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0l30 20M30 0L0 20\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M0 0l30 20M30 0L0 20\" stroke=\"#C8102E\" stroke-width=\"1.6\"/><path d=\"M15 0v20M0 10h30\" stroke=\"#fff\" stroke-width=\"6\"/><path d=\"M15 0v20M0 10h30\" stroke=\"#C8102E\" stroke-width=\"3.4\"/>","DE":"<rect width=\"30\" height=\"6.7\" fill=\"#000\"/><rect y=\"6.7\" width=\"30\" height=\"6.7\" fill=\"#D00\"/><rect y=\"13.4\" width=\"30\" height=\"6.6\" fill=\"#FFCE00\"/>","FR":"<rect width=\"10\" height=\"20\" fill=\"#0055A4\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#EF4135\"/>","ES":"<rect width=\"30\" height=\"20\" fill=\"#AA151B\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#F1BF00\"/>","IT":"<rect width=\"10\" height=\"20\" fill=\"#009246\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#CE2B37\"/>","NL":"<rect width=\"30\" height=\"6.7\" fill=\"#AE1C28\"/><rect y=\"6.7\" width=\"30\" height=\"6.7\" fill=\"#fff\"/><rect y=\"13.4\" width=\"30\" height=\"6.6\" fill=\"#21468B\"/>","PL":"<rect width=\"30\" height=\"10\" fill=\"#fff\"/><rect y=\"10\" width=\"30\" height=\"10\" fill=\"#DC143C\"/>","SE":"<rect width=\"30\" height=\"20\" fill=\"#006AA7\"/><rect x=\"9\" width=\"4\" height=\"20\" fill=\"#FECC00\"/><rect y=\"8\" width=\"30\" height=\"4\" fill=\"#FECC00\"/>","BE":"<rect width=\"10\" height=\"20\" fill=\"#000\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#FAE042\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ED2939\"/>","IE":"<rect width=\"10\" height=\"20\" fill=\"#169B62\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#FF883E\"/>","JP":"<rect width=\"30\" height=\"20\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#BC002D\"/>","CA":"<rect width=\"30\" height=\"20\" fill=\"#fff\"/><rect width=\"7.5\" height=\"20\" fill=\"#D52B1E\"/><rect x=\"22.5\" width=\"7.5\" height=\"20\" fill=\"#D52B1E\"/><path d=\"M15 5l2 4 3-1-1 4h-8l-1-4 3 1z\" fill=\"#D52B1E\"/>","AU":"<rect width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0l15 10M15 0L0 10\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M7.5 0v10M0 5h15\" stroke=\"#fff\" stroke-width=\"3\"/><path d=\"M7.5 0v10M0 5h15\" stroke=\"#C8102E\" stroke-width=\"1.6\"/><circle cx=\"22\" cy=\"14\" r=\"2\" fill=\"#fff\"/><circle cx=\"24\" cy=\"5\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"20\" cy=\"8\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"27\" cy=\"9\" r=\"1.2\" fill=\"#fff\"/>"};
+function flagEl(code){ var c=String(code||'').toUpperCase(), NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 30 20'); s.setAttribute('class','flag'); s.setAttribute('role','img'); s.setAttribute('aria-label',c+' bayrağı'); s.innerHTML=FLAG_SVG[c]||'<rect width="30" height="20" fill="#25364E"/>'; return s; }
+function bkAsin(b){ return String(b.asin||'').toUpperCase(); }
+function origTitle(rs){ var tc={}; rs.forEach(function(b){ var t=String(b.title||'').trim(); if(t&&!/s[üu]r[üu]m|pazar[ıi]\b/i.test(t)) tc[t]=(tc[t]||0)+1; }); return Object.keys(tc).sort(function(a,b){ return tc[b]-tc[a]; })[0]||''; }
+function coverOf(rs){ var c=''; rs.forEach(function(b){ if(!c&&b.cover&&safeHttps(b.cover)) c=b.cover; }); return c; }
+function libCover(src,alt,cls){ var i=thumbEl(src,alt); if(i){ i.className='cv'+(cls?' '+cls:''); return i; } return el('div',{class:'cv'+(cls?' '+cls:''),text:'Kapak yok'}); }
+function libBack(label,fn){ var b=el('button',{class:'btn sm',type:'button',text:'← '+label}); b.onclick=fn; return el('div',{class:'inline'},[b]); }
 function bookFamiliesCard(p){
   var B=p.books||[]; if(!B.length) return card('Kitap kütüphanesi',[empty('Kitap kaydı yayınlanmadı; bağlantı uydurulmaz.')]);
-  var fams=BOOK_FAM.map(function(f){ return {f:f,rec:[]}; }), other=[];
-  B.forEach(function(b){ var hit=fams.filter(function(x){ return x.f.re.test(b.title||''); })[0]; (hit?hit.rec:other).push(b); });
-  var cards=fams.map(function(x){
-    var cover=''; x.rec.forEach(function(b){ if(!cover&&b.cover) cover=b.cover; });
-    var eds=BOOK_LANG.map(function(L){
-      var rs=x.rec.filter(function(b){ return L[2].test(String(b.language||'').trim()); }), tc={}; rs.forEach(function(b){ tc[b.title]=(tc[b.title]||0)+1; });
-      var title=Object.keys(tc).sort(function(a,b){ return tc[b]-tc[a]; })[0]||'', byMk={}; rs.forEach(function(b){ var k=mkOf(b); if(k&&(!byMk[k]||(b.linkState==='VERIFIED'&&byMk[k].linkState!=='VERIFIED'))) byMk[k]=b; });
-      var rec=Object.keys(byMk).filter(function(k){ return byMk[k].link; }).length, ver=Object.keys(byMk).filter(function(k){ return byMk[k].linkState==='VERIFIED'; }).length;
-      var grid=el('div',{class:'mk14'},MK14.map(function(m){ var b=byMk[m[0]]; if(!b||!b.link) return el('div',{class:'mk'},[el('span',{text:(flag(m[0])+' '+m[1]).trim()}),el('span',{text:'bekleniyor'})]); var ls=LINK_TR[b.linkState]||['kayıtlı','warn']; return el('div',{class:'mk ok'},[ext(b.link,(flag(m[0])+' '+m[1]).trim()),el('span',{text:ls[0]})]); }));
-      return el('details',{class:'aud'},[el('summary',{text:L[0]+' · '+(title||'baskı kaydı yok')+' · '+rec+'/14 kayıtlı'+(ver?' · '+ver+' doğrulanmış':'')}),el('div',{class:'m',text:L[1]+' baskısı'+(title?' — yayımlanan başlık: '+title:' — bu dil için kayıt yok.')+' PCC canlı Amazon sayfalarını açıp doğrulamaz.'}),grid]);
-    });
-    return el('div',{class:'fam'},[el('div',{class:'fh'},[thumbEl(cover,x.f.title)||el('div',{class:'cv',text:'Kapak yok'}),el('div',null,[el('div',{class:'t',text:x.f.title}),el('div',{class:'m',text:'3 dil baskısı · 14 pazar yeri yapısı'})])])].concat(eds));
-  });
-  var kids=[el('div',{class:'bfam'},cards)];
+  var lib=ui.lib=ui.lib||{fam:'',ed:''}, byAsin={}, known={}; BOOK_FAM.forEach(function(f){ f.eds.forEach(function(e){ known[e[2]]=1; }); });
+  var other=[]; B.forEach(function(b){ var a=bkAsin(b); if(known[a]) (byAsin[a]=byAsin[a]||[]).push(b); else other.push(b); });
+  var fam=BOOK_FAM.filter(function(f){ return f.id===lib.fam; })[0], ed=fam&&fam.eds.filter(function(e){ return e[0]===lib.ed; })[0];
+  function stat(e){ var rs=byAsin[e[2]]||[], by={}; rs.forEach(function(b){ var k=mkOf(b); if(k&&b.link&&(!by[k]||(b.linkState==='VERIFIED'&&by[k].linkState!=='VERIFIED'))) by[k]=b; }); return {rs:rs,by:by,n:Object.keys(by).length,ver:Object.keys(by).filter(function(k){ return by[k].linkState==='VERIFIED'; }).length}; }
+  var kids=[];
+  if(!fam){ // level 1
+    kids.push(el('div',{class:'bfam'},BOOK_FAM.map(function(f){ var all=[],n=0; f.eds.forEach(function(e){ var s=stat(e); all=all.concat(s.rs); n+=s.n; });
+      var t=origTitle(all.filter(function(b){ return f.eds.some(function(e){ return e[0]==='EN'&&e[2]===bkAsin(b); }); }))||f.title;
+      var b=el('button',{class:'fam',type:'button','aria-label':f.title+' baskılarını aç'},[el('div',{class:'fh'},[libCover(coverOf(all),f.title),el('div',null,[el('div',{class:'t',text:f.title}),el('div',{class:'m',text:'3 dil baskısı · '+n+'/42 pazar yeri bağlantısı kayıtlı'})])])]); b.onclick=function(){ lib.fam=f.id; lib.ed=''; render(); }; return b; })));
+  } else if(!ed){ // level 2
+    kids.push(libBack('Kitap ailelerine dön',function(){ lib.fam=''; lib.ed=''; render(); }));
+    kids.push(el('div',{class:'t',text:fam.title}));
+    kids.push(el('div',{class:'bfam'},fam.eds.map(function(e){ var s=stat(e), t=origTitle(s.rs);
+      var b=el('button',{class:'fam',type:'button','aria-label':e[1]+' baskısını aç'},[el('div',{class:'fh'},[libCover(coverOf(s.rs),t||fam.title),el('div',null,[el('div',{class:'t',text:e[0]+' · '+e[1]}),el('div',{class:'m',text:t?'Yayımlanan başlık: '+t:'Orijinal başlık kayıtlı değil'}),el('div',{class:'m',text:'ASIN '+e[2]+' · '+s.n+'/14 bağlantı kayıtlı'+(s.ver?' · '+s.ver+' doğrulanmış':'')})])])]); b.onclick=function(){ lib.ed=e[0]; render(); }; return b; })));
+  } else { // level 3
+    var s=stat(ed), t=origTitle(s.rs);
+    kids.push(libBack(fam.title+' baskılarına dön',function(){ lib.ed=''; render(); }));
+    kids.push(el('div',{class:'fh'},[libCover(coverOf(s.rs),t||fam.title),el('div',null,[el('div',{class:'t',text:ed[0]+' · '+ed[1]+' baskısı'}),el('div',{class:'m',text:t?'Yayımlanan başlık: '+t:'Orijinal başlık kayıtlı değil'}),el('div',{class:'m',text:'ASIN '+ed[2]+' · '+s.n+'/14 bağlantı kayıtlı'})])]));
+    var recorded=MK14.filter(function(m){ return s.by[m[0]]; }), ca=el('button',{class:'btn sm',type:'button',text:'Tümünü kopyala ('+recorded.length+')'}); ca.disabled=!recorded.length;
+    ca.onclick=function(){ copyCap(recorded.map(function(m){ return m[1]+': '+s.by[m[0]].link; }).join('\n'),ca); };
+    kids.push(el('div',{class:'inline'},[ca]));
+    kids.push(el('div',{class:'mk14'},MK14.map(function(m){ var b=s.by[m[0]], lab=m[1]; if(!b) return el('div',{class:'mk'},[flagEl(m[0]),el('span',{text:lab}),el('span',{text:'bekleniyor'})]);
+      var ls=LINK_TR[b.linkState]||['kayıtlı','warn'], cp=el('button',{class:'btn sm',type:'button',text:'Kopyala','aria-label':m[1]+' bağlantısını kopyala'}); cp.onclick=function(){ copyCap(b.link,cp); };
+      return el('div',{class:'mk ok'},[flagEl(m[0]),ext(b.link,lab),el('span',{class:'st',text:ls[0]}),cp]); })));
+    kids.push(el('div',{class:'m',text:'PCC canlı Amazon sayfalarını açıp doğrulamaz; durum kayıttaki bilgidir.'}));
+  }
   if(other.length) kids.push(el('details',{class:'aud'},[el('summary',{text:'Diğer kayıtlar ('+other.length+')'}),el('div',{class:'m',text:other.map(function(b){ return b.title+' · '+(b.language||'dil yok')+' · '+(b.marketplace||'pazar yok'); }).join(' | ')})]));
   return card('Kitap kütüphanesi',kids);
 }

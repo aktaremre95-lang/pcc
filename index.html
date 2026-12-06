@@ -194,6 +194,7 @@ body.nobar .cmdbar{display:none}
 .tkrs{display:flex;gap:8px;flex-wrap:wrap}
 .prev{background:#14202f;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
 .lifebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.mkt{background:var(--card,#121a26);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px}.mkt.off{opacity:.8;border-style:dashed}.mkt .mh{display:flex;justify-content:space-between;align-items:center;gap:6px}.mkt .ml{font-weight:600;font-size:13px}.mkt .mv{font-size:22px;font-weight:700}.mkt .mv.na{color:var(--muted)}.mkt .mc.up{color:var(--ok)}.mkt .mc.dn{color:var(--err)}.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.acard{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}.acard.high{border-left-color:var(--err)}.acard.med{border-left-color:var(--warn)}.acard .ah{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.warnTxt{color:var(--warn)}
 @media (max-width:820px){.grid.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb{width:48px;height:48px}.tl4{grid-template-columns:repeat(2,minmax(0,1fr))}.bsec{padding:12px}}
 </style>
 </head>
@@ -238,7 +239,7 @@ body.nobar .cmdbar{display:none}
 <script>
 (function(){
 'use strict';
-var CLIENT_VERSION = '0.12.0';
+var CLIENT_VERSION = '0.12.1';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
@@ -1089,33 +1090,78 @@ function watchEditor(fin){
   var det=el('details',{class:'aud'},[el('summary',{text:'İzleme listesini düzenle (yalnızca sembol)'}),el('div',{style:'display:flex;flex-direction:column;gap:8px;padding:8px 0'},[el('div',{class:'note',text:'Yalnızca sembol ve kategori. Tutar, adet, maliyet, ağırlık, nakit veya aracı kurum verisi girilmez ve saklanmaz.'}),box,el('div',{class:'inline'},[add,save,el('button',{class:'btn sm',type:'button',onclick:function(){ ui.wl=null; ui.wlOpen=false; render(); }},['Vazgeç'])])])]);
   if(ui.wlOpen) det.open=true; det.addEventListener('toggle',function(){ ui.wlOpen=det.open; }); return det;
 }
+function loadFin(force){
+  var f=state.fin=state.fin||{}; if(f.loading) return; f.loading=true; f.err='';
+  call('api_getFinance',{force:!!force}).then(function(r){ if(!r||!r.ok||!Array.isArray(r.market)) throw new Error((r&&r.error)||'Finans verisi alınamadı'); f.data=r; if(force) toast('Finans verisi yenilendi'+(r.forced?'':' (çok sık yenileme: önbellek kullanıldı)')); })
+    .catch(function(e){ if(e.message!=='AUTH') f.err=e.message; }).then(function(){ f.loading=false; f.loaded=true; if(state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); });
+}
+var FIN_LVL={high:['Öncelikli','err'],med:['İzle','warn'],low:['Sakin','mute']}, FIN_ST={LIVE:['canlı','ok'],CACHE:['önbellek','ok'],STALE:['eski kopya','warn'],UNAVAILABLE:['veri yok','mute'],FAILED:['erişilemedi','err']};
+function finDate(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||''); return m?m[3]+'.'+m[2]+'.'+m[1]:(iso||'—'); }
+function mktCard(c){
+  var live=c.state==='LIVE'||c.state==='STALE', st=FIN_ST[c.state]||FIN_ST.UNAVAILABLE, kids=[el('div',{class:'mh'},[el('span',{class:'ml',text:c.label}),pill(st[0],st[1])])];
+  if(live){
+    var ch=(c.change!=null&&isFinite(c.change))?(c.change>=0?'▲ +':'▼ ')+String(Math.abs(c.change)>=0?c.change.toFixed(2):'').replace('.',',')+(c.changeUnit?' '+c.changeUnit:'%'):'';
+    kids.push(el('div',{class:'mv',text:c.text})); if(ch) kids.push(el('div',{class:'mc '+(c.change>=0?'up':'dn'),text:ch}));
+    kids.push(el('div',{class:'m',text:'Tarih: '+(String(c.asOf||'').length>10?fmtTs(c.asOf):finDate(c.asOf))}));
+  } else { kids.push(el('div',{class:'mv na',text:'—'})); kids.push(el('div',{class:'m',text:c.reason||'Veri yok'})); }
+  kids.push(el('div',{class:'m',text:'Kaynak: '+c.source}));
+  if(c.note) kids.push(el('div',{class:'m',text:c.note}));
+  kids.push(el('div',{class:'m',text:c.why+(c.assets&&c.assets.length?' · '+c.assets.slice(0,4).join(', '):'')}));
+  return el('div',{class:'mkt '+(live?'':'off')},kids);
+}
+function finAssetCard(a,open){
+  var lv=FIN_LVL[a.level]||FIN_LVL.low, ui_=ui.fin=ui.fin||{}, key='a_'+a.t, isOpen=!!(ui_.open&&ui_.open[key]);
+  var head=el('div',{class:'ah'},[el('strong',{text:a.t}),pill(lv[0],lv[1]),el('span',{class:'m',text:a.catLabel+(a.name?' · '+a.name:'')})]);
+  var tags=el('div',{class:'inline'},(a.tags||[]).map(function(t){ return pill(t,'info'); }));
+  var det=el('details',{class:'aud'},[el('summary',{text:'Ayrıntı'})]);
+  var body=[];
+  if(a.note) body.push(el('div',{class:'m',text:a.note}));
+  if(a.nameSource) body.push(el('div',{class:'m',text:'Ad kaynağı: '+a.nameSource}));
+  if(!a.mandateVerified&&a.cat==='funds') body.push(el('div',{class:'m',text:'Fon mandate/varlık dağılımı resmî TEFAS/KAP kaynağından doğrulanmadı; varlık dağılımı tahmin edilmez.'}));
+  if(a.drivers&&a.drivers.length) body.push(el('div',{class:'m',text:'Etkileyen başlıklar: '+a.drivers.join(', ')}));
+  if(a.indicators&&a.indicators.length) body.push(el('div',{class:'m',text:'Göstergeler: '+a.indicators.map(function(i){ return i.label+' '+i.text; }).join(' · ')}));
+  (a.events||[]).forEach(function(e){ body.push(el('div',{class:'ln'},[ext(e.url,e.title),el('div',{class:'m',text:finDate(e.date)+(e.end&&e.end!==e.date?' – '+finDate(e.end):'')+' · '+e.why})])); });
+  (a.filings||[]).forEach(function(f){ body.push(el('div',{class:'ln'},[ext(f.url,'SEC '+f.form+' · '+finDate(f.date))])); });
+  (a.news||[]).forEach(function(n){ body.push(el('div',{class:'ln'},[ext(n.url,n.title),el('div',{class:'m',text:n.publisher+' · '+agoTr(n.published)+(n.why?' · '+n.why:'')})])); });
+  if(!body.length) body.push(el('div',{class:'m',text:'Ek ayrıntı yok.'}));
+  body.forEach(function(b){ det.appendChild(b); });
+  if(isOpen) det.open=true; det.addEventListener('toggle',function(){ ui_.open=ui_.open||{}; ui_.open[key]=det.open; });
+  return el('div',{class:'acard '+a.level},[head,tags,el('div',{class:'m',text:a.line}),det]);
+}
 function vFinance(v,d){
-  var fin=d.finance||{watchlist:[],categories:{},coverage:{},source:'ERROR'}, n=state.news=state.news||{}, r=n.data, ui_=ui.fin=ui.fin||{topic:'',asset:''};
-  if(!n.loaded&&!n.loading) loadNews(false);
-  v.appendChild(el('div',{class:'banner ro',text:'Portföy zekâsı yalnızca izleme listesi (sembol) üzerinden çalışır. PCC işlem yapmaz, tutar/adet/maliyet saklamaz ve yatırım tavsiyesi vermez.'}));
-  var fn=finNews(r), latest=fn.length?fn.reduce(function(m,i){ return i.published>m?i.published:m; },''):'', fc=r&&r.coverage&&r.coverage.finance;
-  v.appendChild(el('div',{class:'strip',role:'note'},[pill('İzleme listesi: '+(fin.source==='SHEET'?'Master Control':(fin.source==='DEFAULT'?'varsayılan liste':'okunamadı')),fin.source==='SHEET'?'ok':(fin.source==='DEFAULT'?'info':'err')),el('span',{text:fin.watchlist.length+' sembol'}),
-    pill('Son veri (haber): '+(latest?agoTr(latest):(r?'yok':'yükleniyor')),latest?'ok':'warn'),fc?coveragePill(fc.ok,fc.total,'Finans kaynakları'):pill('Kaynak kapsamı bilinmiyor','warn'),pill('Fiyat: kaynak bağlı değil','mute'),pill('Takvim: kaynak bağlı değil','mute')]));
-  if(fin.error) v.appendChild(el('div',{class:'err-box',text:'İzleme listesi okunurken sorun: '+fin.error}));
-  var byCat={}; fin.watchlist.forEach(function(w){ (byCat[w.cat]=byCat[w.cat]||[]).push(w); });
-  v.appendChild(el('div',{class:'grid g5'},[kpi2('star','İzlenen sembol',fin.watchlist.length,Object.keys(byCat).length+' kategori',''),kpi2('globe','Finans haberi',fn.length,r?'doğrulanmış kaynaklardan':'yükleniyor',fn.length?'info':''),
-    kpi2('trend','Fiyat verisi','—','kaynak bağlı değil; fiyat uydurulmaz','warn'),kpi2('cal','Ekonomik takvim','—','kaynak bağlı değil; resmî takvimler aşağıda','warn')]));
-  var cardsKids=Object.keys(fin.categories||{}).filter(function(k){ return byCat[k]; }).map(function(k){
-    return el('div',null,[el('div',{class:'fgroup',text:fin.categories[k]+' ('+byCat[k].length+')'}),el('div',{class:'tkrs'},byCat[k].map(function(w){ return el('span',{class:'tkr',title:(w.name?w.name+' — '+w.nameSource:'')+(w.note?' · '+w.note:'')},[w.t,w.cat==='funds'&&w.name?el('span',{class:'m',text:w.name}):null]); })),
-      k==='funds'?el('div',{class:'m',text:'Fon adları üçüncü taraf listesinden; resmî TEFAS/KAP mandate doğrulaması yapılmadı.'}):null]); });
-  v.appendChild(card('İzleme listesi',cardsKids.length?cardsKids:[empty('İzleme listesi boş.')]));
+  var fin=d.finance||{watchlist:[],categories:{},coverage:{},source:'ERROR'}, f=state.fin=state.fin||{}, r=f.data, ui_=ui.fin=ui.fin||{cat:'',lvl:''};
+  if(!f.loaded&&!f.loading) loadFin(false);
+  v.appendChild(el('div',{class:'banner ro',text:'Finans paneli yalnızca izleme listesi (sembol) ve kamuya açık veriyle çalışır. PCC işlem yapmaz; tutar/adet/maliyet/portföy toplamı saklamaz ve yatırım tavsiyesi vermez.'}));
+  v.appendChild(el('div',{class:'inline'},[el('button',{class:'btn',type:'button',disabled:f.loading?'disabled':false,onclick:function(){ loadFin(true); }},[f.loading?'Yenileniyor…':'Finans verisini yenile']),
+    r?el('span',{class:'m',text:'Son hesaplama: '+fmtTs(r.now)+' · '+agoTr(r.now)}):null]));
+  if(f.err) v.appendChild(el('div',{class:'err-box',text:'Finans verisi alınamadı: '+f.err}));
+  if(!r){ if(!f.err) v.appendChild(empty('Finans verisi yükleniyor…')); }
+  else {
+    var cv=r.coverage||{}, mk=r.market||[], liveN=mk.filter(function(c){ return c.state==='LIVE'||c.state==='STALE'; }).length;
+    v.appendChild(el('div',{class:'strip',role:'note'},[coveragePill(cv.ok,cv.total,'Finans kaynakları'),pill('Piyasa göstergesi: '+liveN+'/'+mk.length,liveN===mk.length?'ok':(liveN?'warn':'err')),pill('İzleme listesi: '+(fin.source==='SHEET'?'Master Control':(fin.source==='DEFAULT'?'varsayılan liste':'okunamadı'))+' · '+fin.watchlist.length+' sembol',fin.source==='ERROR'?'err':'info'),
+      cv.failed&&cv.failed.length?pill('Erişilemeyen: '+cv.failed.join(', '),'warn'):null]));
+    v.appendChild(card('Özet',(r.brief&&r.brief.lines||[]).map(function(t){ return el('div',{class:'ln',text:t}); }).concat([el('div',{class:'m',text:'Kural tabanlı özet; kaynaklardan otomatik üretildi, yatırım tavsiyesi değildir.'})])));
+    v.appendChild(el('div',{class:'mgrid'},mk.map(mktCard)));
+    var evs=(r.calendar&&r.calendar.events)||[], ek=evs.map(function(e){ return el('div',{class:'row'},[el('div',{class:'grow'},[el('div',{class:'t'},[ext(e.url,e.title)]),el('div',{class:'m',text:finDate(e.date)+(e.end&&e.end!==e.date?' – '+finDate(e.end):'')+' · '+e.source+' · '+e.why}),el('div',{class:'inline'},(e.assets||[]).map(function(a){ return pill(a,'info'); }))])]); });
+    if(!ek.length) ek.push(empty('Önümüzdeki 7 günde (bkz. '+finDate(r.calendar.from)+' – '+finDate(r.calendar.to)+') doğrulanmış olay yok.'));
+    var nx=(r.calendar&&r.calendar.next)||[]; if(nx.length) ek.push(el('div',{class:'m',text:'Sıradaki: '+nx.map(function(e){ return e.title+' '+finDate(e.date); }).join(' · ')}));
+    var srcSt={}; (r.sources||[]).forEach(function(s){ srcSt[s.id]=s; });
+    ['fomc','tcmbcal','bls'].forEach(function(id){ var s=srcSt[id]; if(s&&s.status==='FAILED') ek.push(el('div',{class:'m warnTxt',text:'Takvim kaynağı alınamadı: '+s.name+' ('+s.error+'). Bu kaynaktan olay gösterilemiyor.'})); });
+    v.appendChild(sec('Ekonomik takvim — 7 gün',evs.length,ek,'Kaynaklar: Fed, TCMB, BLS (resmî takvimler). Saat bilgisi kaynakta yoksa gösterilmez.'));
+    var fl=r.filings||[]; if(fl.length||(srcSt.sec_PFE)){ var sk=fl.map(function(x){ return el('div',{class:'ln'},[ext(x.url,x.t+' — '+x.form+' · '+finDate(x.date))]); }); if(!sk.length) sk.push(empty('Son 7 günde izlenen ABD şirketlerinde (PFE, NKE, UPS, MOH, NVO, BABA) yeni SEC bildirimi yok.')); v.appendChild(sec('SEC bildirimleri (7 gün)',fl.length,sk,'Kaynak: SEC EDGAR (kamuya açık).')); }
+    var en=r.econNews||[], nk=en.map(function(i){ return el('div',{class:'row'},[el('div',{class:'grow'},[el('div',{class:'t'},[ext(i.url,i.title)]),el('div',{class:'inline'},(i.breaking?[pill('Son dakika','err')]:[]).concat((i.assets||[]).map(function(a){ return pill(a,'info'); }))),el('div',{class:'m',text:i.why}),el('div',{class:'m',text:i.publisher+' · '+agoTr(i.published)+(i.stale?' · eski kopya':'')})])]); });
+    if(!nk.length) nk.push(empty(r.newsState==='UNAVAILABLE'?'Haber kaynaklarına erişilemedi'+(r.newsError?' ('+r.newsError+')':'')+'; kapsam yok.':'Şu an öncelikli ekonomi haberi yok.'));
+    v.appendChild(sec('Önemli ekonomi haberleri',en.length,nk,'Öncelik: Fed, TCMB, enflasyon, faiz, tahvil, metal/emtia, Çin, Nasdaq, Türk hisseleri, sağlık. Eşleşme kural tabanlıdır.'));
+    var cats=Object.keys(r.categories||{}).filter(function(k){ return (r.assets||[]).some(function(a){ return a.cat===k; }); });
+    var A=(r.assets||[]).filter(function(a){ return (!ui_.cat||a.cat===ui_.cat)&&(!ui_.lvl||a.level===ui_.lvl); });
+    var ak=[el('div',{class:'filters'},[selectKV('Kategori',cats.map(function(k){ return [k,r.categories[k]]; }),ui_.cat,function(x){ ui_.cat=x; render(); }),selectKV('Öncelik',[['high','Öncelikli'],['med','İzle'],['low','Sakin']],ui_.lvl,function(x){ ui_.lvl=x; render(); })])];
+    ak.push(el('div',{class:'agrid'},A.map(function(a){ return finAssetCard(a); }))); if(!A.length) ak.push(empty('Bu filtreyle varlık yok.'));
+    v.appendChild(sec('Varlık istihbaratı',A.length,ak,'Her varlık için olay, haber ve SEC bildirimi eşleşmesi; fonların varlık dağılımı doğrulanmadıkça tahmin edilmez.'));
+    var srcK=(r.sources||[]).map(function(s){ var st=FIN_ST[s.status]||FIN_ST.FAILED; return el('div',{class:'ln'},[pill(st[0],st[1]),' ',ext(s.url,s.name),el('span',{class:'m',text:(s.error?' · '+s.error:'')+(s.ageMin!=null?' · '+s.ageMin+' dk önce':'')})]); });
+    v.appendChild(el('details',{class:'aud'},[el('summary',{text:'Veri kaynakları ve durumları ('+(r.sources||[]).length+')'})].concat(srcK).concat([el('div',{class:'m',text:'KAP ve TEFAS için belgelenmiş açık API yok; fon/varlık dağılımı bu panelde doğrulanmış sayılmaz.'})])));
+  }
+  v.appendChild(card('İzleme listesi',[el('div',{class:'m',text:fin.watchlist.length+' sembol · '+(fin.snapshot||'')})]));
   v.appendChild(watchEditor(fin));
-  var assets=[]; fn.forEach(function(i){ (i.assets||[]).forEach(function(a){ if(assets.indexOf(a.t)===-1) assets.push(a.t); }); });
-  var tops=[]; fn.forEach(function(i){ (i.topics||[]).forEach(function(t){ if(tops.indexOf(t)===-1&&TOPIC_TR[t]) tops.push(t); }); });
-  var F=fn.filter(function(i){ return (!ui_.topic||(i.topics||[]).indexOf(ui_.topic)!==-1)&&(!ui_.asset||(i.assets||[]).some(function(a){ return a.t===ui_.asset; })); });
-  var nk=[el('div',{class:'filters'},[selectKV('Konu',tops.sort().map(function(t){ return [t,TOPIC_TR[t]]; }),ui_.topic,function(x){ ui_.topic=x; ui.pg={}; render(); }),select('Varlık',assets.sort(),ui_.asset,function(x){ ui_.asset=x; ui.pg={}; render(); })])];
-  if(!r) nk.push(empty('Haberler yükleniyor…')); else if(!fn.length) nk.push(empty(fc&&fc.ok===0?'Finans haber kaynaklarına erişilemedi; kapsam yok. Haber olmaması "önemli bir şey yok" demek değildir.':'Şu an izleme listesiyle eşleşen finans haberi yok ('+(fc?fc.ok+'/'+fc.total+' finans kaynağı okundu':'kapsam bilinmiyor')+').'));
-  else nk=nk.concat(plist('f_news',F,function(i){
-    return el('div',{class:'row'},[el('div',{class:'grow'},[el('div',{class:'t'},[ext(i.url,i.title)]),el('div',{class:'inline'},(i.topics||[]).filter(function(t){ return TOPIC_TR[t]; }).map(function(t){ return pill(TOPIC_TR[t],'info'); }).concat(i.breaking?[pill('Son dakika','err')]:[])),
-      (i.assets&&i.assets.length)?el('div',{class:'m',text:'Etkilenebilecek varlıklar: '+i.assets.map(function(a){ return a.t; }).join(', ')+' — '+i.assets[0].why}):el('div',{class:'m',text:'Genel piyasa haberi; izleme listesinden belirli bir varlıkla eşleşmedi.'}),
-      i.description?el('div',{class:'m',text:'Kaynak özeti: '+i.description}):null,el('div',{class:'m',text:i.publisher+' · '+fmtTs(i.published)+' · '+agoTr(i.published)})])]); },'Bu filtreyle haber yok.',8));
-  v.appendChild(sec('Finans haberleri ve etkilenen varlıklar',F.length,nk,'Eşleşme kural tabanlıdır (anahtar sözcük); fiyat etkisi tahmini veya öneri değildir.'));
-  v.appendChild(card('Ekonomik takvim',[el('div',{class:'banner',text:'Takvim veri kaynağı PCC\'ye bağlı değil; tarih/saat uydurulmaz. Resmî takvimler:'}),el('div',{class:'inline'},[ext('https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm','Fed FOMC takvimi'),ext('https://www.bls.gov/schedule/news_release/','BLS veri yayın takvimi')])]));
 }
 
 var PLATS=['Instagram','Facebook','TikTok','YouTube'], METRICOOL='https://app.metricool.com/planner/calendar?blogId=7958094';
@@ -1319,6 +1365,7 @@ function vHome(v,d){
   var bs=d.briefingState||{state:'UNAVAILABLE'}, x=derived(d), dpo=d.dpo, A=dpo?dpo.actions:[], ds=d.dpoState||{}, p=d.pimo||{content:[],state:'UNAVAILABLE'}, o=d.outreach||{state:'NONE',today:{}}, fin=d.finance||{watchlist:[]};
   var cur=d.briefingComplete||(bs.state==='PARTIAL'?d.briefing:null), n=state.news=state.news||{}, nd=n.data, F=p.freshness||{};
   if(!n.loaded&&!n.loading) loadNews(false);
+  var FN=state.fin=state.fin||{}; if(!FN.loaded&&!FN.loading) loadFin(false);
   var top=nd?personalNews(nd.items,newsPrefs()):[], fn=nd?finNews(nd):[], fc=nd&&nd.coverage&&nd.coverage.finance, wc=nd?(nd.sources||[]):[], wok=wc.filter(function(s){ return s.status==='LIVE'||s.status==='CACHE'; }).length;
   var acts=todayActions(d,x,A,p,o), five=acts.slice(0,5);
   var BTR={FRESH:'Brifing güncel',PARTIAL:'Brifing eksik',STALE:'Brifing eski',NONE:'Brifing yok',UNAVAILABLE:'Brifing okunamadı'};
@@ -1328,7 +1375,7 @@ function vHome(v,d){
   v.appendChild(el('div',{class:'grid g5'},[kpi2('briefcase','Kariyer',dpo?careerAct:'—',dpo?'acil takip + yanıt':'veri okunamadı',dpo?(careerAct?'warn':'ok'):'err',function(){ go('DPO & Cruise Recruitment'); }),
     kpi2('film','Pimo',p.state==='NONE'||p.state==='UNAVAILABLE'?'—':ap,p.state==='NONE'||p.state==='UNAVAILABLE'?'veri yok / okunamadı':'onay bekleyen içerik',ap?'warn':(p.state==='STALE'?'warn':'ok'),function(){ go('Pimo & Bright Discovery Studio'); }),
     kpi2('globe','Dünya',nd?top.length:'…',nd?'senin için önemli haber':'yükleniyor',top.length?'info':'',function(){ go('World News & Breaking News'); }),
-    kpi2('trend','Finans',nd?fn.length:'…','finans haberi · fiyat verisi bağlı değil',fn.length?'info':'',function(){ go('Economy & Markets'); }),
+    kpi2('trend','Finans',nd?fn.length:'…','finans haberi · piyasa göstergeleri Finans sayfasında',fn.length?'info':'',function(){ go('Economy & Markets'); }),
     kpi2('bolt','Bugün',acts.length,acts.length>5?'ilk 5 gösteriliyor':'öncelikli iş',acts.length?(acts[0].t==='err'?'err':'warn'):'ok')]));
   // latest briefing, prominent
   var hero=[];
@@ -1356,9 +1403,10 @@ function vHome(v,d){
   var wl=[];
   if(!nd) wl.push(ln(n.err?'Haberler alınamadı: '+n.err:'Haberler yükleniyor…')); else if(!top.length) wl.push(ln('Seçtiğin konularda eşik üstü önemli haber yok ('+wok+'/'+wc.length+' kaynak okundu).')); else top.slice(0,3).forEach(function(xx){ wl.push(el('div',{class:'ln'},[ext(xx.it.url,xx.it.title),el('div',{class:'m',text:(xx.topics[0]?TOPIC_WHY[xx.topics[0]]:'')+' · '+xx.it.publisher+' · '+agoTr(xx.it.published)})])); });
   v.appendChild(bsec('DÜNYA','globe',top.length?'info':'',wl,'Allowlist RSS kaynakları (kural tabanlı eşleşme, özet üretilmez)',nd?fmtTs(nd.now):'',nd?coveragePill(wok,wc.length,'kaynak'):pill('yükleniyor','warn'),el('div',{class:'inline'},[el('button',{class:'btn sm',type:'button',onclick:function(){ go('World News & Breaking News'); }},['Tüm haberler →'])])));
-  var fl=[ln(fin.watchlist.length+' sembollü izleme listesi · fiyat ve takvim kaynağı bağlı değil',function(){ go('Economy & Markets'); })];
-  if(nd){ if(!fn.length) fl.push(ln('İzleme listesiyle eşleşen finans haberi yok'+(fc?' ('+fc.ok+'/'+fc.total+' finans kaynağı okundu).':'.'))); else fn.slice(0,2).forEach(function(i){ fl.push(el('div',{class:'ln'},[ext(i.url,i.title),el('div',{class:'m',text:(i.assets&&i.assets.length?'Etkilenebilecek: '+i.assets.map(function(a){ return a.t; }).join(', ')+' · ':'')+i.publisher+' · '+agoTr(i.published)})])); }); } else fl.push(ln('Finans haberleri yükleniyor…'));
-  v.appendChild(bsec('FİNANS','trend',fn.length?'info':'',fl,'Yalnızca sembol listesi + doğrulanmış haber kaynakları; fiyat yok',fn.length?fn.reduce(function(m,i){ return i.published>m?i.published:m; },''):'haber yok',fc?coveragePill(fc.ok,fc.total,'kaynak'):pill('kapsam bilinmiyor','warn')));
+  var fd=FN.data, fb=fd?fd.brief:(d.financeBrief&&d.financeBrief.lines&&d.financeBrief.lines.length?d.financeBrief:null), fl=[ln(fin.watchlist.length+' sembollü izleme listesi'+(fb?'':' · finans özeti yükleniyor/hesaplanmadı'),function(){ go('Economy & Markets'); })];
+  if(fb) (fb.lines||[]).slice(0,4).forEach(function(t){ fl.push(ln(t,function(){ go('Economy & Markets'); })); });
+  if(!fb){ if(nd){ if(!fn.length) fl.push(ln('İzleme listesiyle eşleşen finans haberi yok'+(fc?' ('+fc.ok+'/'+fc.total+' finans kaynağı okundu).':'.'))); else fn.slice(0,2).forEach(function(i){ fl.push(el('div',{class:'ln'},[ext(i.url,i.title),el('div',{class:'m',text:(i.assets&&i.assets.length?'Etkilenebilecek: '+i.assets.map(function(a){ return a.t; }).join(', ')+' · ':'')+i.publisher+' · '+agoTr(i.published)})])); }); } else fl.push(ln('Finans haberleri yükleniyor…')); }
+  v.appendChild(bsec('FİNANS','trend',fn.length?'info':'',fl,'Resmî/kamuya açık kaynaklar (TCMB, Fed, ECB, ABD Hazine, SEC) + doğrulanmış haber; kullanılamayan veri belirtilir',fn.length?fn.reduce(function(m,i){ return i.published>m?i.published:m; },''):'haber yok',fc?coveragePill(fc.ok,fc.total,'kaynak'):pill('kapsam bilinmiyor','warn')));
   var bl=five.length?five.map(function(a,i){ return el('div',{class:'row urg '+a.t+' click',role:'button',tabindex:'0',onclick:a.f,onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.f(); } }},[el('div',{class:'grow'},[el('div',{class:'t',text:(i+1)+'. '+a.x})]),el('div',{class:'end'},['→'])]); }):[empty(dpo?'Şu an dikkat gerektiren bir iş görünmüyor (okunan kaynaklara göre).':'Kariyer verisi okunamadığı için liste eksik olabilir.')];
   v.appendChild(bsec('BUGÜN','bolt',five.length?(five[0].t==='err'?'err':'warn'):'ok',bl,'Komut Kuyruğu, DPO tracker, Pimo Data (yalnızca gerçek kayıtlar)','yüklendi '+hhmm(state.loadedAt),pill(acts.length>5?'ilk 5 / '+acts.length:acts.length+' iş','mute')));
   // archive (stable ids preserved; latest excluded)

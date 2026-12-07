@@ -371,7 +371,7 @@ a.lnk{color:var(--accent)}
 (function(){
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
-var CLIENT_VERSION = '0.13.0';
+var CLIENT_VERSION = '0.13.1';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
@@ -1993,11 +1993,13 @@ function scanBox(g,d){
 /* ---- v0.13.0 Recovery section (inside the Career operations report; read-only, states in Turkish) ---- */
 var CR_ST_TR={VERIFIED:['Doğrulandı','ok'],REPORTED:['Bildirildi · doğrulanmadı','info'],PENDING:['Bekliyor','warn'],BLOCKED:['Engelli','err'],FAILED:['Başarısız','err'],UNKNOWN:['Bilinmiyor','warn']};
 var CR_STAGE_TR={RESEARCH:'Araştırma',VERIFY:'Doğrulama',GMAIL_RECONCILE:'Gmail mutabakatı',TRACKER_WRITE:'Tracker yazımı',SOURCE_RECOVERY:'Kaynak kurtarma',DELIVERY:'Teslim',RUN_REPORT:'Çalışma raporu'};
-var CR_REPLAY_TR={READBACK_FIRST:'Önce geri oku',VERIFY_ONLY:'Yalnızca doğrula',WAIT:'Önceki aşama bekleniyor',BLOCKED:'Engel kalkana kadar bekler'};
+var CR_REPLAY_TR={READBACK_FIRST:'Önce geri oku',VERIFY_ONLY:'Yalnızca doğrula',TARGETED_GAP:'Yalnızca eksik kısım hedefli tamamlanır',EVIDENCE_ONLY:'Yalnızca kanıt yayınlanır (yeniden tarama yok)',WAIT:'Önceki aşama bekleniyor',BLOCKED:'Engel kalkana kadar bekler'};
 function crStage(r){ return CR_STAGE_TR[r.stage]||r.stage; }
 function recoveryRow(r){
   var st=CR_ST_TR[r.status]||CR_ST_TR.UNKNOWN, pills=[pill(st[0],st[1])], meta=[];
   if(r.flags&&r.flags.indexOf('STALE')!==-1) pills.push(pill('Gecikmiş','warn'));
+  if(r.flags&&r.flags.indexOf('ID_GAP')!==-1) pills.push(pill('Kimlik boşluğu','warn'));
+  if(r.flags&&r.flags.indexOf('PREVIEW_ONLY')!==-1) pills.push(pill('Yalnızca önizleme','warn'));
   if(CR_REPLAY_TR[r.replay]) pills.push(pill(CR_REPLAY_TR[r.replay],'mute'));
   if(r.status==='BLOCKED'&&r.notes) meta.push('Engel: '+r.notes);
   if(r.next_action) meta.push('Sonraki adım: '+r.next_action);

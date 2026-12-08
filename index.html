@@ -1493,8 +1493,9 @@ function protoCard(item){
       el('div',{class:'m',text:'G1 yalnızca prototip onayıdır; ücretli hizmet ve yayın (G2) ayrı yetki ister.'}));
   } else if(c.stage==='REVISION_REQUIRED'){
     var t=item.task;
-    kids.push(el('div',{text:item.life==='progress'?'Revizyon üretimde; yeni sürüm henüz kaydedilmedi.':item.life==='blocked'?'Üretim görevi başarısız: '+(t.notes||'neden kaydedilmemiş'):t&&t.status==='DONE'?'Üretim görevi bitti bildirildi; yeni sürüm kaydı yok.':'Karar uygulandı; revizyon üretimi henüz başlamadı. Üretim elle başlatılır. Şu an sizden karar beklenmiyor.'}));
+    kids.push(el('div',{text:item.life==='progress'?'Revizyon üretimde; yeni sürüm henüz kaydedilmedi.':item.life==='blocked'?'Üretim görevi başarısız; yeni sürüm incelemeye sunulmadı.':t&&t.status==='DONE'?'Üretim görevi bitti bildirildi; yeni sürüm kaydı yok.':'Karar uygulandı; revizyon üretimi henüz başlamadı. Üretim elle başlatılır. Şu an sizden karar beklenmiyor.'}));
     if(t&&t.as_of) kids.push(line('Görev kaydı: '+t.status+' · '+fmtTs(t.as_of)));
+    if(t&&t.notes&&item.life==='blocked') kids.push(el('details',{class:'aud'},[el('summary',{text:'Engel ayrıntısı'}),el('div',{style:'overflow-wrap:anywhere',text:t.notes})]));
     var rq=protoCmds(c.id).filter(function(q){ return /karar:\s+REVIZE/.test(q.command_text||'')&&q.status==='Done'; })[0], nv=rq&&noteView(rq.command_text); if(nv) kids.push(nv);
   }
   var hist=[]; item.list.forEach(function(o){ hist.push(el('div',{class:'al',text:o.id+' · '+(STAGE_TR[o.stage]||o.stage)+' · '+fmtTs(o.as_of)})); protoCmds(o.id).forEach(function(q){ var m=/karar:\s+(\S+)/.exec(q.command_text||''); hist.push(el('div',{class:'al',text:(m?m[1]:'?')+' · '+q.status+' · '+q.command_id})); var nv=noteView(q.command_text); if(nv) hist.push(nv); }); });

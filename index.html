@@ -831,6 +831,8 @@ function setStatus(id,st){
   call('api_setActionStatus',id,st).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Updated'); return load(); }).catch(function(e){toast('Error: '+e.message)});
 }
 function vActions(v,d){
+  var pw=protoList(d.pimo).filter(function(c){ return c.awaiting; });
+  if(pw.length) v.appendChild(card('Onay bekleyen video prototipi',pw.map(function(c){ return el('button',{class:'btn sm',type:'button',onclick:function(){ go('Pimo & Bright Discovery Studio'); }},['Video prototipi: '+(c.title||c.id)+' →']); })));
   var t=el('input',{class:'title',placeholder:'New action…',maxlength:'300','aria-label':'Action title'});
   var p=el('select',{'aria-label':'Priority'},[el('option',{text:'P1'}),el('option',{text:'P2',selected:'selected'}),el('option',{text:'P3'})]);
   var due=el('input',{type:'date','aria-label':'Due date'});

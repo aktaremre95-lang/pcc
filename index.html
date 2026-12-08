@@ -2039,7 +2039,21 @@ function careerSummary(d,S){
   else kids.push(empty('Bekleyen işler okunamadı.'));
   return el('section',{class:'card','aria-label':'Birleşik kariyer özeti'},[el('h3',{text:'Birleşik kariyer özeti'})].concat(kids));
 }
+/* Home display only: known status codes and record ids become readable text. Data, routing and the stored briefing are untouched; originals stay under "Teknik ayrıntılar". */
+var HOME_CODES=['NEEDS_VERIFICATION','PORTAL_REQUIRED','READY_FOR_DRAFT','DRAFT_CREATED','WAIT_DUE','AUTO_REPLY','MONITOR_ONLY','SENT','REPLIED','BOUNCED'];
+function homeText(t,d,raw){
+  var src=String(t), out=src, A=(d&&d.dpo&&d.dpo.actions)||[];
+  HOME_CODES.forEach(function(c){ out=out.replace(new RegExp('(^|[^A-Z0-9_])'+c+'(?![A-Z0-9_])','g'),function(m,p){ return p+statLab(c); }); });
+  out=out.replace(/\bTG-(?:\d{8}-[A-Z0-9]+-)?\d+\b/g,function(id){
+    var a=A.filter(function(x){ return x.id===id; })[0];
+    if(a) return src.indexOf(String(a.company).split(' ')[0])>-1?'':a.company+(a.role?' — '+a.role:'');
+    return src.replace(id,'').trim()?'':id;
+  }).replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^[\s:·—–-]+/,'').trim()||src;
+  if(out!==src&&raw&&raw.indexOf(src)<0) raw.push(src);
+  return out;
+}
 function vHome(v,d){
+  var raw=[];
   var n=state.news=state.news||{}, nd=n.data, FN=state.fin=state.fin||{};
   if(!n.loaded&&!n.loading) loadNews(false); if(!FN.loaded&&!FN.loading) loadFin(false);
   var x=derived(d), dpo=d.dpo, A=dpo?dpo.actions:[], p=d.pimo||{content:[],state:'UNAVAILABLE'}, o=d.outreach||{state:'NONE',today:{}}, F=p.freshness||{};
@@ -2050,7 +2064,7 @@ function vHome(v,d){
   v.appendChild(briefingCard(d,S)); v.appendChild(careerSummary(d,S));
   function grp(icon,title,mod,lines,fallback){
     var kids=[el('h4',{text:tt(title)})], L2=(lines&&lines.length?lines:fallback).slice(0,3);
-    L2.forEach(function(t){ var o=typeof t==='string'?{t:t,f:function(){ go(mod); }}:t; kids.push(ln(o.t,o.f)); });
+    L2.forEach(function(t){ var o=typeof t==='string'?{t:t,f:function(){ go(mod); }}:t; kids.push(ln(homeText(o.t,d,raw),o.f)); });
     return el('div',{class:'bsum'},[ico(icon),el('div',null,kids)]);
   }
   var kl=[], pl=[], wl=[], fl=[];
@@ -2063,8 +2077,9 @@ function vHome(v,d){
   v.appendChild(el('section',{class:'brief','aria-label':'Günlük brifing'},[
     grp('briefcase','Kariyer','DPO & Cruise Recruitment',L.KAR,kl),grp('film','Bright Discovery Studio','Pimo & Bright Discovery Studio',L.PIM,pl),grp('trend','Finans','Economy & Markets',L['FİN'],fl),grp('globe','Dünya','World News & Breaking News',L['DÜN'],wl)]));
   var pr=cur&&cur.priorities&&cur.priorities.length?(x.awaiting.length?[{x:x.awaiting.length+' AI komutu senin onayını bekliyor',t:'err',m:'AI Command Center',f:function(){ ui.cmd.status='Awaiting approval'; go('AI Command Center'); }}]:[]).concat(acts.filter(function(a){ return a.s===97; }).map(function(a){ return {x:a.x,t:a.t,m:'Pimo & Bright Discovery Studio',f:a.f}; }),cur.priorities.map(function(t){ var m=modOf(t); return {x:t,t:'',m:m,f:function(){ if(m) go(m); }}; })).slice(0,5):acts.slice(0,5).map(function(a){ var m=modOf(a.x); return {x:a.x,t:a.t,m:m,f:a.f}; });
-  var items=pr.map(function(a,i){ return el('li',{class:a.t,role:'button',tabindex:'0',onclick:a.f,onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.f(); } }},[el('span',{class:'n',text:String(i+1)}),el('span',{class:'t',text:a.x}),a.m?el('span',{class:'go',text:vlabel(a.m).split(' · ')[0]+' →'}):null]); });
+  var items=pr.map(function(a,i){ return el('li',{class:a.t,role:'button',tabindex:'0',onclick:a.f,onkeydown:function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.f(); } }},[el('span',{class:'n',text:String(i+1)}),el('span',{class:'t',text:homeText(a.x,d,raw)}),a.m?el('span',{class:'go',text:vlabel(a.m).split(' · ')[0]+' →'}):null]); });
   v.appendChild(el('section',{class:'prio','aria-label':'Günün öncelikleri'},[el('h3',{text:'Bugünün öncelikleri'}),items.length?el('ol',null,items):empty(dpo?'Şu an dikkat gerektiren bir iş görünmüyor.':'Kariyer verisi okunamadığı için liste eksik olabilir.')]));
+  if(raw.length) v.appendChild(el('details',{class:'aud rawids'},[el('summary',{text:'Teknik ayrıntılar ('+raw.length+')'})].concat(raw.map(function(t){ return el('div',{style:'overflow-wrap:anywhere',text:t}); }))));
   var arch=ops.filter(function(b){ return b!==cur; }).slice(0,10);
   if(arch.length) v.appendChild(el('details',{class:'aud'},[el('summary',{text:'Geçmiş brifingler ('+arch.length+')'})].concat(arch.map(function(b){ return el('details',{class:'aud'},[el('summary',{text:fmtTs(b.created_at)}),el('div',{class:'al'},sentences(b.summary||'').slice(0,8).map(function(t){ return el('div',{text:t}); }))]); }))));
 }
@@ -2969,7 +2984,7 @@ vHome=function(v,d){
     return line(tile(t==='ok'?'okc':'alert',t),g.agent+' · '+fmtNat(g.day),(g.run.scheduler_completed?'Zamanlayıcı tamamlandı':'Zamanlayıcı: '+stTr(g.run.scheduler_status)[0])+' · Operasyon: '+op[0]);
   });
   var auto=panel('sync','Otomasyon durumu',runs.length?runs:[empty('Otomasyon çalışma kaydı yok.')]);
-  var blocked=issues.slice(0,3).map(function(i){ return line(tile('alert','warn'),i.text,'Sorumlu: '+i.agent); }).concat(bs.blocked.map(function(z){ return line(tile('alert','err'),protoTitle(z.c),'Studio üretimi başarısız'); }));
+  var blocked=issues.slice(0,3).map(function(i){ return line(tile('alert','warn'),homeText(i.text,d),'Sorumlu: '+i.agent); }).concat(bs.blocked.map(function(z){ return line(tile('alert','err'),protoTitle(z.c),'Studio üretimi başarısız'); }));
   var ops=panel('alert','Operasyonel müdahaleler',blocked.length?blocked:[empty('Kayıtlara göre engel görünmüyor.')]);
   var hello=box.querySelector('.hello'), prio=box.querySelector('section.prio'), brief=box.querySelector('section.brief');
   var left=el('div',{class:'stack'},[prio,brief]), right=el('div',{class:'stack'},[auto,ops]), grid=el('div',{class:'cols main'},[left,right]);

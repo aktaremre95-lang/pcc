@@ -332,7 +332,7 @@ body.bds-view{--bg:#111823;--surface:#1B2534;--card:#1B2534;--border:#2A3950;--l
 .bds{display:flex;flex-direction:column;gap:16px;min-width:0}
 .bds .card{padding:16px;border-radius:12px}.bds .card h3{margin:0 0 8px}
 .bhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.bkpi{display:grid;grid-template-columns:minmax(200px,1.6fr) repeat(6,minmax(0,1fr));gap:8px}
+.bkpi{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(7,minmax(0,1fr));gap:8px}
 .bkpi>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 16px;min-width:0}
 .bkpi>div{display:flex;gap:8px;align-items:center}.bkpi .v{font-size:22px;font-weight:600;line-height:1.3}.bkpi .l{color:var(--muted);font-size:12px;line-height:1.4}
 .bkpi .on{background:var(--nav)}.bkpi .on.w .v{color:var(--warning)}.bkpi .on.e .v{color:var(--danger)}
@@ -340,6 +340,10 @@ body.bds-view{--bg:#111823;--surface:#1B2534;--card:#1B2534;--border:#2A3950;--l
 .vr{display:grid;grid-template-columns:minmax(240px,280px) minmax(0,1fr);gap:24px;align-items:start;padding-top:8px}
 .vbox{aspect-ratio:9/16;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;overflow:hidden}
 .vbox iframe{width:100%;height:100%;border:0}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.story h4.col{margin:0;color:var(--muted);font-size:12px;font-weight:600}
+.story>div{min-width:0}.story .vr{grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:16px}
+@media (max-width:1100px){.story{grid-template-columns:minmax(0,1fr)}.story .vr{grid-template-columns:minmax(200px,260px) minmax(0,1fr)}}
+@media (max-width:700px){.story .vr{grid-template-columns:minmax(0,1fr)}}
 .vinfo{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}.vinfo details,.vinfo .xt{min-width:0;max-width:100%}.vr>*{min-width:0}.vinfo .meta{line-height:1.5}.vinfo .xt{display:flex;flex-wrap:wrap;gap:4px 24px}.vinfo .xt details[open]{flex-basis:100%}.vinfo h4{margin:0;font-size:17px;font-weight:600}
 .vinfo textarea{width:100%;box-sizing:border-box;min-height:80px;resize:vertical;font:inherit;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px}
 .bds .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -853,7 +857,7 @@ function setStatus(id,st){
   call('api_setActionStatus',id,st).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Updated'); return load(); }).catch(function(e){toast('Error: '+e.message)});
 }
 function vActions(v,d){
-  var B=bdsState(d), dl=B.ready.map(function(x){ return ['Video prototipi onayı: ',x.c.id]; }).concat(B.queued.map(function(id){ return ['Kararı uygulayın: ',id]; }),B.final.map(function(c){ return ['Yayın onayı: ',c.id]; }));
+  var B=bdsState(d), dl=B.ready.map(function(x){ return ['Video prototipi onayı: ',x.c.id]; }).concat(B.thumbReady.map(function(x){ return ['Thumbnail onayı: ',x.c.id]; }),B.queued.map(function(id){ return ['Kararı uygulayın: ',id]; }),B.final.map(function(c){ return ['Yayın onayı: ',c.id]; }));
   if(dl.length) v.appendChild(card('Bright Discovery: bekleyen karar ('+dl.length+')',dl.map(function(x){ return el('button',{class:'btn sm',type:'button',onclick:function(){ goDecision(x[1]); }},[x[0]+bdsTitle(d,x[1])+' →']); })));
   var t=el('input',{class:'title',placeholder:'New action…',maxlength:'300','aria-label':'Action title'});
   var p=el('select',{'aria-label':'Priority'},[el('option',{text:'P1'}),el('option',{text:'P2',selected:'selected'}),el('option',{text:'P3'})]);
@@ -1423,8 +1427,8 @@ function agoTr(iso){ var t=Date.parse(iso); if(isNaN(t)) return ''; var m=Math.r
 var STAGE_TR={IDEA:'Fikir',IN_PRODUCTION:'Üretimde',READY_FOR_REVIEW:'İnceleme bekliyor',APPROVED:'Onaylandı · henüz planlanmadı',SCHEDULED:'Planlandı',PUBLISHED:'Yayınlandı',REJECTED:'Reddedildi',REVISION_REQUIRED:'Revize gerekli',FAILED:'Başarısız',OTHER:'Durum tanınmadı'};
 function pimoDecide(c,dec,label,btn,note){
   if(btn.disabled) return; btn.disabled=true;
-  var text='[PIMO-REVIEW] '+c.id+' | karar: '+dec+' | rev: '+(c.as_of||'?')+' | '+(c.title||'')+(note?' | not: '+note:'')+(note&&dec==='REVIZE'?' | elle devir; başarılı sahne görsellerini açıkça istenmedikçe yeniden üretme':'')+' | YAYINLAMA/ZAMANLAMA YAPMA; yalnızca Pimo Data durumunu ve onay kaydını güncelle. Metricool işlemi sahibin ayrı onayına bağlı.';
-  call('api_submitCommand',{text:text,module:'Pimo & Bright Discovery Studio',agent:'ChatGPT',priority:'P2',requestId:uuid()}).then(function(r){ if(!r.ok) throw new Error(r.error); if(isProto(c)) load(); toast(label+' kararı kuyruğa alındı ('+r.id+'). Yayın yapılmaz; ChatGPT manuel çalıştırıldığında Pimo Data güncellenir.'); })
+  var text='[PIMO-REVIEW] '+c.id+' | karar: '+dec+' | rev: '+(c.as_of||'?')+' | '+(c.title||'')+(note?' | not: '+note:'')+(note&&dec==='REVIZE'?(isThumb(c)?' | elle devir; yalnızca thumbnail revizyonu; video render etme; sahne görselini yeniden üretme':' | elle devir; başarılı sahne görsellerini açıkça istenmedikçe yeniden üretme'):'')+' | YAYINLAMA/ZAMANLAMA YAPMA; yalnızca Pimo Data durumunu ve onay kaydını güncelle. Metricool işlemi sahibin ayrı onayına bağlı.';
+  call('api_submitCommand',{text:text,module:'Pimo & Bright Discovery Studio',agent:'ChatGPT',priority:'P2',requestId:uuid()}).then(function(r){ if(!r.ok) throw new Error(r.error); if(isAsset(c)) load(); toast(label+' kararı kuyruğa alındı ('+r.id+'). Yayın yapılmaz; ChatGPT manuel çalıştırıldığında Pimo Data güncellenir.'); })
    .catch(function(e){ toast('Karar kaydedilemedi: '+e.message); btn.disabled=false; });
 }
 function copyCap(cap,btn){ try{ navigator.clipboard.writeText(cap).then(function(){ btn.textContent='Kopyalandı'; },function(){ btn.textContent='Kopyalanamadı'; }); }catch(e){ btn.textContent='Kopyalanamadı'; } }
@@ -1439,11 +1443,17 @@ var NOTE_MAX=1200;
 function noteOf(t){ var m=/\| not: ([^|]*)/.exec(t||''); return m?m[1].trim():''; }
 function noteView(t){ var n=noteOf(t); return n?el('details',{class:'aud'},[el('summary',{text:'Revizyon notunun tamamı ('+n.length+' karakter)'}),el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere',text:n})]):null; }
 function isProto(c){ return String(c.format||'').toUpperCase()==='PROTOTYPE'; }
+function isThumb(c){ return String(c.format||'').toUpperCase()==='THUMBNAIL'; }
+function isAsset(c){ return isProto(c)||isThumb(c); }
 function protoList(p){ return ((p&&p.content)||[]).filter(isProto); }
 function protoCmds(id){ return ((state.data&&state.data.commands)||[]).filter(function(q){ var m=/^\[PIMO-REVIEW\]\s+(\S+)/.exec(q.command_text||''); return m&&m[1]===id; }); }
 function protoVer(id){ var m=/-v(\d+(?:\.\d+)*)$/i.exec(id||''); return m?m[1]:''; }
-function protoJob(c){ var b=String(c.id||'').replace(/-v\d+(\.\d+)*$/i,''); return b!==c.id?b:(c.story||c.id); }
-function protoTitle(c){ var t=String(c.title||protoJob(c)).replace(/\s*[-–·]?\s*(prototip\s+)?v\d+(\.\d+)*\s*$/i,''), v=protoVer(c.id); return t+(v?' · v'+v:''); }
+function protoJob(c){ var b=String(c.id||'').replace(/(-thumb)?-v\d+(\.\d+)*$/i,''); return b!==c.id?b:(c.story||c.id); }
+function protoTitle(c){ var t=String(c.title||protoJob(c)).replace(/\s*[-–·]?\s*((prototip|thumbnail)\s+)?v\d+(\.\d+)*\s*$/i,''), v=protoVer(c.id); return t+(isThumb(c)?' · thumbnail':'')+(v?' v'+v:'').replace(/^ v/,isThumb(c)?' v':' · v'); }
+/** A thumbnail needs revalidation when a newer video exists and does not declare that its source scene is unchanged. */
+function thumbStale(t,v){ var field=function(c,k){ var m=new RegExp('^'+k+':\\s*(.+)$','mi').exec(String(c.caption||'')); return m?m[1].trim():''; };
+  var src=field(t,'Kaynak video').replace(/^v/i,''); if(!v||!src||protoVer(v.id)===src) return false;
+  var changed=field(v,'Değişen sahneler'), scene=(/SCENE_\d+/i.exec(field(t,'Kaynak sahne'))||[''])[0]; return !changed||!scene||changed.toUpperCase().indexOf(scene.toUpperCase())!==-1; }
 function revOk(c){ return /^\d{4}-\d{2}-\d{2}T[^\s|]+$/.test(String(c.as_of||'')); }
 function verCmp(a,b){ var x=protoVer(a.id).split('.'), y=protoVer(b.id).split('.'), i, n; for(i=0;i<Math.max(x.length,y.length);i++){ n=(+x[i]||0)-(+y[i]||0); if(n) return n; } return String(a.as_of||'').localeCompare(String(b.as_of||'')); }
 var LIFE={ready:['G1 onayı bekliyor','warn'],newver:['Yeni sürüm · G1 onayı bekliyor','warn'],queued:['Karar kuyrukta · uygulanmayı bekliyor','warn'],revwait:['Revizyon istendi · üretim bekliyor','info'],progress:['Revizyon üretimde','info'],blocked:['Üretim engellendi','err'],approved:['G1 onaylandı','ok'],held:['Reddedildi / beklemede','mute'],other:['G1 için hazır değil','mute']};
@@ -1451,19 +1461,20 @@ var LIFE={ready:['G1 onayı bekliyor','warn'],newver:['Yeni sürüm · G1 onayı
 function bdsState(d){
   var p=(d&&d.pimo)||{}, content=p.content||[], cmds=(d&&d.commands)||[], tasks=p.tasks||[], open={}, order=[];
   cmds.forEach(function(q){ var m=/^\[PIMO-REVIEW\]\s+(\S+)\s+\|\s+karar:\s+(\S+)/.exec(q.command_text||''); if(m&&q.status==='New'){ if(!open[m[1]]){ open[m[1]]=[]; order.push(m[1]); } open[m[1]].push({q:q,dec:m[2]}); } });
-  var jobs={}, keys=[]; content.filter(isProto).forEach(function(c){ var k=protoJob(c); if(!jobs[k]){ jobs[k]=[]; keys.push(k); } jobs[k].push(c); });
-  var protos=keys.map(function(k){ var list=jobs[k].slice().sort(verCmp), c=list[list.length-1], task=null, life;
-    if(c.stage==='REVISION_REQUIRED'){ var ids=cmds.filter(function(q){ return String(q.command_text||'').indexOf('[PIMO-REVIEW] '+c.id+' ')===0; }).map(function(q){ return 'BDSREV-'+q.command_id; });
-      task=tasks.filter(function(t){ return ids.length?ids.indexOf(t.id)!==-1:(/^BDSREV-/.test(t.id||'')&&(String(t.title||'')+' '+String(t.notes||'')).indexOf(c.id)!==-1); }).sort(function(a,b){ return String(b.as_of||'').localeCompare(String(a.as_of||'')); })[0]||null; }
-    if(open[c.id]) life='queued'; else if(c.awaiting) life=list.length>1?'newver':'ready';
-    else if(c.stage==='REVISION_REQUIRED') life=task&&task.status==='IN_PROGRESS'?'progress':task&&task.status==='FAILED'?'blocked':'revwait';
-    else life=c.stage==='APPROVED'?'approved':c.stage==='REJECTED'?'held':'other';
-    return {c:c,job:k,list:list,life:life,task:task}; });
-  var by=function(a){ return protos.filter(function(x){ return a.indexOf(x.life)!==-1; }); };
-  var S={protos:protos,open:open,queued:order,ready:by(['ready','newver']),revwait:by(['revwait']),progress:by(['progress']),blocked:by(['blocked']),final:content.filter(function(c){ return c.awaiting&&!isProto(c)&&!open[c.id]; })};
-  S.total=S.ready.length+S.queued.length+S.final.length; return S;
+  var group=function(pick){ var jobs={}, keys=[]; content.filter(pick).forEach(function(c){ var k=protoJob(c); if(!jobs[k]){ jobs[k]=[]; keys.push(k); } jobs[k].push(c); });
+    return keys.map(function(k){ var list=jobs[k].slice().sort(verCmp), c=list[list.length-1], task=null, life;
+      if(c.stage==='REVISION_REQUIRED'){ var ids=cmds.filter(function(q){ return String(q.command_text||'').indexOf('[PIMO-REVIEW] '+c.id+' ')===0; }).map(function(q){ return 'BDSREV-'+q.command_id; });
+        task=tasks.filter(function(t){ return ids.length?ids.indexOf(t.id)!==-1:(/^BDSREV-/.test(t.id||'')&&(String(t.title||'')+' '+String(t.notes||'')).indexOf(c.id)!==-1); }).sort(function(a,b){ return String(b.as_of||'').localeCompare(String(a.as_of||'')); })[0]||null; }
+      if(open[c.id]) life='queued'; else if(c.awaiting) life=list.length>1?'newver':'ready';
+      else if(c.stage==='REVISION_REQUIRED') life=task&&task.status==='IN_PROGRESS'?'progress':task&&task.status==='FAILED'?'blocked':'revwait';
+      else life=c.stage==='APPROVED'?'approved':c.stage==='REJECTED'?'held':'other';
+      return {c:c,job:k,list:list,life:life,task:task}; }); };
+  var protos=group(isProto), thumbs=group(isThumb), all=protos.concat(thumbs);
+  var by=function(a){ return all.filter(function(x){ return a.indexOf(x.life)!==-1; }); };
+  var isR=function(x){ return x.life==='ready'||x.life==='newver'; }, S={protos:protos,thumbs:thumbs,open:open,queued:order,ready:protos.filter(isR),thumbReady:thumbs.filter(isR),revwait:by(['revwait']),progress:by(['progress']),blocked:by(['blocked']),final:content.filter(function(c){ return c.awaiting&&!isAsset(c)&&!open[c.id]; })};
+  S.total=S.ready.length+S.thumbReady.length+S.queued.length+S.final.length; return S;
 }
-function bdsTitle(d,id){ var c=(((d||{}).pimo||{}).content||[]).filter(function(x){ return x.id===id; })[0]; return c?(isProto(c)?protoTitle(c):(c.title||id)):id; }
+function bdsTitle(d,id){ var c=(((d||{}).pimo||{}).content||[]).filter(function(x){ return x.id===id; })[0]; return c?(isAsset(c)?protoTitle(c):(c.title||id)):id; }
 /** Opens BDS on the decision itself. */
 function goDecision(id){ ui.focus=id; go('Pimo & Bright Discovery Studio'); }
 function queuedBox(id){
@@ -1473,32 +1484,33 @@ function queuedBox(id){
     return el('div',null,[el('div',{class:'t',text:'Karar kuyrukta: '+o.dec}),el('div',{class:'m',text:'"Kararı uygula" yalnızca içerik durumunu günceller; yayın/zamanlama yapmaz.'}),noteView(c.command_text),el('div',{class:'inline'},[ap,ca])]); });
 }
 function driveId(u){ var m=/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/.exec(String(u||'')); return m?m[1]:''; }
-function protoCard(item){
-  var c=item.c, job=item.job, ver=protoVer(c.id), fid=driveId(c.preview), L=LIFE[item.life];
-  var lines=String(c.caption||'').split(/\r?\n|\s+\|\s+/).filter(Boolean), isKey=function(l){ return /^(Süre|Teknik|Sahne doğrulama):/.test(l); }, qc=lines.filter(function(l){ return /^QC:/.test(l); });
+function protoCard(item,video){
+  var c=item.c, job=item.job, ver=protoVer(c.id), fid=driveId(c.preview), thumb=isThumb(c), L=LIFE[item.life];
+  if(thumb) L=[{ready:'Onay bekliyor',newver:'Yeni sürüm · onay bekliyor',approved:'Thumbnail onaylandı'}[item.life]||L[0],L[1]];
+  var lines=String(c.caption||'').split(/\r?\n|\s+\|\s+/).filter(Boolean), isKey=function(l){ return /^(Süre|Teknik|Sahne doğrulama|Kaynak video|Kaynak sahne|Boyut):/.test(l); }, qc=lines.filter(function(l){ return /^QC:/.test(l); });
   var line=function(l){ return el('div',{class:'m',text:l}); };
-  var kids=[el('h4',{text:protoTitle(c)}),el('div',{class:'inline'},[pill(L[0],L[1]),pill('Ücretli hizmet yetkisi yok','mute')])];
+  var kids=[el('h4',{text:protoTitle(c)}),el('div',{class:'inline'},[pill(L[0],L[1]),thumb?(video&&thumbStale(c,video)?pill('Video değişti · uygunluk doğrulanmalı','warn'):null):pill('Ücretli hizmet yetkisi yok','mute')])];
   kids.push(el('div',{class:'m meta',text:lines.filter(isKey).map(function(l){ return l.replace(/,?\s*SHA-256\s+[0-9a-f]+/i,''); }).concat(['Son üretim: '+(c.produced_at?fmtTs(c.produced_at):'kayıtlı değil')]).join('  ·  ')}));
   var xt=el('div',{class:'xt'}); kids.push(xt);
   if(qc.length) xt.appendChild(el('details',{class:'aud'},[el('summary',{text:'QC özeti ('+qc.length+' not)'})].concat(qc.map(line))));
   xt.appendChild(el('details',{class:'aud'},[el('summary',{text:'Teknik ayrıntılar'}),line('İş kimliği: '+job+' · kayıt: '+c.id)].concat(lines.filter(function(l){ return /SHA-256/.test(l)||(!isKey(l)&&!/^QC:/.test(l)); }).map(line))));
-  var box=el('div',{class:'vbox'}), now=el('div',{class:'m'}), links=el('div',{class:'inline'});
-  var show=function(o,autoload){ var id=driveId(o.preview), old=o.id!==c.id; box.textContent=''; links.textContent=''; now.textContent=old?'Geçmiş sürüm v'+protoVer(o.id)+' oynatılıyor; kararlar güncel sürüm içindir.':'';
-    if(!id){ box.appendChild(el('div',{class:'m',text:'Video Drive\'a bağlanmamış; izlenmeden karar verilemez.'})); return; }
-    var frame=function(){ box.textContent=''; box.appendChild(el('iframe',{src:'https://drive.google.com/file/d/'+id+'/preview',title:protoTitle(o),allow:'fullscreen'})); };
-    if(autoload) frame(); else { var play=el('button',{class:'btn',type:'button',text:'Videoyu oynat'}); play.onclick=frame; box.appendChild(play); }
-    links.appendChild(ext(o.preview,'Drive\'da aç (yetkili hesap gerekir)'));
+  var box=el('div',{class:'vbox'}), now=el('div',{class:'m'}), links=el('div',{class:'inline'}), what=thumb?'görsel':'video';
+  var show=function(o,autoload){ var id=driveId(o.preview), old=o.id!==c.id; box.textContent=''; links.textContent=''; now.textContent=old?'Geçmiş sürüm v'+protoVer(o.id)+' gösteriliyor; kararlar güncel sürüm içindir.':'';
+    if(!id){ box.appendChild(el('div',{class:'m',text:thumb?'Görsel Drive\'a bağlanmamış; görmeden karar verilemez.':'Video Drive\'a bağlanmamış; izlenmeden karar verilemez.'})); return; }
+    var frame=function(){ box.textContent=''; box.appendChild(el('iframe',{src:'https://drive.google.com/file/d/'+id+'/preview',title:protoTitle(o),allow:'fullscreen',loading:'lazy'})); };
+    if(autoload||thumb) frame(); else { var play=el('button',{class:'btn',type:'button',text:'Videoyu oynat'}); play.onclick=frame; box.appendChild(play); }
+    links.appendChild(ext(o.preview,thumb?'Tam boyut aç':'Drive\'da aç (yetkili hesap gerekir)'));
     if(old){ var back=el('button',{class:'btn sm',type:'button',text:'Güncel sürüme dön'}); back.onclick=function(){ show(c); }; links.appendChild(back); } };
-  show(c); var video=el('div',null,[now,box,links]);
+  show(c); var media=el('div',null,[now,box,links,thumb?el('div',{class:'m',text:'Boş görünür veya erişim isterse bu hesabın Görüntüleyici yetkisi yoktur.'}):null]);
   if(item.life==='queued') queuedBox(c.id).forEach(function(n){ kids.push(n); });
   else if(c.awaiting&&fid&&!revOk(c)){
     kids.push(el('div',{class:'banner',text:'Kayıt bozuk: sürüm zaman damgası geçersiz. Kayıt düzeltilmeden karar verilemez.'}));
   } else if(c.awaiting&&fid){
-    var note=el('textarea',{rows:3,placeholder:'Revizyon / red notu','aria-label':'Revizyon notu'}), count=el('div',{class:'m',text:'0 / '+NOTE_MAX});
+    var note=el('textarea',{rows:3,placeholder:'Revizyon / red notu','aria-label':thumb?'Thumbnail revizyon notu':'Revizyon notu'}), count=el('div',{class:'m',text:'0 / '+NOTE_MAX});
     note.addEventListener('input',function(){ var n=note.value.trim().length; count.textContent=n+' / '+NOTE_MAX+(n>NOTE_MAX?' · çok uzun, gönderilmez':''); count.style.color=n>NOTE_MAX?'var(--danger)':''; }); // no maxlength: a paste is never cut silently
-    kids.push(note,count,el('div',{class:'inline'},[['ONAYLA','Prototipi onayla (G1)'],['REVIZE','Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn sm'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
+    kids.push(note,count,el('div',{class:'inline'},[['ONAYLA',thumb?'Thumbnail\'i onayla':'Prototipi onayla (G1)'],['REVIZE',thumb?'Thumbnail revizyonu iste':'Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn sm'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
       b.onclick=function(){ var n=note.value.replace(/\r\n?/g,'\n').replace(/\|/g,' ').trim(); if(n.length>NOTE_MAX){ toast('Not '+NOTE_MAX+' karakteri aşıyor; hiçbir şey gönderilmedi.'); note.focus(); return; } if(dd[0]==='REVIZE'&&!n){ toast('Revizyon notu gerekli.'); note.focus(); return; } pimoDecide(c,dd[0],dd[1],b,n); }; return b; })),
-      el('div',{class:'m',text:'G1 yalnızca prototip onayıdır; ücretli hizmet ve yayın (G2) ayrı yetki ister.'}));
+      el('div',{class:'m',text:thumb?'Yalnızca thumbnail kararıdır; videoyu etkilemez, yayın yetkisi vermez.':'G1 yalnızca prototip onayıdır; thumbnail, ücretli hizmet ve yayın (G2) ayrı yetki ister.'}));
   } else if(c.stage==='REVISION_REQUIRED'){
     var t=item.task;
     kids.push(el('div',{text:item.life==='progress'?'Revizyon üretimde; yeni sürüm henüz kaydedilmedi.':item.life==='blocked'?'Üretim görevi başarısız; yeni sürüm incelemeye sunulmadı.':t&&t.status==='DONE'?'Üretim görevi bitti bildirildi; yeni sürüm kaydı yok.':'Karar uygulandı; revizyon üretimi henüz başlamadı. Üretim elle başlatılır. Şu an sizden karar beklenmiyor.'}));
@@ -1506,9 +1518,15 @@ function protoCard(item){
     if(t&&t.notes&&item.life==='blocked') kids.push(el('details',{class:'aud'},[el('summary',{text:'Engel ayrıntısı'}),el('div',{style:'overflow-wrap:anywhere',text:t.notes})]));
     var rq=protoCmds(c.id).filter(function(q){ return /karar:\s+REVIZE/.test(q.command_text||'')&&q.status==='Done'; })[0], nv=rq&&noteView(rq.command_text); if(nv) kids.push(nv);
   }
-  var hist=[]; item.list.forEach(function(o){ hist.push(el('div',{class:'al',text:o.id+' · '+(o.id!==c.id?'yerini v'+ver+' aldı':(STAGE_TR[o.stage]||o.stage))+' · '+fmtTs(o.as_of)})); if(o.id!==c.id&&driveId(o.preview)){ var hp=el('button',{class:'btn sm',type:'button',text:'v'+protoVer(o.id)+' videosunu oynat'}); hp.onclick=function(){ show(o,true); box.scrollIntoView({block:'nearest'}); }; hist.push(hp); } protoCmds(o.id).forEach(function(q){ var m=/karar:\s+(\S+)/.exec(q.command_text||''); hist.push(el('div',{class:'al',text:(m?m[1]:'?')+' · '+q.status+' · '+q.command_id})); var nv=noteView(q.command_text); if(nv) hist.push(nv); }); });
+  var hist=[]; item.list.forEach(function(o){ hist.push(el('div',{class:'al',text:o.id+' · '+(o.id!==c.id?'yerini v'+ver+' aldı':(STAGE_TR[o.stage]||o.stage))+' · '+fmtTs(o.as_of)})); if(o.id!==c.id&&driveId(o.preview)){ var hp=el('button',{class:'btn sm',type:'button',text:'v'+protoVer(o.id)+(thumb?' görselini göster':' videosunu oynat')}); hp.onclick=function(){ show(o,true); box.scrollIntoView({block:'nearest'}); }; hist.push(hp); } protoCmds(o.id).forEach(function(q){ var m=/karar:\s+(\S+)/.exec(q.command_text||''); hist.push(el('div',{class:'al',text:(m?m[1]:'?')+' · '+q.status+' · '+q.command_id})); var nv=noteView(q.command_text); if(nv) hist.push(nv); }); });
   kids.push(el('details',{class:'aud'},[el('summary',{text:'Sürüm ve revizyon geçmişi'})].concat(hist)));
-  return el('div',{class:'vr pc','data-dec':c.id},[video,el('div',{class:'vinfo'},kids)]);
+  return el('div',{class:'vr pc','data-dec':c.id},[media,el('div',{class:'vinfo'},kids)]);
+}
+function storyCards(B){
+  var by={}, keys=[]; B.protos.forEach(function(x){ if(!by[x.job]){ by[x.job]={}; keys.push(x.job); } by[x.job].v=x; }); B.thumbs.forEach(function(x){ if(!by[x.job]){ by[x.job]={}; keys.push(x.job); } by[x.job].t=x; });
+  return keys.map(function(k){ var g=by[k], col=function(h,n,none){ return el('div',null,[el('h4',{class:'col',text:h}),n||empty(none)]); };
+    if(!g.t) return protoCard(g.v);
+    return el('div',{class:'story','data-story':k},[col('Video',g.v&&protoCard(g.v),'Video kaydı yok.'),col('Thumbnail',protoCard(g.t,g.v&&g.v.c),'')]); });
 }
 function contentCard(c,kind){
   var cap=String(c.caption||''), short=cap.length>140?cap.slice(0,140).replace(/\s+\S*$/,'')+'…':cap;
@@ -1670,6 +1688,7 @@ function platIcon(p){
 }
 function pubMs(c){ var v=Date.parse(c.published_at||''); return isNaN(v)?null:v; }
 function calEntry(c){
+  if(isThumb(c)) return null;
   var st=CAL_MAP[c.stage]; if(!st||c.stage==='REJECTED') return null;
   var verified=c.stage==='PUBLISHED'&&pubMs(c)!==null, ms=verified?pubMs(c):Date.parse(c.scheduled_for||''); if(isNaN(ms)) ms=null;
   var basis=verified?'Gerçek yayın zamanı':st==='pub'?'Kayıtlı saat (gerçek yayın zamanı doğrulanmadı)':st==='sched'?'Planlanan zaman':'Önerilen zaman (yayın planı değil)';
@@ -1756,23 +1775,24 @@ function vPimo(v,d){
   var TR={OK:'veri güncel',NONE:'veri henüz yayınlanmadı',STALE:'veri eski (48 saatten fazla)',UNAVAILABLE:'veri kaynağı okunamadı'};
   var root=el('div',{class:'bds'}); v.appendChild(root);
   var add=function(n){ if(n) root.appendChild(n); };
-  var C=function(k){ return p.content.filter(function(c){ return c.kind===k; }); }, pub=C('PUBLISHED'), sched=C('SCHEDULED'), apprNR=C('APPROVAL').filter(function(c){ return !c.awaiting&&!isProto(c); });
+  var C=function(k){ return p.content.filter(function(c){ return c.kind===k; }); }, pub=C('PUBLISHED'), sched=C('SCHEDULED'), apprNR=C('APPROVAL').filter(function(c){ return !c.awaiting&&!isAsset(c); });
   var conn=p.platforms.filter(function(x){ return /CONNECTED|OK|AKTİF|ACTIVE/i.test(x.status); }), o=d.outreach||{today:{}}, t=o.today||{}, B=bdsState(d), known=p.state!=='NONE'&&p.state!=='UNAVAILABLE';
   /* A: header and counters */
   add(el('div',{class:'bhead',role:'note'},[pill('Pimo: '+(TR[p.state]||p.state),stateTone(p.state)),el('span',{class:'m',text:p.lastRefresh?'Son kayıt: '+fmtTs(p.lastRefresh)+' · '+agoTr(p.lastRefresh):'Veri güncellemesi yok'}),ext(METRICOOL,'Metricool takvimi'),el('span',{class:'m',text:'Yalnızca izleme: PCC üretmez, yayınlamaz, zamanlamaz. Üretim deneyleri askıda.'})]));
   if(!known) add(el('div',{class:'banner',text:p.state==='NONE'?'Henüz doğrulanmış bir Pimo özeti yayınlanmadı; hiçbir rakam uydurulmaz.':(/not found/.test(p.message||'')?'Pimo veri sayfası bulunamadı; hiçbir rakam uydurulmaz.':'Pimo verisi okunamadı; hiçbir rakam uydurulmaz.')}));
   var tile=function(label,n,tone,key){ return el('div',{class:(n?'on ':'')+(tone||''),'data-k':key},[el('div',{class:'v',text:known?String(n):'—'}),el('div',{class:'l',text:label})]); };
-  add(el('div',{class:'bkpi','aria-label':'BDS sayaçları'},[tile('Sizden beklenen karar',B.total,'w','total'),tile('Prototip onayı',B.ready.length,'w','ready'),tile('Uygulanacak karar',B.queued.length,'w','queued'),tile('Yayın onayı',B.final.length,'w','final'),tile('Revizyon üretim bekliyor',B.revwait.length,'','revwait'),tile('Üretimde',B.progress.length,'','progress'),tile('Engelli üretim',B.blocked.length,'e','blocked')]));
+  add(el('div',{class:'bkpi','aria-label':'BDS sayaçları'},[tile('Sizden beklenen karar',B.total,'w','total'),tile('Video onayı',B.ready.length,'w','ready'),tile('Thumbnail onayı',B.thumbReady.length,'w','thumb'),tile('Uygulanacak karar',B.queued.length,'w','queued'),tile('Yayın onayı',B.final.length,'w','final'),tile('Revizyon üretim bekliyor',B.revwait.length,'','revwait'),tile('Üretimde',B.progress.length,'','progress'),tile('Engelli üretim',B.blocked.length,'e','blocked')]));
   /* B: owner decisions */
   var jump=function(id,fk){ var b=el('button',{class:'btn sm',type:'button',text:'Karara git →'}); b.onclick=function(){ if(fk){ var f=root.querySelector('[data-fold="'+fk+'"]'); if(f) f.open=true; } var n=root.querySelector('[data-dec="'+id+'"]'); if(n) n.scrollIntoView({block:'start'}); }; return b; };
-  var protoIds=B.protos.map(function(x){ return x.c.id; }), q=[];
+  var protoIds=B.protos.concat(B.thumbs).map(function(x){ return x.c.id; }), q=[];
   var qrow=function(title,sub,extra){ return el('div',{class:'bq'},[el('div',{class:'grow'},[el('div',{class:'t',text:title}),el('div',{class:'m',text:sub})])].concat(extra)); };
   B.ready.forEach(function(x){ q.push(qrow(bdsTitle(d,x.c.id),'Video prototipi G1 onayı bekliyor',[jump(x.c.id)])); });
+  B.thumbReady.forEach(function(x){ q.push(qrow(bdsTitle(d,x.c.id),'Thumbnail onayı bekliyor',[jump(x.c.id)])); });
   B.queued.forEach(function(id){ var isP=protoIds.indexOf(id)!==-1; q.push(qrow(bdsTitle(d,id),'Karar uygulanmayı bekliyor',isP?[jump(id)]:queuedBox(id))); });
   if(B.final.length) q.push(qrow(B.final.length+' içerik yayın onayı bekliyor','Onayı Metricool\'da siz verirsiniz',[jump(B.final[0].id,'final')]));
   add(card('Bekleyen kararlar',q.length?q:[empty(known?'Şu an sizden karar beklenmiyor.':'Veri okunamadığı için bilinmiyor.')]));
   /* C: creative studio */
-  if(B.protos.length) add(card('Video prototipleri',B.protos.map(protoCard)));
+  if(B.protos.length||B.thumbs.length) add(card(B.thumbs.length?'İnceleme paketleri':'Video prototipleri',storyCards(B)));
   /* D: final approvals */
   add(fold('final','Yayın onayları',B.final.length+' onay bekliyor'+(apprNR.length?' · '+apprNR.length+' hazır olmayan taslak':''),
     (B.final.length?B.final.map(function(c){ var n=contentCard(c,'APPROVAL'); n.setAttribute('data-dec',c.id); return n; }):[empty('Yayın onayı bekleyen içerik yok.')]).concat(apprNR.length?[sec('Hazır olmayan taslaklar',apprNR.length,apprNR.map(function(c){ return contentCard(c,'APPROVAL'); }),'Medya veya metin eksik olduğu için onay beklemiyor sayılır.')]:[]),B.final.length>0));
@@ -1813,6 +1833,7 @@ function todayActions(d,x,A,p,o){
   var dl=A.filter(function(a){ return a.deadline&&a.deadline>=today&&(Date.parse(a.deadline)-Date.parse(today))/864e5<=7; }).length; if(dl) add(84,'warn',dl+' ilanın son tarihi 7 gün içinde',function(){ openCareer('deadline'); });
   var B=bdsState(d);
   B.ready.forEach(function(it){ add(97,'warn','Video prototipi onayını bekliyor: '+protoTitle(it.c),function(){ goDecision(it.c.id); }); });
+  B.thumbReady.forEach(function(it){ add(97,'warn','Pimo thumbnail onayını bekliyor: '+protoTitle(it.c),function(){ goDecision(it.c.id); }); });
   B.queued.forEach(function(id){ add(97,'warn','Video prototipi/Pimo kararı uygulanmayı bekliyor: '+bdsTitle(d,id),function(){ goDecision(id); }); });
   if(B.final.length) add(80,'warn',B.final.length+' Pimo içeriği onayını bekliyor',function(){ goDecision(B.final[0].id); });
   var of=(o&&o.today&&(o.today.failed||0)+(o.today.bounced||0))||0; if(of) add(75,'err','Bugünkü B2B outreach: '+of+' başarısız/geri dönen',function(){ go('Pimo & Bright Discovery Studio'); });

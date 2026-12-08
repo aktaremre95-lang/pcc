@@ -1478,10 +1478,10 @@ function protoCard(item){
   var lines=String(c.caption||'').split(/\r?\n|\s+\|\s+/).filter(Boolean), isKey=function(l){ return /^(Süre|Teknik|Sahne doğrulama):/.test(l); }, qc=lines.filter(function(l){ return /^QC:/.test(l); });
   var line=function(l){ return el('div',{class:'m',text:l}); };
   var kids=[el('h4',{text:protoTitle(c)}),el('div',{class:'inline'},[pill(L[0],L[1]),pill('Ücretli hizmet yetkisi yok','mute')])];
-  kids.push(el('div',{class:'m meta',text:lines.filter(isKey).concat(['Son üretim: '+(c.produced_at?fmtTs(c.produced_at):'kayıtlı değil')]).join('  ·  ')}));
+  kids.push(el('div',{class:'m meta',text:lines.filter(isKey).map(function(l){ return l.replace(/,?\s*SHA-256\s+[0-9a-f]+/i,''); }).concat(['Son üretim: '+(c.produced_at?fmtTs(c.produced_at):'kayıtlı değil')]).join('  ·  ')}));
   var xt=el('div',{class:'xt'}); kids.push(xt);
   if(qc.length) xt.appendChild(el('details',{class:'aud'},[el('summary',{text:'QC özeti ('+qc.length+' not)'})].concat(qc.map(line))));
-  xt.appendChild(el('details',{class:'aud'},[el('summary',{text:'Teknik ayrıntılar'}),line('İş kimliği: '+job+' · kayıt: '+c.id)].concat(lines.filter(function(l){ return !isKey(l)&&!/^QC:/.test(l); }).map(line))));
+  xt.appendChild(el('details',{class:'aud'},[el('summary',{text:'Teknik ayrıntılar'}),line('İş kimliği: '+job+' · kayıt: '+c.id)].concat(lines.filter(function(l){ return /SHA-256/.test(l)||(!isKey(l)&&!/^QC:/.test(l)); }).map(line))));
   var box=el('div',{class:'vbox'}), now=el('div',{class:'m'}), links=el('div',{class:'inline'});
   var show=function(o,autoload){ var id=driveId(o.preview), old=o.id!==c.id; box.textContent=''; links.textContent=''; now.textContent=old?'Geçmiş sürüm v'+protoVer(o.id)+' oynatılıyor; kararlar güncel sürüm içindir.':'';
     if(!id){ box.appendChild(el('div',{class:'m',text:'Video Drive\'a bağlanmamış; izlenmeden karar verilemez.'})); return; }

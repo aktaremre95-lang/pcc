@@ -371,7 +371,7 @@ a.lnk{color:var(--accent)}
 (function(){
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
-var CLIENT_VERSION = '0.13.3';
+var CLIENT_VERSION = '0.13.4';
 var AGENTS = ['ChatGPT','Claude'];
 var CQ_STATUSES = ['New','In progress','Awaiting approval','Approved','Rejected','Done','Failed','Cancelled'];
 var POLL_MS = 20000;
@@ -1709,15 +1709,67 @@ var MOD_OF=[[/kariyer|recruit|dpo|cruise|başvuru|ilan|taslak|claude hazırlığ
 function modOf(t){ for(var i=0;i<MOD_OF.length;i++) if(MOD_OF[i][0].test(t)) return MOD_OF[i][1]; return null; }
 var LAB122=/^(KARİYER|PIMO[^:]{0,30}|DÜNYA[^:]{0,20}|FİNANS[^:]{0,20})\s*:\s*/i;
 function briefLabels(b){ var o={}; sentences(b.summary||'').forEach(function(t){ var m=LAB122.exec(t); if(m){ var k=m[1].toLocaleUpperCase('tr').slice(0,3); (o[k]=o[k]||[]).push(t.slice(m[0].length)); } }); return o; }
-function isTechBrief(b){ var s=String(b.summary||''), labels=sentences(s).filter(function(t){ return LAB122.test(t); }).length; if(labels>=2) return false; return !s.trim()||/(\bv\d+\.\d+(\.\d+)?\b|release|sürüm|deploy|aktivasyon|activation|apps script|rollback|migration|version \d+|data[- ]activation)/i.test(s); }
+function isTechBrief(b){ var s=String(b.summary||''), labels=sentences(s).filter(function(t){ return LAB122.test(t); }).length; if(labels>=2||/^\s*(KARİYER|PIMO|DÜNYA|FİNANS)\s*[:—–]/i.test(s)) return false; return !s.trim()||/(\bv\d+\.\d+(\.\d+)?\b|release|sürüm|deploy|aktivasyon|activation|apps script|rollback|migration|version \d+|data[- ]activation)/i.test(s); }
+/* v0.13.4 briefing freshness: data date, run, publication. 11:00 Bali = the same window pipelineHealth_ uses; nothing is scheduled here. */
+var BRIEF_DUE_MIN=11*60;
+function baliParts(x){ var t=typeof x==='number'?x:Date.parse(String(x||'')); if(isNaN(t)) return null; var i=new Date(t+8*36e5).toISOString(); return {day:i.slice(0,10),min:Number(i.slice(11,13))*60+Number(i.slice(14,16))}; }
+function briefDay(b){ var d=String(b.date||'').slice(0,10); if(/^\d{4}-\d\d-\d\d$/.test(d)) return d; var p=baliParts(b.created_at); return p?p.day:''; }
+function briefRun(b,runs){ var day=briefDay(b), pub=Date.parse(b.created_at||'');
+  var same=(runs||[]).filter(function(r){ var s=baliParts(r.started_at); return r.agent===b.agent&&s&&s.day===day&&/radar|collector|intelligence|brie?f/i.test(r.automation_name||'')&&!(Date.parse(r.completed_at||r.started_at)>pub); });
+  same.sort(function(a,c){ return Date.parse(c.started_at)-Date.parse(a.started_at); }); return same[0]||null; }
+/** state: CURRENT | PARTIAL (today published) · PENDING (before the window) · MISSING (window passed) · STALE (nothing newer than two days ago or older) · UNAVAILABLE */
+function briefingStatus(d,nowMs){
+  var now=baliParts(nowMs), today=d.today||now.day, bs=d.briefingState||{}, ops=(d.briefings||[]).filter(function(b){ return !isTechBrief(b)&&briefDay(b)&&briefDay(b)<=today; });
+  ops.sort(function(a,c){ return briefDay(c).localeCompare(briefDay(a))||(Date.parse(c.created_at)||0)-(Date.parse(a.created_at)||0); });
+  var last=ops[0]||null, cur=last&&briefDay(last)===today?last:null, run=last?briefRun(last,d.automation&&d.automation.runs):null, state, late=false;
+  if(bs.state==='UNAVAILABLE') state='UNAVAILABLE';
+  else if(cur){ var op=run?run.operational_status:'', head=String(cur.summary||'').slice(0,80); state=cur.complete===false||/PARTIAL|BLOCKED|FAILED/.test(op)||/PARTIAL|KISMİ|KISMEN/.test(head)?'PARTIAL':'CURRENT';
+    var p=baliParts(cur.created_at); late=!!p&&(p.day>today||p.min>BRIEF_DUE_MIN); }
+  else { var age=last?Math.round((Date.parse(today)-Date.parse(briefDay(last)))/864e5):null; state=age!==null&&age>=2?'STALE':(now.day>today||now.min>=BRIEF_DUE_MIN?'MISSING':'PENDING'); }
+  return {state:state,cur:cur,last:last,run:run,late:late,today:today};
+}
+function briefingCard(d,S){
+  var T={CURRENT:['Güncel','ok'],PARTIAL:['Kısmi','warn'],PENDING:['Bekleniyor','mute'],MISSING:['Bugünkü brifing eksik','warn'],STALE:['Brifing eski','err'],UNAVAILABLE:['Okunamadı','err']}[S.state], b=S.last, r=S.run;
+  var msg={PENDING:'Bugünün brifingi henüz yayınlanmadı; beklenen en geç 11:00 Bali.',MISSING:'11:00 Bali geçti, bugünün brifingi yayınlanmadı.',STALE:'Güncel brifing yok.',UNAVAILABLE:'Brifing kayıtları okunamadı; diğer modüller canlı veriden gösterilir.'}[S.state];
+  var kids=[el('div',{class:'inline'},[pill(T[0],T[1]),S.late?pill('Gecikmeli yayın','warn'):null])];
+  if(msg) kids.push(el('div',{class:'ln',text:msg}));
+  if(b){
+    if(!S.cur) kids.push(el('div',{class:'ln',text:'Aşağıdaki son brifing '+briefDay(b)+' tarihine aittir; bugüne ait değildir.'}));
+    var sched=r?({COMPLETED:'tamamlandı',FAILED:'başarısız'}[r.scheduler_status]||'bilinmiyor')+(r.run_mode==='MANUAL'?' (elle çalıştırma)':''):'bilinmiyor', op=r?({VERIFIED:'doğrulandı',PARTIAL:'kısmi',BLOCKED:'engellendi',FAILED:'başarısız',REPORTED:'bildirildi, doğrulanmadı'}[r.operational_status]||'doğrulanmadı'):'bilinmiyor';
+    [['Veri tarihi',briefDay(b)],['Çalışma saati',r&&r.started_at?fmtNat(r.started_at):'bilinmiyor'],['PCC yayını',b.created_at?fmtNat(b.created_at)+' · '+(b.agent||'?'):'zaman bilinmiyor'],['Zamanlayıcı',sched],['Operasyonel kapsam',op]].forEach(function(x){ kids.push(el('div',{class:'m',text:x[0]+': '+x[1]})); });
+    var full=el('details',{class:'aud'},[el('summary',{text:'Brifing metni ('+briefDay(b)+')'})]); // filled on open: report text stays off the home surface
+    full.addEventListener('toggle',function(){ if(full.open&&full.childNodes.length===1) sentences(b.summary||'').forEach(function(t){ full.appendChild(el('p',{class:'sent',text:t})); }); }); kids.push(full);
+    kids.push((b.sources||[]).length?el('details',{class:'aud'},[el('summary',{text:'Kaynak bağlantıları ('+b.sources.length+')'}),srcLinks(b.sources)]):empty('Bu brifingde kaynak bağlantısı yok.'));
+  } else if(S.state!=='UNAVAILABLE') kids.push(empty('Operasyonel brifing henüz yayınlanmadı.'));
+  return el('section',{class:'card','aria-label':'Brifing durumu'},[el('h3',{text:'Brifing durumu'})].concat(kids));
+}
+/* v0.13.4 consolidated career view: derived on every render from the actual run and scan rows; nothing is written, source briefings stay as they are. */
+function careerSummary(d,S){
+  var cr=(d.careerRuns&&d.careerRuns.agents)||[], kids=[el('div',{class:'m',text:'Veri tarihi: '+S.today})];
+  if(!d.careerRuns||d.careerRuns.error) kids.push(empty('Çalışma kayıtları okunamadı.'));
+  else ['ChatGPT','Claude'].forEach(function(name){
+    var a=cr.filter(function(x){ return x.agent===name; })[0]||{}, r=a.isToday?a.run:null, rows=a.isToday?a.rows||[]:[];
+    var pub=(d.briefings||[]).filter(function(b){ return b.agent===name&&briefDay(b)===S.today&&!isTechBrief(b); })[0];
+    var op=r?String(r.operational_status||'').toUpperCase():'', tone=!r&&!rows.length?['Bugün kayıt yok','warn']:(r&&r.verified?['Doğrulandı','ok']:[{PARTIAL:'Kısmi',BLOCKED:'Engellendi',FAILED:'Başarısız'}[op]||'Doğrulanmadı','warn']);
+    kids.push(el('div',{class:'inline'},[el('strong',{text:name==='Claude'?'Claude Collector':'ChatGPT Radar'}),pill(tone[0],tone[1])]));
+    kids.push(el('div',{class:'m',text:'Çalışma: '+(r?r.run_id+' · '+(r.started_at?fmtNat(r.started_at):'saat bilinmiyor'):'kayıt yok'+(a.day&&!a.isToday?' (son: '+a.day+')':''))}));
+    var open=rows.filter(function(x){ return x.status!=='COMPLETED'; });
+    kids.push(el('div',{class:'m',text:'Kaynak kapsamı: '+(rows.length?(rows.length-open.length)+'/'+rows.length+' tam'+(open.length?' · eksik: '+open.map(function(x){ return x.source; }).join(', '):''):'satır yok')}));
+    kids.push(el('div',{class:'m',text:'PCC brifing yayını: '+(pub&&pub.created_at?fmtNat(pub.created_at):'yok')}));
+  });
+  if(d.dpo){ var K=careerBuckets(d); kids.push(ln('Bekleyen: '+(K.replies.length+K.due.length)+' takip/yanıt · '+K.drafts.length+' taslak · '+(K.comm.length+K.portal.length+K.verify.length)+' birikmiş fırsat',function(){ go('DPO & Cruise Recruitment'); })); }
+  else kids.push(empty('Bekleyen işler okunamadı.'));
+  return el('section',{class:'card','aria-label':'Birleşik kariyer özeti'},[el('h3',{text:'Birleşik kariyer özeti'})].concat(kids));
+}
 function vHome(v,d){
   var n=state.news=state.news||{}, nd=n.data, FN=state.fin=state.fin||{};
   if(!n.loaded&&!n.loading) loadNews(false); if(!FN.loaded&&!FN.loading) loadFin(false);
   var x=derived(d), dpo=d.dpo, A=dpo?dpo.actions:[], p=d.pimo||{content:[],state:'UNAVAILABLE'}, o=d.outreach||{state:'NONE',today:{}}, F=p.freshness||{};
-  var ops=(d.briefings||[]).filter(function(b){ return !isTechBrief(b); }), lastB=ops[0]||null, cur=null; ops.some(function(b){ if(String(b.date||'').slice(0,10)===d.today||String(b.created_at||'').slice(0,10)===d.today){ cur=b; return true; } return false; }); var L=cur?briefLabels(cur):{}; // v0.13.2: an older briefing is never shown as today's
+  var S=briefingStatus(d,Date.now()), cur=S.cur, ops=(d.briefings||[]).filter(function(b){ return !isTechBrief(b); }); var L=cur?briefLabels(cur):{}; // an older briefing is never shown as today's
   var top=nd?personalNews(nd.items,newsPrefs()):[], fd=FN.data, fb=fd?fd.brief:(d.financeBrief&&d.financeBrief.lines&&d.financeBrief.lines.length?d.financeBrief:null);
   var acts=todayActions(d,x,A,p,o), dateStr; try{ dateStr=new Intl.DateTimeFormat('tr-TR',{timeZone:'Asia/Makassar',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()); }catch(e){ dateStr=d.today||''; }
-  v.appendChild(el('div',{class:'hello'},[el('div',{class:'dt',text:fmtNat(Date.now())}),el('h2',{text:'Günaydın, Emre.'}),el('div',{class:'up',text:cur&&cur.created_at?'Son güncelleme: '+fmtNat(cur.created_at):(lastB&&lastB.created_at?'Bugün operasyonel brifing yayınlanmadı (son: '+fmtNat(lastB.created_at)+') · canlı veriler '+hhmm(state.loadedAt):'Operasyonel brifing henüz yayınlanmadı · canlı veriler '+hhmm(state.loadedAt))})]));
+  v.appendChild(el('div',{class:'hello'},[el('div',{class:'dt',text:fmtNat(Date.now())}),el('h2',{text:'Günaydın, Emre.'}),el('div',{class:'up',text:cur&&cur.created_at?'Son güncelleme: '+fmtNat(cur.created_at):'Canlı veriler '+hhmm(state.loadedAt)})]));
+  v.appendChild(briefingCard(d,S)); v.appendChild(careerSummary(d,S));
   function grp(icon,title,mod,lines,fallback){
     var kids=[el('h4',{text:tt(title)})], L2=(lines&&lines.length?lines:fallback).slice(0,3);
     L2.forEach(function(t){ var o=typeof t==='string'?{t:t,f:function(){ go(mod); }}:t; kids.push(ln(o.t,o.f)); });

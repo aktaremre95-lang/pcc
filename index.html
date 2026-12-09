@@ -3018,6 +3018,14 @@ function bdsPostCard(c,kind){
   blockers.forEach(function(x){ ready.appendChild(el('div',{class:'banner',text:x})); }); notes.forEach(function(x){ ready.appendChild(el('div',{class:'m',text:'Kayıt notu: '+x})); });
   if(acts&&canApprove&&pk.platforms.length){ var fs=postSlot(c), nx=nextConsumerRun(now);
     ready.appendChild(el(nx===null||nx>=fs?'div':'div',nx===null||nx>=fs?{class:'banner',text:'Bu slottan önce zamanlanmış tüketici çalışması yok (07:41/11:41/15:41/19:41/23:41 WITA). Onaydan sonra otomatik zamanlama garanti değil; acil ise "tüketiciyi şimdi çalıştır" deyin. Slot kaçarsa kaymaz, size sorulur.'}:{class:'m',text:'Sıradaki tüketici çalışması: '+witaTs(new Date(nx).toISOString(),true)+'. Anında yürütme doğrulanmış değildir.'})); }
+  if(c.stage==='APPROVED'||c.stage==='SCHEDULED'||c.stage==='PUBLISHED'||c.exec){ var EX=c.exec&&c.exec.platforms||{}, WK={cloud:'Claude (bulut)',local:'Claude (yerel)',chatgpt:'ChatGPT'}, ST={INTENT:['Niyet kaydedildi · zamanlama doğrulanmadı','warn'],RESULT:['İşçi bildirdi · bağımsız doğrulama bekleniyor','warn'],VERIFIED:['Zamanlama bağımsız doğrulandı','ok'],PUBLISHED:['Yayın doğrulandı','ok'],FAILED:['Başarısız','err']}, X=c.exec||{}, pr=(p0&&p0.bds&&p0.bds.production&&p0.bds.production.on);
+    var kids=[el('div',{class:'m'},[el('b',{text:'Yayın yürütme (kanıta dayalı): '}),'Yalnızca PCC’nin mühürlediği kayıtlar sayılır; işçinin kendi bildirimi "planlandı" demek değildir.'])];
+    if(X.unverifiedStatus) kids.push(el('div',{class:'inline'},[pill('Durum doğrulanmadı: kayıt SCHEDULED/PUBLISHED ama PCC kanıtı yok','err')]));
+    kids.push(el('div',{class:'inline'},[pill(pr?'Üretim açık':'Üretim kapalı',pr?'ok':'mute'),pill(X.approvalHashOk?'approval_hash geçerli':'approval_hash yok/geçersiz',X.approvalHashOk?'ok':'mute'),pill(X.digestConfirmed?'Cowork digest doğrulandı':'Cowork digest doğrulanmadı',X.digestConfirmed?'ok':'warn'),X.lease&&X.lease.state==='HELD'?pill('Kiralama: '+X.lease.owner,'info'):null]));
+    pk.platforms.forEach(function(q){ var e=EX[q.platform], S=e&&ST[e.state];
+      kids.push(el('div',{class:'inline'},[pill(q.platform,'info'),S?pill(S[0],S[1]):pill('Yürütme kanıtı yok','mute'),el('span',{class:'m',text:witaTs(q.scheduled_for,true)+(e&&e.state!=='NONE'?' · '+(e.provider||'sağlayıcı yok')+' · '+(WK[String(e.exec_id||'').split(':')[0].replace(/-.*$/,'')]||e.worker||'?')+(e.external_id?' · Metricool kimliği '+e.external_id:'')+(e.verified_by?' · doğrulayan '+e.verified_by:'')+(e.reason?' · '+e.reason:''):'')})])); });
+    right.appendChild(el('div',{class:'bexec','data-exec':c.id},kids));
+  }
   right.appendChild(ready);
   if(acts){
     var chips=bdsScopeChips(c), note=el('textarea',{rows:3,placeholder:'Revizyon / red notu (neyin değişmesi gerektiğini yazın)','aria-label':'Revizyon notu'}), cnt=el('div',{class:'m',text:'0 / '+NOTE_MAX});
@@ -3034,10 +3042,20 @@ function bdsPostCard(c,kind){
   return el('section',{class:'bpost','data-dec':c.id,'aria-label':c.title||c.id},[left,right]);
 }
 /** Actionable publication packages, earliest planned slot first (not by type, creation date or row order); unscheduled ones separately; superseded ones hidden. */
-function bdsPackages(p){
-  var L=(p.content||[]).filter(function(c){ return isPost(c)&&c.pkg&&!c.superseded_by&&['READY_FOR_REVIEW','APPROVED','REVISION_REQUIRED'].indexOf(c.stage)!==-1; });
+var p0=null;
+/** Owner production switch (explicit activation). Sealed server-side; refused until the synthetic acceptance evidence exists. */
+function bdsActivation(p){ p0=p; var B=p.bds; if(!B||B.error) return el('div',{class:'m',text:B&&B.error?'Yürütme kaydı okunamadı.':''});
+  var on=!!(B.production&&B.production.on), acc=B.acceptance||{items:[]}, btn=el('button',{class:'btn',type:'button',text:on?'Üretimi durdur':'Üretimi etkinleştir'});
+  btn.disabled=!on&&!acc.ok; btn.addEventListener('click',function(){ if(btn.disabled) return; if(!on&&!confirm('Üretim açılsın mı? Onaylı paketler, onay sonrası ek adım olmadan ChatGPT tüketicisi tarafından zamanlanabilir.')) return; btn.disabled=true;
+    call('api_setBdsProduction',{on:!on}).then(function(r){ if(!r.ok) throw new Error(r.error); toast(on?'Üretim durduruldu.':'Üretim etkinleştirildi (readback doğrulandı).'); return load(); }).catch(function(e){ toast('Değişmedi: '+e.message); btn.disabled=false; }); });
+  var q=B.quota?('Metricool kotası: '+B.quota.used+'/'+B.quota.limit+' ('+B.quota.month+') · ayrılan: '+B.reserved):'Kota kaydı yok';
+  return el('div',{class:'bexec','data-activation':'1'},[el('div',{class:'inline'},[pill(on?'Üretim açık':'Üretim kapalı',on?'ok':'warn'),btn,el('span',{class:'m',text:q+' · bekleyen istek: '+(B.pending||0)+(B.forged?' · yok sayılan imzasız satır: '+B.forged:'')})])].concat((acc.items||[]).map(function(i){ return el('div',{class:'inline'},[pill(i.ok?'Tamam':'Bekliyor',i.ok?'ok':'mute'),el('span',{class:'m',text:i.label})]); })));
+}
+function bdsPackages(p){ p0=p;
+  var L=(p.content||[]).filter(function(c){ return isPost(c)&&c.pkg&&!c.superseded_by&&(['READY_FOR_REVIEW','APPROVED','REVISION_REQUIRED'].indexOf(c.stage)!==-1||(c.exec&&c.exec.unverifiedStatus)); });
   var sch=L.filter(function(c){ return postSlot(c)!==Infinity; }).sort(function(a,b){ return postSlot(a)-postSlot(b)||String(a.id).localeCompare(String(b.id)); }), uns=L.filter(function(c){ return postSlot(c)===Infinity; });
   var kids=sch.map(function(c){ return bdsPostCard(c,'APPROVAL'); }); if(uns.length){ kids.push(el('h4',{class:'bsep',text:'Zamanı belirlenmemiş paketler'})); uns.forEach(function(c){ kids.push(bdsPostCard(c,'APPROVAL')); }); }
+  kids.unshift(bdsActivation(p));
   return panel('send','Yayın paketleri · kronolojik sıra',kids.length?kids:[empty('İncelenecek veya onaylı yayın paketi yok.')]);
 }
 var contentCardBase=contentCard;

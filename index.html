@@ -492,7 +492,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
 @media (max-width:820px){.cmdbar{left:0}.hchips,.htx p,.ava,.hico{display:none}.top{padding:10px 14px}.top .htx h1{font-size:18px}.content{padding:12px}.cols,.cols.c2,.cols.ov,.cols.ov>:last-child,.home .brief,.nwgrid{grid-template-columns:minmax(0,1fr)}.acn,.kpis,.stages,.bkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kx .ib,.at>svg,.bkpi .ib{display:none}.kx,.at{grid-template-areas:"n n" "l l" "s s"}.vr.ws3{grid-template-columns:minmax(0,1fr)}.vr.ws3>.player{width:auto}.vbox{max-width:280px;margin:0 auto}.dock,.lane,.info3 .tabbody{max-height:none}.wtabs button{flex:0 0 auto}.dt thead{display:none}.dt,.dt tbody,.dt tr,.dt td{display:block;width:100%;box-sizing:border-box}.dt tr{padding:8px 0;border-bottom:1px solid var(--border)}.dt td{border:0;padding:2px 12px;height:auto}.dt td.x2{display:none}.fbar input[type=search]{flex-basis:100%}.fbar select{flex:1 1 45%;max-width:none}}
 .side .nav{font-size:13.5px;padding-left:10px;padding-right:8px;gap:9px}.side .nav .cnt{padding:0 5px}.side .nav.sub{padding-left:38px}
 .player a{font-size:11.5px;text-align:center;line-height:1.35}
-.bgal,.bpair{display:flex;flex-direction:column;gap:8px;max-width:420px}.bpair{flex-direction:row;flex-wrap:wrap;max-width:none}.bpair>div{flex:1 1 220px;max-width:280px}.bfr{max-width:420px}.bstrip{display:flex;flex-wrap:wrap;gap:6px}.bstrip .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.bpost .chk{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}.bsched{display:flex;flex-direction:column;gap:4px}
+.bpost{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:var(--space-lg);align-items:start;padding:var(--space-lg);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);margin-bottom:var(--space-lg)}.bpost .bl{position:sticky;top:8px}.bpost .br{display:flex;flex-direction:column;gap:var(--space-sm);min-width:0}.bgal{display:flex;flex-direction:column;gap:8px;width:100%}.bfr{width:100%;max-height:76vh;background:#050A14;border-radius:var(--radius-control)}.bfr iframe{width:100%;height:100%;border:0}.bstrip{display:flex;flex-wrap:wrap;gap:6px}.bstrip .btn[aria-current=true],.bptabs .btn[aria-selected=true],.btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.bstrip .btn.sel,.chip[aria-pressed=true]{outline:2px solid var(--warning)}.bwhen{font-size:18px;font-weight:600;color:var(--text)}.bwhen.exp,.bwhen2.exp{color:var(--danger)}.bwhen2{font-size:16px;font-weight:600}.bover{display:flex;flex-wrap:wrap;gap:6px}.bov{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-control);padding:2px 8px}.bplat{border:1px solid var(--border);border-radius:var(--radius-control);padding:var(--space-md)}.bptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-sm)}.bpbody{display:flex;flex-direction:column;gap:6px}.bcap{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}.bk{font-size:13px;overflow-wrap:anywhere}.bchips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}.bready{display:flex;flex-direction:column;gap:4px}.bsep{margin:var(--space-lg) 0 var(--space-sm)}@media(max-width:820px){.bpost{grid-template-columns:1fr}.bpost .bl{position:static}}
 </style>
 </head>
 <body>
@@ -1604,7 +1604,7 @@ var LIFE={ready:['G1 onayı bekliyor','warn'],newver:['Yeni sürüm · G1 onayı
 function bdsState(d){
   var p=(d&&d.pimo)||{}, content=p.content||[], cmds=(d&&d.commands)||[], tasks=p.tasks||[], open={}, order=[];
   cmds.forEach(function(q){ var m=/^\[PIMO-REVIEW\]\s+(\S+)\s+\|\s+karar:\s+(\S+)/.exec(q.command_text||''); if(m&&q.status==='New'){ if(!open[m[1]]){ open[m[1]]=[]; order.push(m[1]); } open[m[1]].push({q:q,dec:m[2]}); } });
-  var group=function(pick){ var jobs={}, keys=[]; content.filter(pick).forEach(function(c){ var k=protoJob(c); if(!jobs[k]){ jobs[k]=[]; keys.push(k); } jobs[k].push(c); });
+  var group=function(pick){ var jobs={}, keys=[]; content.filter(function(c){ return pick(c)&&!c.superseded_by; }).forEach(function(c){ var k=protoJob(c); if(!jobs[k]){ jobs[k]=[]; keys.push(k); } jobs[k].push(c); });
     return keys.map(function(k){ var list=jobs[k].slice().sort(verCmp), c=list[list.length-1], task=null, life;
       if(c.stage==='REVISION_REQUIRED'){ var ids=cmds.filter(function(q){ return String(q.command_text||'').indexOf('[PIMO-REVIEW] '+c.id+' ')===0; }).map(function(q){ return 'BDSREV-'+q.command_id; });
         task=tasks.filter(function(t){ return ids.length?ids.indexOf(t.id)!==-1:(/^BDSREV-/.test(t.id||'')&&(String(t.title||'')+' '+String(t.notes||'')).indexOf(c.id)!==-1); }).sort(function(a,b){ return String(b.as_of||'').localeCompare(String(a.as_of||'')); })[0]||null; }
@@ -1614,7 +1614,7 @@ function bdsState(d){
       return {c:c,job:k,list:list,life:life,task:task}; }); };
   var protos=group(isProto), thumbs=group(isThumb), all=protos.concat(thumbs);
   var by=function(a){ return all.filter(function(x){ return a.indexOf(x.life)!==-1; }); };
-  var isR=function(x){ return x.life==='ready'||x.life==='newver'; }, S={protos:protos,thumbs:thumbs,open:open,queued:order,ready:protos.filter(isR),thumbReady:thumbs.filter(isR),revwait:by(['revwait']),progress:by(['progress']),blocked:by(['blocked']),final:content.filter(function(c){ return c.awaiting&&!isAsset(c)&&!open[c.id]; })};
+  var isR=function(x){ return x.life==='ready'||x.life==='newver'; }, S={protos:protos,thumbs:thumbs,open:open,queued:order,ready:protos.filter(isR),thumbReady:thumbs.filter(isR),revwait:by(['revwait']),progress:by(['progress']),blocked:by(['blocked']),final:content.filter(function(c){ return c.awaiting&&!isAsset(c)&&!open[c.id]&&!c.superseded_by; })};
   S.total=S.ready.length+S.thumbReady.length+S.queued.length+S.final.length; return S;
 }
 function bdsTitle(d,id){ var c=(((d||{}).pimo||{}).content||[]).filter(function(x){ return x.id===id; })[0]; return c?(isAsset(c)?protoTitle(c):(c.title||id)):id; }
@@ -2924,7 +2924,6 @@ function reviewPackages(root,B){
     return el('div',{class:'package story','data-story':k},[bar].concat(items.map(function(i){ return i[2]; }),[underRow(g)]));
   }));
 }
-function bdsApproved(p){ var L=(p.content||[]).filter(function(c){ return isPost(c)&&c.pkg&&['APPROVED','REVISION_REQUIRED','REJECTED'].indexOf(c.stage)!==-1; }); return panel('send','Onaylı paketler · zamanlama durumu',L.length?L.map(function(c){ return bdsPostCard(c,'APPROVED'); }):[empty('Onaylı veya revizyondaki yayın paketi yok.')]); }
 function bdsPipeline(p,B,open){
   var protos=B.protos.concat(B.thumbs), isR=function(x){ return x.life==='ready'||x.life==='newver'; };
   var bad=protos.filter(function(x){ return isR(x)&&(!driveId(x.c.preview)||!revOk(x.c)); }), C=function(k){ return p.content.filter(function(c){ return c.kind===k; }); };
@@ -2942,67 +2941,104 @@ function bdsPipeline(p,B,open){
     stage('Planlama / yayın',C('SCHEDULED').map(fromC),'#74C9A2','Planlanmış yayın yok')]),
     el('div',{class:'note',text:'Aşamalar yalnızca mevcut kayıtlardan türetilir. Kredi yetkisi ve G2 ayrı kapılardır. Kuyruğa alınan komut çalıştırılmış demek değildir.'})]);
 }
-/* ===== v0.14 BDS publication packages: CAROUSEL / SINGLE_IMAGE (Post Onayı, Instagram) and VIDEO_FINAL (Yayın Onayı G2, 4 platforms).
-   Decisions are direct (api_decideBds): bound to the exact record id, revision (as_of) and package hash shown here; no queue + "apply" step. ===== */
+/* ===== v0.14.1 BDS publication packages: CAROUSEL / SINGLE_IMAGE (Post Onayı, Instagram) and VIDEO_FINAL (Yayın Onayı G2, 4 platforms).
+   Two-column review card (media left, decision right). Decisions are direct (api_decideBds): bound to the exact record id, revision (as_of) and package hash shown here. ===== */
 function isPost(c){ var f=String(c.format||'').toUpperCase(); return f==='CAROUSEL'||f==='SINGLE_IMAGE'||f==='VIDEO_FINAL'; }
-var BDS_TZ_='Asia/Makassar', CONSUMER_RUNS_=[7,11,15,19,23];
-function witaTs(s){ var t=Date.parse(s); if(isNaN(t)) return String(s||'saat yok'); try{ return new Date(t).toLocaleString('tr-TR',{timeZone:BDS_TZ_,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WITA'; }catch(e){ return String(s).slice(0,16).replace('T',' ')+' WITA'; } }
+var BDS_TZ_='Asia/Makassar', CONSUMER_RUNS_=[7,11,15,19,23], PLAT_ORDER_=['Instagram','Facebook','TikTok','YouTube'];
+function witaTs(s,short){ var t=Date.parse(s); if(isNaN(t)) return String(s||'saat yok'); try{ return new Date(t).toLocaleString('tr-TR',short?{timeZone:BDS_TZ_,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}:{timeZone:BDS_TZ_,weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' WITA'; }catch(e){ return String(s).slice(0,16).replace('T',' ')+' WITA'; } }
 /** Next scheduled-consumer run (07:41/11:41/15:41/19:41/23:41 WITA) strictly after `from` ms. */
 function nextConsumerRun(from){ var base=new Date(from+8*3600000), d=Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),base.getUTCDate()); for(var k=0;k<3;k++) for(var i=0;i<CONSUMER_RUNS_.length;i++){ var t=d+k*86400000+(CONSUMER_RUNS_[i]*60+41)*60000-8*3600000; if(t>from) return t; } return null; }
-function bdsSettings(p){ var s=p.settings||{}, out=[]; if(p.placement) out.push('Yerleşim: '+p.placement); if('made_for_kids' in s) out.push('Çocuklara özel (Made for kids): '+(s.made_for_kids?'Evet':'Hayır')); if('ai_generated' in s) out.push('AI-generated etiketi: '+(s.ai_generated?'Açık':'Kapalı')); if('ai_disclosure' in s) out.push('AI/synthetic beyanı: '+(s.ai_disclosure?'Evet':'Hayır')); if('share_to_feed' in s) out.push('Ana akışta da göster: '+(s.share_to_feed?'Evet':'Hayır')); if('original_audio' in s) out.push('Özgün ses: '+(s.original_audio?'Evet':'Hayır')); if(s.tags) out.push('Etiketler: '+s.tags); return out; }
+/** Earliest planned publication across platforms (ms) or Infinity when unscheduled. */
+function postSlot(c){ var ts=((c.pkg&&c.pkg.platforms)||[]).map(function(p){ return Date.parse(p.scheduled_for); }).filter(function(t){ return !isNaN(t); }); return ts.length?Math.min.apply(null,ts):Infinity; }
+function bdsSettings(p){ var s=p.settings||{}, out=[]; if('made_for_kids' in s) out.push('Çocuklara özel (Made for kids): '+(s.made_for_kids?'Evet':'Hayır')); if('ai_generated' in s) out.push('AI-generated etiketi: '+(s.ai_generated?'Açık':'Kapalı')); if('ai_disclosure' in s) out.push('AI/synthetic beyanı: '+(s.ai_disclosure?'Evet':'Hayır')); if('share_to_feed' in s) out.push('Ana akışta da göster: '+(s.share_to_feed?'Evet':'Hayır')); if('original_audio' in s) out.push('Özgün ses: '+(s.original_audio?'Evet':'Hayır')); if(s.tags) out.push('Etiketler: '+s.tags); return out; }
 var POSTLIFE={READY_FOR_REVIEW:['Onay bekliyor','warn'],APPROVED:['Onaylandı · zamanlama bekliyor','info'],SCHEDULED:['Metricool’da planlandı','ok'],PUBLISHED:['Yayınlandı','ok'],REVISION_REQUIRED:['Revize gerekli','info'],REJECTED:['Reddedildi','mute'],FAILED:['Zamanlama başarısız','err'],IN_PRODUCTION:['Üretimde','info']};
-function bdsFrame(id,title,ratio){ var box=el('div',{class:'vbox bfr',style:'aspect-ratio:'+ratio}); box.appendChild(el('iframe',{src:'https://drive.google.com/file/d/'+id+'/preview',title:title,allow:'fullscreen',loading:'lazy'})); return box; }
-function bdsGallery(c){
-  var as=c.pkg.assets, n=0, host=el('div',{class:'bgal'}), stage=el('div'), cnt=el('div',{class:'m',role:'status'}), strip=el('div',{class:'bstrip',role:'group','aria-label':'Slayt gezinme'});
-  var show=function(i){ n=(i+as.length)%as.length; stage.textContent=''; stage.appendChild(bdsFrame(as[n].id,'Slayt '+(n+1),'4/5')); cnt.textContent='Slayt '+(n+1)+' / '+as.length; Array.prototype.forEach.call(strip.children,function(b,k){ b.setAttribute('aria-pressed',k===n?'true':'false'); }); };
+/** Never cropped: the frame has the artwork's own aspect ratio (R = width/height) and Drive letterboxes inside it. */
+function bdsFrame(id,title,R){ var box=el('div',{class:'vbox bfr',style:'aspect-ratio:'+R+';width:min(100%,calc(76vh*'+R+'))'}); box.appendChild(el('iframe',{src:'https://drive.google.com/file/d/'+id+'/preview',title:title,allow:'fullscreen',loading:'lazy'})); return box; }
+function bdsOpenFull(id){ return ext('https://drive.google.com/file/d/'+id+'/view','Tam boyut aç / yakınlaştır'); }
+function bdsGallery(c,sel){
+  var as=c.pkg.assets, n=0, host=el('div',{class:'bgal'}), stage=el('div',{class:'bstage'}), full=el('div',{class:'inline'}), cnt=el('div',{class:'m',role:'status'}), strip=el('div',{class:'bstrip',role:'group','aria-label':'Slayt gezinme'});
+  var show=function(i){ n=(i+as.length)%as.length; stage.textContent=''; stage.appendChild(bdsFrame(as[n].id,'Slayt '+(n+1),0.8)); full.textContent=''; full.appendChild(bdsOpenFull(as[n].id)); cnt.textContent='Slayt '+(n+1)+' / '+as.length; Array.prototype.forEach.call(strip.children,function(b,k){ b.setAttribute('aria-current',k===n?'true':'false'); }); };
   var nav=function(txt,d,lab){ var b=el('button',{class:'btn sm',type:'button',text:txt,'aria-label':lab}); b.onclick=function(){ show(n+d); }; return b; };
-  as.forEach(function(a,k){ var b=el('button',{class:'btn sm',type:'button',text:String(k+1),'aria-label':'Slayt '+(k+1)+' göster'}); b.onclick=function(){ show(k); }; strip.appendChild(b); });
-  host.appendChild(stage); host.appendChild(el('div',{class:'inline'},[nav('‹ Önceki',-1,'Önceki slayt'),cnt,nav('Sonraki ›',1,'Sonraki slayt')])); host.appendChild(strip); show(0); host.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft') show(n-1); else if(e.key==='ArrowRight') show(n+1); });
+  as.forEach(function(a,k){ var b=el('button',{class:'btn sm',type:'button',text:String(k+1),'aria-label':'Slayt '+(k+1)+' göster','data-slide':a.id}); b.onclick=function(){ show(k); }; strip.appendChild(b); });
+  host.appendChild(stage); host.appendChild(el('div',{class:'inline'},[nav('‹ Önceki',-1,'Önceki slayt'),cnt,nav('Sonraki ›',1,'Sonraki slayt')])); host.appendChild(strip); host.appendChild(full); show(0); host.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft') show(n-1); else if(e.key==='ArrowRight') show(n+1); });
   return host;
 }
 function bdsMedia(c){
   var as=c.pkg.assets, f=c.pkg.format;
   if(f==='CAROUSEL') return as.length?bdsGallery(c):el('div',{class:'m',text:'Slayt dosyası yok; görmeden karar verilemez.'});
-  if(f==='SINGLE_IMAGE') return as.length?bdsFrame(as[0].id,protoTitle(c),'4/5'):el('div',{class:'m',text:'Görsel Drive’a bağlanmamış.'});
-  var v=as.filter(function(a){ return a.role==='video'; })[0], t=as.filter(function(a){ return a.role==='thumbnail'; })[0], box=el('div',{class:'bpair'});
-  if(v){ var slot=el('div'); var play=el('button',{class:'btn',type:'button',text:'Final videoyu oynat (sesli)'}); play.onclick=function(){ slot.textContent=''; slot.appendChild(bdsFrame(v.id,'Final video','9/16')); }; slot.appendChild(play); box.appendChild(el('div',null,[el('div',{class:'m',text:'Final video (görsel + ses)'}),slot])); }
-  if(t) box.appendChild(el('div',null,[el('div',{class:'m',text:'Thumbnail ('+(c.pkg.thumbRecord||'en son')+')'}),bdsFrame(t.id,'Thumbnail','9/16')]));
-  return box;
+  if(f==='SINGLE_IMAGE') return as.length?el('div',{class:'bgal'},[bdsFrame(as[0].id,protoTitle(c),0.8),bdsOpenFull(as[0].id)]):el('div',{class:'m',text:'Görsel Drive’a bağlanmamış.'});
+  var v=as.filter(function(a){ return a.role==='video'; })[0], t=as.filter(function(a){ return a.role==='thumbnail'; })[0], host=el('div',{class:'bgal'}), stage=el('div',{class:'bstage'}), bar=el('div',{class:'inline',role:'group','aria-label':'Medya seçimi'});
+  var pick=function(kind){ stage.textContent=''; var a=kind==='v'?v:t; if(!a){ stage.appendChild(el('div',{class:'m',text:'Dosya bağlı değil.'})); return; }
+    if(kind==='v'){ var play=el('button',{class:'btn',type:'button',text:'Final videoyu oynat (sesli)'}); play.onclick=function(){ stage.textContent=''; stage.appendChild(bdsFrame(a.id,'Final video',0.5625)); stage.appendChild(bdsOpenFull(a.id)); }; stage.appendChild(play); }
+    else { stage.appendChild(bdsFrame(a.id,'Thumbnail',0.5625)); stage.appendChild(bdsOpenFull(a.id)); }
+    Array.prototype.forEach.call(bar.children,function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-k')===kind?'true':'false'); }); };
+  [['v','Final video'],['t','Thumbnail'+(c.pkg.thumbRecord?' · '+(/-v[\d.]+$/.exec(c.pkg.thumbRecord)||[''])[0].replace(/^-/,''):'')]].forEach(function(x){ var b=el('button',{class:'btn sm',type:'button',text:x[1],'data-k':x[0]}); b.onclick=function(){ pick(x[0]); }; bar.appendChild(b); });
+  host.appendChild(bar); host.appendChild(stage); pick('v'); return host;
+}
+function bdsPlatTabs(c){
+  var ps=c.pkg.platforms.slice().sort(function(a,b){ return PLAT_ORDER_.indexOf(a.platform)-PLAT_ORDER_.indexOf(b.platform); }), host=el('div',{class:'bplat'}), bar=el('div',{class:'bptabs',role:'tablist','aria-label':'Platform açıklamaları'}), body=el('div',{class:'bpbody',role:'tabpanel'});
+  var fmt=c.pkg.format==='CAROUSEL'?'Karusel':c.pkg.format==='SINGLE_IMAGE'?'Tek görsel':'Video';
+  var show=function(p){ body.textContent=''; var exp=c.pkg.expired.indexOf(p.platform)!==-1, set=bdsSettings(p);
+    body.appendChild(el('div',{class:'bwhen2'+(exp?' exp':''),text:witaTs(p.scheduled_for)+(exp?' · SÜRESİ GEÇMİŞ':'')}));
+    body.appendChild(el('div',{class:'m',text:p.platform+(p.placement?' · '+p.placement:'')+' · '+fmt}));
+    if(p.title) body.appendChild(el('div',{class:'bk'},[el('b',{text:'Başlık: '}),p.title]));
+    body.appendChild(el('div',{class:'bcap',text:p.caption}));
+    if(p.hashtags) body.appendChild(el('div',{class:'bk'},[el('b',{text:'Hashtag: '}),p.hashtags]));
+    if(p.cta) body.appendChild(el('div',{class:'bk'},[el('b',{text:'CTA / bağlantı: '}),p.cta]));
+    if(set.length) body.appendChild(el('div',{class:'bk'},[el('b',{text:'Yayın ayarları: '}),set.join(' · ')]));
+    var b=el('button',{class:'btn sm',type:'button',text:'Açıklamayı kopyala'}); b.onclick=function(){ copyCap((p.title?p.title+'\n\n':'')+p.caption+(p.hashtags&&p.caption.indexOf(p.hashtags.split(' ')[0])===-1?'\n\n'+p.hashtags:''),b); }; body.appendChild(b);
+    Array.prototype.forEach.call(bar.children,function(t){ t.setAttribute('aria-selected',t.getAttribute('data-p')===p.platform?'true':'false'); }); };
+  ps.forEach(function(p){ var t=el('button',{class:'btn',type:'button',role:'tab','data-p':p.platform,text:p.platform}); t.onclick=function(){ show(p); }; bar.appendChild(t); });
+  host.appendChild(bar); host.appendChild(body); if(ps.length) show(ps[0]); return host;
+}
+/** Revision scope chips -> scope tokens (Drive ids or DESC:<platform>); nothing selected = whole package. */
+function bdsScopeChips(c,gal){
+  var pk=c.pkg, items=[], picks=[];
+  pk.assets.forEach(function(a,k){ items.push([a.role==='slide'?'Slayt '+(k+1):a.role==='video'?'Video':pk.format==='SINGLE_IMAGE'?'Görsel':'Thumbnail',a.id]); });
+  if(pk.platforms.length>1) pk.platforms.forEach(function(p){ items.push(['Açıklama · '+p.platform,'DESC:'+p.platform]); }); else if(pk.platforms.length) items.push(['Açıklama / ayarlar','DESC:'+pk.platforms[0].platform]);
+  var box=el('div',{class:'bchips',role:'group','aria-label':'Revizyon kapsamı'});
+  items.forEach(function(x){ var b=el('button',{class:'chip',type:'button','aria-pressed':'false','data-scope':x[1],text:x[0]}); b.onclick=function(){ var on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on?'true':'false'); var sl=document.querySelector('[data-slide="'+x[1]+'"]'); if(sl) sl.classList.toggle('sel',on); }; picks.push([b,x[1]]); box.appendChild(b); });
+  var all=el('button',{class:'chip',type:'button',text:'Tüm paket'}); all.onclick=function(){ picks.forEach(function(p){ p[0].setAttribute('aria-pressed','false'); }); Array.prototype.forEach.call(document.querySelectorAll('[data-slide]'),function(n){ n.classList.remove('sel'); }); }; box.insertBefore(all,box.firstChild);
+  return {node:box,get:function(){ return picks.filter(function(p){ return p[0].getAttribute('aria-pressed')==='true'; }).map(function(p){ return p[1]; }); }};
 }
 function bdsPostCard(c,kind){
-  var pk=c.pkg, L=POSTLIFE[c.stage]||[STAGE_TR[c.stage]||c.stage,'mute'], now=Date.now(), many=pk.platforms.length>1;
-  var kids=[el('h4',{text:(c.title||protoTitle(c))}),el('div',{class:'inline'},[pill(pk.label+' · '+(pk.gate==='G2'?'G2':'G1'),'info'),pill(L[0],L[1]),pill(many?pk.platforms.length+' platform':'Yalnızca Instagram','mute'),pk.format==='CAROUSEL'?pill(pk.assets.length+' slayt','mute'):null,c.stale?pill('eski veri','warn'):null])];
-  kids.push(el('div',{class:'m',text:pk.format==='VIDEO_FINAL'?'Yayın Onayı (G2): onay, aşağıdaki dört platform paketinin belirtilen saatlerde Metricool’da zamanlanmasını doğrudan yetkilendirir.':'Post Onayı: tek aşamalı; onay bu paketin Instagram’da belirtilen saatte zamanlanmasını doğrudan yetkilendirir. İkinci bir onay yoktur.'}));
-  kids.push(bdsMedia(c));
-  var sched=el('div',{class:'bsched'},pk.platforms.map(function(p){ var exp=pk.expired.indexOf(p.platform)!==-1, set=bdsSettings(p);
-    return el('details',{class:'aud',open:!many},[el('summary',{text:p.platform+' · '+witaTs(p.scheduled_for)+(exp?' · SÜRESİ GEÇMİŞ':'')}),
-      p.title?el('div',{class:'al',text:'Başlık: '+p.title}):null,el('div',{class:'al',style:'white-space:pre-wrap',text:p.caption}),p.hashtags?el('div',{class:'al',text:'Hashtag: '+p.hashtags}):null,p.cta?el('div',{class:'al',text:'CTA: '+p.cta}):null,set.length?el('div',{class:'al',text:set.join(' · ')}):null,
-      (function(){ var b=el('button',{class:'btn sm',type:'button',text:'Metni kopyala'}); b.onclick=function(){ copyCap((p.title?p.title+'\n\n':'')+p.caption+(p.hashtags&&p.caption.indexOf(p.hashtags.split(' ')[0])===-1?'\n\n'+p.hashtags:''),b); }; return b; })()]); }));
-  kids.push(sched);
-  if(!pk.platforms.length&&pk.format!=='VIDEO_FINAL') kids.push(el('div',{class:'banner',text:'Platform paketi okunamadı.'}));
-  var acts=c.stage==='READY_FOR_REVIEW', canApprove=pk.ok&&revOk(c);
+  var pk=c.pkg, L=POSTLIFE[c.stage]||[STAGE_TR[c.stage]||c.stage,'mute'], now=Date.now(), many=pk.platforms.length>1, first=postSlot(c), acts=c.stage==='READY_FOR_REVIEW';
+  var left=el('div',{class:'bl'},[bdsMedia(c)]), right=el('div',{class:'br'});
+  right.appendChild(el('h4',{text:c.title||protoTitle(c)}));
+  right.appendChild(el('div',{class:'inline'},[pill(pk.label+' · '+pk.gate,'info'),pill(L[0],L[1]),pill(many?pk.platforms.length+' platform':'Yalnızca Instagram','mute'),pk.format==='CAROUSEL'?pill(pk.assets.length+' slayt','mute'):null,c.stale?pill('eski veri','warn'):null]));
+  right.appendChild(el('div',{class:'bwhen'+(pk.expired.length?' exp':''),text:first===Infinity?'Yayın saati belirlenmemiş':'Planlanan yayın: '+witaTs(new Date(first).toISOString())}));
+  if(many) right.appendChild(el('div',{class:'bover','aria-label':'Tüm yayın saatleri'},PLAT_ORDER_.map(function(n){ return pk.platforms.filter(function(p){ return p.platform===n; })[0]; }).filter(Boolean).map(function(p){ return el('span',{class:'bov',text:p.platform+' '+witaTs(p.scheduled_for,true)}); })));
+  right.appendChild(el('div',{class:'m',text:pk.format==='VIDEO_FINAL'?'Yayın Onayı (G2): onay, dört platform paketinin belirtilen saatlerde Metricool’da zamanlanmasını doğrudan yetkilendirir.':'Post Onayı (G1, tek aşamalı): onay bu paketin Instagram’da belirtilen saatte zamanlanmasını doğrudan yetkilendirir; ikinci onay yoktur.'}));
+  if(pk.platforms.length) right.appendChild(bdsPlatTabs(c));
+  var canApprove=pk.ok&&revOk(c), blockers=[];
+  pk.problems.forEach(function(x){ blockers.push(x); }); if(pk.expired.length) blockers.push('Süresi geçmiş slot: '+pk.expired.join(', ')+' — saat otomatik kaydırılmaz; yeni saat revizyonla gelir.'); if(pk.superseded) blockers.push('Yeni sürüm var: '+pk.superseded); if(!revOk(c)) blockers.push('Sürüm zaman damgası geçersiz.');
+  var notes=String(c.caption||'').split(/\r?\n/).filter(function(l){ return /lisans|doğrulanmalı|teyit/i.test(l); });
+  var ready=el('div',{class:'bready'},[el('div',{class:'m'},[el('b',{text:'İnceleme hazırlığı: '}),blockers.length?'Eksik — onay verilemez':'Hazır']),
+    el('div',{class:'m'},[el('b',{text:'Zamanlama hazırlığı: '}),'Onaydan sonra tüketici doğrular; Metricool engeli (kapasite/plan) ayrıdır ve inceleme hazırlığını etkilemez.'])]);
+  blockers.forEach(function(x){ ready.appendChild(el('div',{class:'banner',text:x})); }); notes.forEach(function(x){ ready.appendChild(el('div',{class:'m',text:'Kayıt notu: '+x})); });
+  if(acts&&canApprove&&pk.platforms.length){ var fs=postSlot(c), nx=nextConsumerRun(now);
+    ready.appendChild(el(nx===null||nx>=fs?'div':'div',nx===null||nx>=fs?{class:'banner',text:'Bu slottan önce zamanlanmış tüketici çalışması yok (07:41/11:41/15:41/19:41/23:41 WITA). Onaydan sonra otomatik zamanlama garanti değil; acil ise "tüketiciyi şimdi çalıştır" deyin. Slot kaçarsa kaymaz, size sorulur.'}:{class:'m',text:'Sıradaki tüketici çalışması: '+witaTs(new Date(nx).toISOString(),true)+'. Anında yürütme doğrulanmış değildir.'})); }
+  right.appendChild(ready);
   if(acts){
-    if(pk.expired.length) kids.push(el('div',{class:'banner',text:'Süresi geçmiş slot: '+pk.expired.join(', ')+'. Saat otomatik kaydırılmaz; onay verilemez. Yeni saat için revizyon isteyin veya reddedin.'}));
-    if(pk.problems.length) kids.push(el('div',{class:'banner'},[el('div',{text:'Paket eksik/geçersiz; onay verilemez:'})].concat(pk.problems.map(function(x){ return el('div',{class:'al',text:'• '+x}); }))));
-    if(!revOk(c)) kids.push(el('div',{class:'banner',text:'Kayıt bozuk: sürüm zaman damgası geçersiz.'}));
-    if(canApprove){ var first=Math.min.apply(null,pk.platforms.map(function(p){ return Date.parse(p.scheduled_for); })), nx=nextConsumerRun(now);
-      if(nx===null||nx>=first) kids.push(el('div',{class:'banner',text:'Bu slottan önce zamanlanmış tüketici çalışması yok (07:41/11:41/15:41/19:41/23:41 WITA). Onaydan sonra otomatik zamanlama garanti değil; acil ise "tüketiciyi şimdi çalıştır" deyin. Slot kaçarsa kaymaz, size sorulur.'}));
-      else kids.push(el('div',{class:'m',text:'Zamanlama zamanlanmış tüketici çalışmasıyla yapılır; sıradaki çalışma '+witaTs(new Date(nx).toISOString())+'. Anında yürütme doğrulanmış değildir.'})); }
-    var note=el('textarea',{rows:3,placeholder:'Revizyon / red notu','aria-label':'Revizyon notu'}), cnt=el('div',{class:'m',text:'0 / '+NOTE_MAX}), picks=[];
+    var chips=bdsScopeChips(c), note=el('textarea',{rows:3,placeholder:'Revizyon / red notu (neyin değişmesi gerektiğini yazın)','aria-label':'Revizyon notu'}), cnt=el('div',{class:'m',text:'0 / '+NOTE_MAX});
     note.addEventListener('input',function(){ var n=note.value.trim().length; cnt.textContent=n+' / '+NOTE_MAX+(n>NOTE_MAX?' · çok uzun, gönderilmez':''); });
-    if(pk.format==='CAROUSEL'||pk.format==='VIDEO_FINAL'){ var lab=pk.format==='CAROUSEL'?'Revizyon kapsamı (isteğe bağlı; boşsa tüm paket):':'Revizyon kapsamı (isteğe bağlı):';
-      var box=el('div',{class:'inline'},[el('span',{class:'m',text:lab})].concat(pk.assets.map(function(a,k){ var cb=el('input',{type:'checkbox','aria-label':(a.role==='slide'?'Slayt '+(k+1):a.role==='video'?'Video':'Thumbnail')}); picks.push([cb,a.id]); return el('label',{class:'chk'},[cb,a.role==='slide'?'Slayt '+(k+1):a.role==='video'?'Video':'Thumbnail']); }))); kids.push(box); }
-    kids.push(note,cnt);
-    var btns=[['ONAYLA',pk.format==='VIDEO_FINAL'?'Yayın Onayı ver (G2)':'Post’u onayla'],['REVIZE','Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn sm'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
-      if(dd[0]==='ONAYLA'&&!canApprove){ b.disabled=true; b.title='Paket eksik, süresi geçmiş veya kayıt bozuk'; }
-      b.onclick=function(){ var n=note.value.replace(/\r\n?/g,'\n').replace(/\|/g,' ').trim(); if(n.length>NOTE_MAX){ toast('Not '+NOTE_MAX+' karakteri aşıyor; hiçbir şey gönderilmedi.'); return; } if(dd[0]==='REVIZE'&&!n){ toast('Revizyon notu gerekli.'); note.focus(); return; }
-        pimoDecide(c,dd[0],dd[1],b,n,picks.filter(function(x){ return x[0].checked; }).map(function(x){ return x[1]; })); }; return b; });
-    kids.push(el('div',{class:'inline'},btns),el('div',{class:'m',text:'Onay yalnızca bu dosyalara, bu metne ve bu saatlere bağlıdır; biri değişirse onay geçersiz olur ve yeniden istenir. Etkilenmeyen başka onaylar (ör. thumbnail) geçerli kalır.'}));
-  } else if(c.stage==='APPROVED') kids.push(el('div',{class:'m',text:'Onay kaydedildi (paket '+(pk.hash||'').slice(0,12)+'). Metricool zamanlaması tüketici tarafından yapılır ve doğrulanınca durum "Planlandı" olur; bu sayfa otomatik güncellenir.'}));
-  else if(c.stage==='REVISION_REQUIRED') kids.push(el('div',{class:'m',text:'Revizyon istendi; yeni sürüm üretilince incelemeye düşer. Şu an sizden karar beklenmiyor.'}));
-  var hist=[]; protoCmds(c.id).forEach(function(q){ var m=/karar:\s+(\S+)/.exec(q.command_text||''), sc=/\| kapsam: ([^|]*)/.exec(q.command_text||''); hist.push(el('div',{class:'al',text:(m?m[1]:'?')+' · '+q.status+' · '+q.command_id+(sc?' · kapsam '+sc[1].trim().split(',').length+' dosya':'')})); var nv=noteView(q.command_text); if(nv) hist.push(nv); });
-  kids.push(el('details',{class:'aud'},[el('summary',{text:'Teknik ayrıntılar ve karar geçmişi'}),el('div',{class:'al',text:'Kayıt: '+c.id+' · sürüm damgası: '+(c.as_of||'?')+' · paket: '+(pk.hash||'').slice(0,12)}),el('div',{class:'al',text:'Dosyalar: '+pk.assets.map(function(a){ return a.id; }).join(', ')})].concat(hist.length?hist:[el('div',{class:'al',text:'Karar kaydı yok.'})])));
-  return el('div',{class:'row pc bpost','data-dec':c.id},[el('div',{class:'grow'},kids)]);
+    right.appendChild(el('div',{class:'m'},[el('b',{text:'Revizyon kapsamı '}),'(seçilenler vurgulanır; hiçbiri seçilmezse tüm paket):'])); right.appendChild(chips.node); right.appendChild(note); right.appendChild(cnt);
+    right.appendChild(el('div',{class:'inline'},[['ONAYLA',pk.format==='VIDEO_FINAL'?'Yayın Onayı ver (G2)':'Post’u onayla'],['REVIZE','Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
+      if(dd[0]==='ONAYLA'&&!canApprove){ b.disabled=true; b.title='Paket eksik, süresi geçmiş, geçersiz kılınmış veya kayıt bozuk'; }
+      b.onclick=function(){ var n=note.value.replace(/\r\n?/g,'\n').replace(/\|/g,' ').trim(); if(n.length>NOTE_MAX){ toast('Not '+NOTE_MAX+' karakteri aşıyor; hiçbir şey gönderilmedi.'); return; } if(dd[0]==='REVIZE'&&!n){ toast('Revizyon notu gerekli.'); note.focus(); return; } pimoDecide(c,dd[0],dd[1],b,n,chips.get()); }; return b; })));
+    right.appendChild(el('div',{class:'m',text:'Onay yalnızca bu dosyalara, metne ve saatlere bağlıdır; biri maddi olarak değişirse onay geçersiz olur. Kapsam dışı onaylı varlıklar (ör. onaylı thumbnail) geçerli kalır. Revizyon bu paketin onayını geçersiz kılar.'}));
+  } else if(c.stage==='APPROVED') right.appendChild(el('div',{class:'m',text:'Onay kaydedildi (paket '+(pk.hash||'').slice(0,12)+'). Zamanlama tüketici tarafından yapılır; doğrulanınca durum "Planlandı" olur ve bu sayfa kendiliğinden güncellenir.'}));
+  else if(c.stage==='REVISION_REQUIRED') right.appendChild(el('div',{class:'m',text:'Revizyon istendi; yeni sürüm üretilince incelemeye düşer. Şu an sizden karar beklenmiyor.'}));
+  var hist=[]; protoCmds(c.id).forEach(function(q){ var m=/karar:\s+(\S+)/.exec(q.command_text||''), sc=/\| kapsam: ([^|]*)/.exec(q.command_text||''); hist.push(el('div',{class:'al',text:(m?m[1]:'?')+' · '+q.status+' · '+q.command_id+(sc?' · kapsam '+sc[1].trim().split(',').length+' öğe':'')})); var nv=noteView(q.command_text); if(nv) hist.push(nv); });
+  right.appendChild(el('details',{class:'aud'},[el('summary',{text:'Teknik ayrıntılar ve karar geçmişi'}),el('div',{class:'al',text:'İş: '+(pk.job||'?')+' · kayıt: '+c.id+' · sürüm: '+(pk.version||'?')+' · kapı: '+pk.gate}),el('div',{class:'al',text:'Sürüm damgası: '+(c.as_of||'?')+' · paket özeti (SHA-256): '+(pk.hash||'')}),el('div',{class:'al',text:'Dosyalar (sıralı): '+pk.assets.map(function(a){ return a.id; }).join(', ')})].concat(hist.length?hist:[el('div',{class:'al',text:'Karar kaydı yok.'})])));
+  return el('section',{class:'bpost','data-dec':c.id,'aria-label':c.title||c.id},[left,right]);
+}
+/** Actionable publication packages, earliest planned slot first (not by type, creation date or row order); unscheduled ones separately; superseded ones hidden. */
+function bdsPackages(p){
+  var L=(p.content||[]).filter(function(c){ return isPost(c)&&c.pkg&&!c.superseded_by&&['READY_FOR_REVIEW','APPROVED','REVISION_REQUIRED'].indexOf(c.stage)!==-1; });
+  var sch=L.filter(function(c){ return postSlot(c)!==Infinity; }).sort(function(a,b){ return postSlot(a)-postSlot(b)||String(a.id).localeCompare(String(b.id)); }), uns=L.filter(function(c){ return postSlot(c)===Infinity; });
+  var kids=sch.map(function(c){ return bdsPostCard(c,'APPROVAL'); }); if(uns.length){ kids.push(el('h4',{class:'bsep',text:'Zamanı belirlenmemiş paketler'})); uns.forEach(function(c){ kids.push(bdsPostCard(c,'APPROVAL')); }); }
+  return panel('send','Yayın paketleri · kronolojik sıra',kids.length?kids:[empty('İncelenecek veya onaylı yayın paketi yok.')]);
 }
 var contentCardBase=contentCard;
 contentCard=function(c,kind){ return isPost(c)&&c.pkg?bdsPostCard(c,kind):contentCardBase(c,kind); };
@@ -3025,13 +3061,16 @@ vPimo=function(v,d){
   var pub=p.content.filter(function(c){ return c.kind==='PUBLISHED'; }), plat={}; pub.forEach(function(c){ var k=c.platform||'Belirtilmemiş'; plat[k]=(plat[k]||0)+1; });
   var stories={}; pub.forEach(function(c){ stories[storyKey(c)]=1; });
   var perfTop=el('div',{class:'cols'},[kpiRow([kx('film','Yayınlanan hikâye',Object.keys(stories).length,'kayıtlı',''),kx('send','Platform yayını',pub.length,'kayıtlı','')],1),panel('chart','Platforma göre yayın kaydı',[pub.length?bars(ranked(plat,function(k){ return k; })):empty('Yayın kaydı yok.')]),panel('target','Dağılım',[pub.length?donut(ranked(plat,function(k){ return k; },5),pub.length,'yayın'):empty('Yayın kaydı yok.')])]);
+  var postN=(p.content||[]).filter(function(c){ return isPost(c)&&c.pkg&&!c.superseded_by&&c.stage==='READY_FOR_REVIEW'; }).length;
+  var live={}; (p.content||[]).forEach(function(c){ if(['READY_FOR_REVIEW','APPROVED','REVISION_REQUIRED'].indexOf(c.stage)!==-1) live[c.id]=1; });
+  [final,sched].forEach(function(n){ if(n) Array.prototype.forEach.call(n.querySelectorAll('.bpost'),function(x){ if(live[x.getAttribute('data-dec')]) x.remove(); }); });
   var tabs, openX=function(x){ ui.asset=ui.asset||{}; ui.asset[x.job]=isThumb(x.c)?'t':'v'; ui.btab='review'; ui.focus=x.c.id; render(); };
-  tabs=tabbed('btab',[['review','Video İnceleme',B.ready.length+B.thumbReady.length+B.queued.length||'',review,'film'],['pipe','Üretim Hattı',B.blocked.length||'',[bdsPipeline(p,B,openX),diag],'sync'],['plan','Yayın Planı',B.final.length||'',[final,bdsApproved(p),sched],'cal'],['lib','İçerik Kütüphanesi','',[books],'book'],['perf','Performans','',[perfTop,perf],'chart'],['out','Outreach','',[mail],'mail']]);
+  tabs=tabbed('btab',[['review','Video İnceleme',B.ready.length+B.thumbReady.length+B.queued.length+postN||'',[bdsPackages(p)].concat(review),'film'],['pipe','Üretim Hattı',B.blocked.length||'',[bdsPipeline(p,B,openX),diag],'sync'],['plan','Yayın Planı',B.final.length||'',[final,sched],'cal'],['lib','İçerik Kütüphanesi','',[books],'book'],['perf','Performans','',[perfTop,perf],'chart'],['out','Outreach','',[mail],'mail']]);
   head.sort(function(a,b){ return (a.classList.contains('bhead')?1:0)-(b.classList.contains('bhead')?1:0); });
   root.textContent=''; head.filter(function(n){ return !n.classList.contains('bhead'); }).forEach(function(n){ root.appendChild(n); }); root.appendChild(tabs); head.filter(function(n){ return n.classList.contains('bhead'); }).forEach(function(n){ root.appendChild(n); }); v.appendChild(root);
   /* any in-page jump to a decision opens its tab and asset first */
   var reveal=function(id){ var n=root.querySelector('[data-dec="'+id+'"]'); if(!n) return; var pn=n.closest('.wpanel'); if(pn) tabs.pick(pn.getAttribute('data-panel')); var pk=n.closest('.package'); if(pk){ var btn=pk.querySelector('[data-pick="'+n.getAttribute('data-asset')+'"]'); if(btn) btn.click(); } };
-  root.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button'); if(!b||b.textContent!=='Karara git →') return; var title=b.parentNode.querySelector('.t'), sub=b.parentNode.querySelector('.m'); var all=B.protos.concat(B.thumbs).filter(function(x){ return bdsTitle(d,x.c.id)===title.textContent&&(!/Thumbnail/.test(sub.textContent)||isThumb(x.c)); }); if(all[0]) reveal(all[0].c.id); else if(/yayın onayı/.test(title.textContent)) tabs.pick('plan'); },true);
+  root.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button'); if(!b||b.textContent!=='Karara git →') return; var title=b.parentNode.querySelector('.t'), sub=b.parentNode.querySelector('.m'); var all=B.protos.concat(B.thumbs).filter(function(x){ return bdsTitle(d,x.c.id)===title.textContent&&(!/Thumbnail/.test(sub.textContent)||isThumb(x.c)); }); if(all[0]) reveal(all[0].c.id); else if(/yayın onayı/.test(title.textContent)) tabs.pick('review'); },true);
   if(focus) reveal(focus);
 };
 

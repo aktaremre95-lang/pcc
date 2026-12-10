@@ -3331,6 +3331,7 @@ function pushCard(){
   else {
     if(!cfg.available) kids.push(el('div',{class:'note',text:'Sunucuda bildirim anahtarı henüz kurulmadı. Kurulum sahibi onayıyla yapılır.'}));
     else if(!cfg.enabled) kids.push(el('div',{class:'note',text:'Gönderim kapalı (sahip anahtarı). Açılana kadar bildirim gelmez.'}));
+    else if(cfg.mode!=='LIVE') kids.push(el('div',{class:'note',text:'Test modu: yalnızca elle gönderilen test bildirimi gelir; otomatik bildirimler kapalı.'}));
     kids.push(el('div',{class:'note',text:'Bildirimde yalnızca kategori ve sayı görünür; e-posta, CV, finans veya kişisel içerik taşınmaz.'}));
     if(why) kids.push(el('div',{class:'note',text:why}));
     else { var on=cfg.devices.length>0;

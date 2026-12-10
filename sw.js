@@ -4,7 +4,7 @@
  * (the Google sign-in return) is never sent to a service worker.
  * Bump SW_VERSION when this file's logic changes; the page polls for new frontend builds and asks before reloading. */
 'use strict';
-var SW_VERSION = '1';
+var SW_VERSION = '2';
 var CACHE = 'pcc-shell-v' + SW_VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var BASE = new URL('./', self.location).href;
@@ -41,4 +41,19 @@ self.addEventListener('fetch', function (e) {
   if (SHELL.some(function (u) { return new URL(u, BASE).href === key; })) {             // static shell files: cache first
     e.respondWith(caches.open(CACHE).then(function (c) { return c.match(key).then(function (r) { return r || fetch(req).then(function (n) { if (n.ok) c.put(key, n.clone()); return n; }); }); }));
   }
+});
+
+/* ---------- Web Push (phase 2): payload = {c: category, n: count} only; text comes from fixed templates, never from the server ---------- */
+var PUSH_TXT = { career: ['Yeni kariyer fırsatı', 'fırsat'], recruiter: ['Yeni recruiter yanıtı', 'yanıt'], bds: ['Onay bekleyen içerik', 'içerik'], outreach: ['Yeni outreach yanıtı', 'yanıt'], failure: ['Otomasyon uyarısı', 'uyarı'], briefing: ['Günlük brifing hazır', ''], test: ['Test bildirimi', ''] };
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
+  var c = PUSH_TXT[d.c] ? d.c : 'briefing', n = Math.max(0, Math.min(999, Number(d.n) || 0)), t = PUSH_TXT[c];
+  e.waitUntil(self.registration.showNotification('PCC', { body: d.r === 1 && c === 'failure' ? 'Otomasyon uyarısı giderildi' : t[0] + (n && t[1] ? ' · ' + n + ' ' + t[1] : ''), tag: 'pcc-' + c, renotify: true, icon: new URL('icons/icon-192.png', BASE).href, badge: new URL('favicon.svg', BASE).href, data: { c: c } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  var c = (e.notification.data && e.notification.data.c) || 'briefing'; e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) if (list[i].url.indexOf(BASE) === 0 && 'focus' in list[i]) { list[i].postMessage({ type: 'PUSH_ROUTE', c: c }); return list[i].focus(); }
+    return self.clients.openWindow(BASE + '#push=' + c);
+  }));
 });

@@ -3295,6 +3295,56 @@ var goPwaBase=go;
 go=function(m){ PWA.more=false; pwaMore(); goPwaBase(m); };
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&PWA.more){ PWA.more=false; pwaMore(); pwaTabbar(); } });
 pwaBars();
+/* ---------- PWA phase 2: Web Push settings + notification routing (nothing is sent unless the owner sets push_enabled=TRUE in Settings) ---------- */
+var PUSHV={'career':'DPO & Cruise Recruitment','recruiter':'DPO & Cruise Recruitment','bds':'Pimo & Bright Discovery Studio','outreach':'Pimo & Bright Discovery Studio','failure':'Automation Control','briefing':'Daily Briefing'};
+var PUSHL={career:'Kariyer fırsatları',recruiter:'Recruiter yanıtları',bds:'BDS G1/G2 onayları',outreach:'Outreach yanıtları',failure:'Kritik otomasyon hataları',briefing:'Günlük brifing'};
+var PUSHS={cfg:null,err:'',busy:false};
+function pushRoute(c){ if(!PUSHV[c]||!state.data) return false; if(c==='outreach') ui.btab='out'; go(PUSHV[c]); return true; }
+(function(){
+  var pend=(location.hash.match(/^#push=(\w+)/)||[])[1]; if(pend){ try{ sessionStorage.setItem('pcc_push_route',pend); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='PUSH_ROUTE') pushRoute(e.data.c); });
+})();
+var navPushBase=nav;
+nav=function(){ navPushBase(); var c=null; try{ c=sessionStorage.getItem('pcc_push_route'); }catch(e){} if(c&&state.data){ try{ sessionStorage.removeItem('pcc_push_route'); }catch(e){} pushRoute(c); } };
+function pushSupport(){
+  if(GAS||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)) return /iPhone|iPad/.test(navigator.userAgent)&&!(navigator.standalone)?'iPhone/iPad: önce Safari → Paylaş → Ana Ekrana Ekle ile uygulamayı kur, bildirimi uygulamadan aç.':'Bu tarayıcı bildirimleri desteklemiyor.';
+  return '';
+}
+function pushLoad(){ call('api_pushConfig').then(function(r){ if(!r||!r.ok||!r.prefs||!r.devices||!r.quiet) throw new Error((r&&r.error)||'Bildirim ayarı okunamadı'); PUSHS.cfg=r; PUSHS.err=''; }).catch(function(e){ PUSHS.err=e.message; }).then(function(){ if(state.view==='Settings') render(); }); }
+function pushThisDevice(){ return navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }); }
+function pushEnable(){
+  if(PUSHS.busy) return; PUSHS.busy=true; var cfg=PUSHS.cfg;
+  Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('Bildirim izni verilmedi.'); return navigator.serviceWorker.ready; })
+  .then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(cfg.publicKey.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0);})}); })
+  .then(function(sub){ var j=sub.toJSON(); return call('api_pushSubscribe',{endpoint:j.endpoint,keys:j.keys},(/Android|iPhone|iPad/.exec(navigator.userAgent)||['Web'])[0]); })
+  .then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Abonelik kaydedilemedi'); toast('Bu cihazda bildirimler açıldı.'); })
+  .catch(function(e){ toast(e.message); }).then(function(){ PUSHS.busy=false; pushLoad(); });
+}
+function pushDisable(id){
+  pushThisDevice().then(function(sub){ return sub?sub.unsubscribe():true; }).then(function(){ return id?call('api_pushUnsubscribe',id):null; })
+  .then(function(){ toast('Cihazın aboneliği kaldırıldı.'); }).catch(function(e){ toast(e.message); }).then(pushLoad);
+}
+function pushCard(){
+  var cfg=PUSHS.cfg, kids=[], why=pushSupport();
+  if(PUSHS.err) kids.push(el('div',{class:'note',text:'Bildirimler şu an kullanılamıyor: '+PUSHS.err}));
+  else if(!cfg){ kids.push(el('div',{class:'note',text:'Yükleniyor…'})); }
+  else {
+    if(!cfg.available) kids.push(el('div',{class:'note',text:'Sunucuda bildirim anahtarı henüz kurulmadı. Kurulum sahibi onayıyla yapılır.'}));
+    else if(!cfg.enabled) kids.push(el('div',{class:'note',text:'Gönderim kapalı (sahip anahtarı). Açılana kadar bildirim gelmez.'}));
+    kids.push(el('div',{class:'note',text:'Bildirimde yalnızca kategori ve sayı görünür; e-posta, CV, finans veya kişisel içerik taşınmaz.'}));
+    if(why) kids.push(el('div',{class:'note',text:why}));
+    else { var on=cfg.devices.length>0;
+      kids.push(el('div',{class:'row'},[el('button',{class:'btn primary',type:'button',text:'Bu cihazda bildirimleri aç',disabled:!cfg.available||PUSHS.busy,onclick:pushEnable}),
+        on?el('button',{class:'btn',type:'button',text:'Bu cihazda kapat',onclick:function(){ pushDisable(cfg.devices[0].id); }}):null,
+        on?el('button',{class:'btn',type:'button',text:'Test bildirimi',onclick:function(){ call('api_pushTest').then(function(r){ toast(r.ok?'Test gönderildi.':(r.error||r.note||'Gönderilemedi')); }).catch(function(e){ toast(e.message); }); }}):null])); }
+    Object.keys(PUSHL).forEach(function(k){ var cb=el('input',{type:'checkbox',checked:!!cfg.prefs[k],id:'pp_'+k,onchange:function(){ var o={}; o[k]=cb.checked; call('api_pushSetPrefs',o).then(function(r){ if(!r.ok) throw new Error(r.error); cfg.prefs[k]=cb.checked; toast('Kaydedildi'); }).catch(function(e){ cb.checked=!cb.checked; toast(e.message); }); }});
+      kids.push(el('label',{class:'row',for:'pp_'+k},[cb,el('span',{text:' '+PUSHL[k]})])); });
+    kids.push(el('div',{class:'note',text:'Sessiz saat (Bali): '+cfg.quiet.start+'–'+cfg.quiet.end+' (kritik otomasyon uyarıları hariç). Cihazlar: '+cfg.devices.length+'/5.'}));
+  }
+  return card('Bildirimler',kids);
+}
+var vSettingsPushBase=vSettings;
+vSettings=function(v,d){ vSettingsPushBase(v,d); v.appendChild(pushCard()); if(!PUSHS.cfg&&!PUSHS.err&&!PUSHS.busy){ PUSHS.busy=true; call('api_pushConfig').then(function(r){ if(!r||!r.ok||!r.prefs||!r.devices||!r.quiet) throw new Error((r&&r.error)||'okunamadı'); PUSHS.cfg=r; }).catch(function(e){ PUSHS.err=e.message; }).then(function(){ PUSHS.busy=false; if(state.view==='Settings') render(); }); } };
 window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch};
 })();
 </script>

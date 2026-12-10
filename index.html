@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111823">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PCC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Personal Command Center</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='8%208%20104%20104'%3E%3Cpath%20d='M60%2010L74%2046L110%2060L74%2074L60%20110L46%2074L10%2060L46%2046Z'%20fill='%23172C49'%20stroke='%2377AEFF'%20stroke-width='6'/%3E%3Cpath%20d='M60%2014L74%2074L60%2060L46%2046Z'%20fill='%239FCBFF'/%3E%3Cpath%20d='M60%20106L46%2046L60%2060L74%2074Z'%20fill='%23365D8D'/%3E%3Ccircle%20cx='60'%20cy='60'%20r='7'%20fill='%23EDF3FF'/%3E%3C/svg%3E">
@@ -493,6 +500,48 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
 .side .nav{font-size:13.5px;padding-left:10px;padding-right:8px;gap:9px}.side .nav .cnt{padding:0 5px}.side .nav.sub{padding-left:38px}
 .player a{font-size:11.5px;text-align:center;line-height:1.35}
 .bpost{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:var(--space-lg);align-items:start;padding:var(--space-lg);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);margin-bottom:var(--space-lg)}.bpost .bl{position:sticky;top:8px}.bpost .br{display:flex;flex-direction:column;gap:var(--space-sm);min-width:0}.bgal{display:flex;flex-direction:column;gap:8px;width:100%}.bfr{width:100%;max-height:76vh;background:#050A14;border-radius:var(--radius-control)}.bfr iframe{width:100%;height:100%;border:0}.bstrip{display:flex;flex-wrap:wrap;gap:6px}.bstrip .btn[aria-current=true],.bptabs .btn[aria-selected=true],.btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.bstrip .btn.sel,.chip[aria-pressed=true]{outline:2px solid var(--warning)}.bwhen{font-size:18px;font-weight:600;color:var(--text)}.bwhen.exp,.bwhen2.exp{color:var(--danger)}.bwhen2{font-size:16px;font-weight:600}.bover{display:flex;flex-wrap:wrap;gap:6px}.bov{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-control);padding:2px 8px}.bplat{border:1px solid var(--border);border-radius:var(--radius-control);padding:var(--space-md)}.bptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-sm)}.bpbody{display:flex;flex-direction:column;gap:6px}.bcap{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}.bk{font-size:13px;overflow-wrap:anywhere}.bchips{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.bchips .chip{width:auto;flex:0 0 auto}.bfr{max-height:68vh}.chip{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}.bready{display:flex;flex-direction:column;gap:4px}.bsep{margin:var(--space-lg) 0 var(--space-sm)}@media(max-width:820px){.bpost{grid-template-columns:1fr}.bpost .bl{position:static}}
+/* ---------- PWA phase 1: bottom navigation, safe areas, offline and update bars ---------- */
+:root{--tbh:60px}
+html{overscroll-behavior-y:contain}
+#tabbar,#moresheet,#moreback{display:none}
+.pwabar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:80;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(560px,calc(100vw - 24px));background:var(--nav);color:var(--text);border:1px solid #4B72B4;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.4}
+.pwabar[hidden]{display:none}
+.pwabar .btn{padding:6px 12px;min-height:36px}
+.pwabar.off{background:#2b2418;border-color:#6a5a34;color:var(--warn)}
+body.offline .cmdbar{display:none}
+body.offline #refresh{opacity:.6}
+@media (max-width:820px){
+  .menu{display:none}
+  .top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  body .content,body.nobar .content{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(var(--tbh) + env(safe-area-inset-bottom) + 28px)}
+  body.nobar:not(.authed) .content{padding-bottom:24px}
+  body.authed:not(.nobar) .content{padding-bottom:calc(var(--tbh) + var(--cmdh) + env(safe-area-inset-bottom) + 24px)}
+  body.authed #tabbar{display:flex}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--tbh) + env(safe-area-inset-bottom));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#0E141DF7;border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+  #tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:500;position:relative;min-height:var(--tbh);padding:6px 2px;cursor:pointer}
+  #tabbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar button:last-child svg{stroke-width:3.4}
+  #tabbar button.on{color:var(--accent)}
+  #tabbar button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--accent);border-radius:0 0 2px 2px}
+  #tabbar .bdg{position:absolute;top:5px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--err);color:#1a0d0d;font-size:10px;font-weight:700;line-height:17px;text-align:center}
+  #tabbar .bdg.n{background:var(--nav);color:var(--text)}
+  .cmdbar{bottom:calc(var(--tbh) + env(safe-area-inset-bottom))}
+  #moreback{position:fixed;inset:0;z-index:70;background:#0009}
+  #moreback:not([hidden]),#moresheet:not([hidden]){display:block}
+  #moresheet{position:fixed;left:0;right:0;bottom:0;z-index:75;max-height:82vh;overflow:auto;background:var(--card);border-top:1px solid #4B72B4;border-radius:16px 16px 0 0;padding:8px 12px calc(var(--tbh) + env(safe-area-inset-bottom) + 12px)}
+  #moresheet h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 6px 6px}
+  #moresheet .mi{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  #moresheet .mi:active,#moresheet .mi.on{background:var(--nav)}
+  #moresheet .mi svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #moresheet .mi .c{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--err);color:#1a0d0d;font-size:11px;font-weight:700;line-height:20px;text-align:center}
+  #moresheet .mver{color:var(--muted);font-size:11px;padding:10px 8px 0}
+  .toast{bottom:calc(var(--tbh) + env(safe-area-inset-bottom) + 14px)}
+  .pwabar{bottom:calc(var(--tbh) + env(safe-area-inset-bottom) + 12px)}
+  .btn,select,.wtabs [role=tab],.tabs button{min-height:44px}
+  textarea,input,select{font-size:16px}
+  iframe,video,img{max-width:100%}
+}
+@media (display-mode:standalone){body{-webkit-user-select:none;user-select:none}textarea,input,.aud,.vinfo,.rawids{-webkit-user-select:text;user-select:text}}
 </style>
 </head>
 <body>
@@ -647,6 +696,11 @@ function parseHash(h){
   var out={}; String(h||'').replace(/^#/,'').split('&').forEach(function(p){ var i=p.indexOf('='); if(i>0) out[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1)); });
   return out;
 }
+function pwaBoot(e){ /* connection or server error at start: keep the stored session, show retry (a real AUTH refusal still signs out above) */
+  $('view').textContent=''; $('view').appendChild(el('div',{class:'err-box'},[el('div',{text:'Bağlanılamadı. Oturum korunuyor; canlı veri yüklenemedi.'}),el('button',{class:'btn primary',type:'button',text:'Tekrar dene',onclick:function(){ load(); }})]));
+  if(typeof pwaOffline==='function') pwaOffline(true);
+  try{ nav(); }catch(x){}
+}
 function clearHash(){ try{ if(GAS) google.script.history.replace(null,null,''); else history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 function initAuth(){
   var finish=function(hash){
@@ -661,7 +715,7 @@ function initAuth(){
     if(p.error){ clearHash(); return signedOut('Google sign-in was cancelled or refused.'); }
     var s=fetchStore('pcc_session');
     if(s){ state.session=s; document.body.classList.add('authed');
-      return call('api_bootstrap').then(function(d){ if(!d||!d.ok) throw new Error('AUTH'); setData(d); render(); }).catch(function(){ signedOut(''); }); }
+      return call('api_bootstrap').then(function(d){ if(!d||!d.ok) throw new Error('AUTH'); setData(d); render(); }).catch(function(e){ if(e&&e.message==='AUTH'){ signedOut(''); return; } if(typeof pwaBoot==='function') pwaBoot(e); else signedOut(''); }); }
     signedOut('');
   };
   if(!GAS) return finish(location.hash);
@@ -3143,6 +3197,104 @@ vAutomation=function(v,d){
     kx('check','Doğrulanmış kurtarma',rc.state==='OK'?ver:null,'kanıtlı','ok',to('DPO & Cruise Recruitment'))]));
   vAutomationBase(v,d);
 };
+/* ---------- PWA phase 1 ----------
+ * Mobile bottom navigation (Ana sayfa / Aksiyonlar / Sağlık / Daha fazla), offline shell notice, safe update prompt.
+ * Presentation + transport guard only: no backend call, schema or approval logic changes. Writes are refused while offline. */
+var PWA={pending:0,offline:!navigator.onLine,etag:null,reg:null,applying:false,more:false};
+var PWA_READ={api_bootstrap:1,api_getNews:1,api_getFinance:1,api_getOpportunityDetail:1,api_getOutreachPreview:1,api_getDraftReview:1,api_beginLogin:1,api_login:1};
+var PWA_IC={home:'M4 11l8-7 8 7 M6 10v10h12V10',act:'M9 6h11 M9 12h11 M9 18h11 M4 6l1 1 2-2 M4 12l1 1 2-2 M4 18l1 1 2-2',health:'M3 12h4l2-6 4 12 2-6h6',more:'M5 12h.01 M12 12h.01 M19 12h.01',briefcase:'M3 8h18v11H3z M9 8V6h6v2 M3 13h18',film:'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9h4 M16 9h4 M4 15h4 M16 15h4',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',trend:'M3 17l6-6 4 4 8-8 M15 7h6v6',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',send:'M4 12l16-8-6 16-3-7z',gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3',grid:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',out:'M10 17l5-5-5-5 M15 12H3 M14 4h6v16h-6'};
+function pwaIco(n){ var NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('aria-hidden','true'); var p=document.createElementNS(NS,'path'); p.setAttribute('d',PWA_IC[n]||PWA_IC.grid); s.appendChild(p); return s; }
+
+/* writes are refused offline; a pending-write counter lets the update prompt wait for an approval in flight */
+var callPwaBase=call;
+call=function(fn){
+  var w=!PWA_READ[fn];
+  if(w&&PWA.offline){ toast('Çevrimdışı: bu işlem şu an yapılamaz.'); return Promise.reject(new Error('Çevrimdışı: işlem yapılamadı')); }
+  if(w) PWA.pending++;
+  return callPwaBase.apply(null,arguments).then(function(r){ pwaOnline(); if(w) PWA.pending--; return r; },function(e){
+    if(w) PWA.pending--;
+    if(e&&(e.name==='TypeError'||/^Network error|Failed to fetch|Load failed/i.test(e.message||''))) pwaOffline(true);
+    throw e;
+  });
+};
+function pwaBars(){
+  var off=$('offbar');
+  if(!off){ off=el('div',{class:'pwabar off',id:'offbar',role:'status','aria-live':'polite',hidden:true,text:'Çevrimdışı — canlı veri yok. Onay ve yazma işlemleri kapalı; yalnızca açık ekran görünür.'}); document.body.appendChild(off); }
+  off.hidden=!PWA.offline; document.body.classList.toggle('offline',PWA.offline);
+}
+function pwaOffline(){ if(PWA.offline&&arguments.length===0) return; PWA.offline=true; pwaBars(); }
+function pwaOnline(){ if(!PWA.offline) return; PWA.offline=false; pwaBars(); }
+window.addEventListener('offline',function(){ PWA.offline=true; pwaBars(); });
+window.addEventListener('online',function(){ PWA.offline=false; pwaBars(); if(state.session&&!state.data) load(); pwaCheck(); });
+
+/* update prompt: never reloads by itself; waits while a write is pending or text has been typed */
+function pwaSafe(){
+  if(PWA.pending>0) return 'Bekleyen bir işlem var; bitince yenileyin.';
+  var t=document.querySelectorAll('#view textarea,.drawer textarea,#cmdtext');
+  for(var i=0;i<t.length;i++) if(String(t[i].value||'').trim()) return 'Yazdığın not var; önce gönder veya sil.';
+  return '';
+}
+function pwaShowUpdate(){
+  if($('updbar')) return;
+  var bar=el('div',{class:'pwabar',id:'updbar',role:'status'},[el('span',{text:'Yeni sürüm hazır.'}),
+    el('button',{class:'btn primary',type:'button',text:'Yenile',onclick:function(){ var why=pwaSafe(); if(why){ toast(why); return; } PWA.applying=true;
+      var w=PWA.reg&&PWA.reg.waiting; if(w){ w.postMessage({type:'SKIP_WAITING'}); setTimeout(function(){ location.reload(); },1500); } else location.reload(); }}),
+    el('button',{class:'btn',type:'button',text:'Sonra',onclick:function(){ bar.remove(); }})]);
+  document.body.appendChild(bar);
+}
+function pwaCheck(){
+  if(PWA.offline||document.visibilityState==='hidden') return;
+  fetch('./',{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){
+    var t=r.headers.get('etag')||r.headers.get('last-modified'); if(!t) return;
+    if(PWA.etag===null){ PWA.etag=t; return; } if(t!==PWA.etag) pwaShowUpdate();
+  }).catch(function(){});
+  if(PWA.reg) PWA.reg.update().catch(function(){});
+}
+if(!GAS&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(reg){
+      PWA.reg=reg; reg.addEventListener('updatefound',function(){ var n=reg.installing; if(n) n.addEventListener('statechange',function(){ if(n.state==='installed'&&navigator.serviceWorker.controller) pwaShowUpdate(); }); });
+      pwaCheck();
+    }).catch(function(){});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',function(){ if(PWA.applying) location.reload(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pwaCheck(); });
+  setInterval(pwaCheck,30*60*1000);
+}
+try{ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone) document.body.classList.add('standalone'); }catch(e){}
+
+/* bottom navigation */
+function pwaGo(m,after){ PWA.more=false; if(after) after(); go(m); }
+function pwaTabbar(){
+  var tb=$('tabbar'); if(!tb){ tb=el('nav',{id:'tabbar','aria-label':'Ana gezinme'}); document.body.appendChild(tb); }
+  var d=state.data, x=d?derived(d):null, bt=d?bdsState(d).total:0;
+  var act=x?x.overdue.length+x.dueToday.length:0, hl=x?x.bad.length+x.warn.length:0, mo=(x&&x.dpoDue||0)+bt, v=state.view;
+  var items=[['home','Ana sayfa','Daily Briefing',0,0],['act','Aksiyonlar','Daily Action Center',act,0],['health','Sağlık','System Health',hl,0]];
+  tb.textContent='';
+  items.forEach(function(it){ var on=v===it[2]&&!PWA.more; tb.appendChild(el('button',{type:'button',class:on?'on':'','aria-current':on?'page':false,onclick:function(){ pwaGo(it[2]); }},[pwaIco(it[0]),el('span',{text:it[1]}),it[3]?el('span',{class:'bdg',text:String(it[3])}):null])); });
+  var inMore=['Daily Briefing','Daily Action Center','System Health'].indexOf(v)===-1||PWA.more;
+  tb.appendChild(el('button',{type:'button',class:inMore?'on':'','aria-expanded':PWA.more?'true':'false','aria-haspopup':'dialog',onclick:function(){ PWA.more=!PWA.more; pwaMore(); pwaTabbar(); }},[pwaIco('more'),el('span',{text:'Daha fazla'}),mo?el('span',{class:'bdg',text:String(mo)}):null]));
+}
+function pwaMore(){
+  var sh=$('moresheet'), bk=$('moreback');
+  if(!sh){ bk=el('div',{id:'moreback',hidden:true,onclick:function(){ PWA.more=false; pwaMore(); pwaTabbar(); }}); sh=el('div',{id:'moresheet',role:'dialog','aria-label':'Tüm modüller',hidden:true}); document.body.appendChild(bk); document.body.appendChild(sh); }
+  sh.hidden=bk.hidden=!PWA.more; if(!PWA.more) return; sh.textContent='';
+  var d=state.data, x=d?derived(d):null, bt=d?bdsState(d).total:0;
+  function item(ic,label,m,cnt,after){ return el('button',{type:'button',class:'mi'+(state.view===m&&!after?' on':''),onclick:function(){ pwaGo(m,after); }},[pwaIco(ic),el('span',{text:label}),cnt?el('span',{class:'c',text:String(cnt)}):null]); }
+  sh.appendChild(el('h2',{text:'Modüller'}));
+  [item('briefcase','Kariyer','DPO & Cruise Recruitment',x?x.dpoDue:0),item('film','Bright Discovery Studio','Pimo & Bright Discovery Studio',bt),
+   item('send','Outreach','Pimo & Bright Discovery Studio',0,function(){ ui.btab='out'; }),item('globe','Dünya haberleri','World News & Breaking News',0),item('trend','Finans','Economy & Markets',0)].forEach(function(b){ sh.appendChild(b); });
+  sh.appendChild(el('h2',{text:'Yönetim'}));
+  [item('bolt','Komut kuyruğu','AI Command Center',x?x.awaiting.length:0),item('gear','Otomasyon kontrolü','Automation Control',0),item('grid','Genel bakış','Overview',0),item('gear','Ayarlar','Settings',0)].forEach(function(b){ sh.appendChild(b); });
+  sh.appendChild(el('button',{type:'button',class:'mi',onclick:function(){ PWA.more=false; pwaMore(); $('logout').click(); }},[pwaIco('out'),el('span',{text:'Çıkış'})]));
+  sh.appendChild(el('div',{class:'mver',text:'PCC v'+CLIENT_VERSION+(d&&d.version?' · server v'+d.version:'')+(PWA.offline?' · çevrimdışı':'')}));
+}
+var navPwaBase=nav;
+nav=function(){ navPwaBase(); pwaTabbar(); if(PWA.more) pwaMore(); };
+var goPwaBase=go;
+go=function(m){ PWA.more=false; pwaMore(); goPwaBase(m); };
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&PWA.more){ PWA.more=false; pwaMore(); pwaTabbar(); } });
+pwaBars();
 window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch};
 })();
 </script>

@@ -875,8 +875,9 @@ function go(m){
 function bootAll(){
   if(!state.data&&typeof bootSkel==='function') bootSkel();
   var done=false, ses=state.session, pf=state.perf={start:Math.round(performance.now())}, pt=function(){ return Math.round(performance.now()); };
-  call('api_bootstrap',{part:'core',snap:1}).then(function(d){ if(done||!d||!d.ok||state.session!==ses) return; if(d.partial){ d.health=[]; d.commands=d.commands||[]; } setData(d); render(); pf.core=pt(); pf.coreServer=d.ms; pf.snap=!!d.snapAt; }).catch(function(){});
-  return call('api_bootstrap').then(function(d){ if(d&&d.ok){ done=true; pf.full=pt(); pf.fullServer=d.ms; } return d; });
+  call('api_bootstrap',{part:'core',snap:1}).then(function(d){ if(done||!d||!d.ok||state.session!==ses) return; if(d.partial){ d.health=[]; d.commands=d.commands||[]; } setData(d); render(); pf.core=pt(); pf.coreServer=d.ms; pf.snap=!!d.snapAt; pf.sections=d.timing||null; }).catch(function(){});
+  if(state.view==='World News & Breaking News') loadNews(false); // news does not wait for the records
+  return call('api_bootstrap').then(function(d){ if(d&&d.ok){ done=true; pf.full=pt(); pf.fullServer=d.ms; pf.fullSections=d.timing||null; pf.bulk=!!d.bulk; } return d; });
 }
 function load(quiet){
   if(state.loading) return Promise.resolve();
@@ -1543,6 +1544,7 @@ function vCareer(v,d){
 
 function loadNews(force){
   var n=state.news=state.news||{}; if(n.loading) return; n.loading=true; n.err='';
+  if(!force&&!n.data) call('api_getNews',{snap:1}).then(function(r){ if(n.loaded||n.data||!r||!r.ok||!r.saved||!Array.isArray(r.items)||!Array.isArray(r.sources)) return; n.data=r; if(state.view==='World News & Breaking News'||state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); }).catch(function(){});
   call('api_getNews',{force:!!force}).then(function(r){ if(!r||!r.ok||!Array.isArray(r.items)||!Array.isArray(r.sources)) throw new Error((r&&r.error)||'Haberler alınamadı'); n.data=r; if(force) toast('Haberler yenilendi'+(r.forced?'':' (çok sık yenileme: önbellek kullanıldı)')); })
     .catch(function(e){ if(e.message!=='AUTH') n.err=e.message; }).then(function(){ n.loading=false; n.loaded=true; if(state.view==='World News & Breaking News'||state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); });
 }
@@ -3408,7 +3410,7 @@ var PUSHS={cfg:null,err:'',busy:false,here:''};
 function pushRoute(c){ var h=PUSHR[c]; if(h===undefined||!state.data) return false; RT.user=Date.now(); rtGo(h); return true; }
 (function(){
   var pend=(location.hash.match(/^#push=(\w+)/)||[])[1]; if(pend){ try{ sessionStorage.setItem('pcc_push_route',pend); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
-  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='PUSH_ROUTE') pushRoute(e.data.c); });
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='PUSH_ROUTE'&&!pushRoute(e.data.c)&&PUSHR[e.data.c]!==undefined) try{ sessionStorage.setItem('pcc_push_route',e.data.c); }catch(x){} }); /* signed out or still loading: kept until the first screen */
 })();
 var navPushBase=nav;
 nav=function(){ navPushBase(); var c=null; try{ c=sessionStorage.getItem('pcc_push_route'); }catch(e){} if(c&&state.data){ try{ sessionStorage.removeItem('pcc_push_route'); }catch(e){} pushRoute(c); } if(state.data&&!PUSHS.renewed){ PUSHS.renewed=true; setTimeout(pushRenew,4000); } };

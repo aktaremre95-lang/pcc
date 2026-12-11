@@ -3425,10 +3425,10 @@ function pushEnable(){
   .then(function(){ toast('Bu cihazda bildirimler açıldı.'); })
   .catch(function(e){ toast(e.message); }).then(function(){ PUSHS.busy=false; pushLoad(); });
 }
-function pushSub(key){
+function pushSub(key,renew){
   return navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0);})}); })
-  .then(function(sub){ var j=sub.toJSON(); return call('api_pushSubscribe',{endpoint:j.endpoint,keys:j.keys},(/Android|iPhone|iPad/.exec(navigator.userAgent)||['Bilgisayar'])[0]); })
-  .then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Abonelik kaydedilemedi'); try{ localStorage.setItem('pcc_push','1'); }catch(e){} return r; });
+  .then(function(sub){ var j=sub.toJSON(); return call('api_pushSubscribe',{endpoint:j.endpoint,keys:j.keys},(/Android|iPhone|iPad/.exec(navigator.userAgent)||['Bilgisayar'])[0],renew); })
+  .then(function(r){ if(r&&r.error==='REVOKED'){ try{ localStorage.removeItem('pcc_push'); }catch(e){} return pushThisDevice().then(function(s){ return s?s.unsubscribe():null; }); } if(!r||!r.ok) throw new Error((r&&r.error)||'Abonelik kaydedilemedi'); try{ localStorage.setItem('pcc_push','1'); localStorage.setItem('pcc_push_id',r.id); }catch(e){} return r; });
 }
 function pushDisable(id){
   try{ localStorage.removeItem('pcc_push'); }catch(e){}
@@ -3440,7 +3440,7 @@ function pushHere(){ if(pushSupport()) return Promise.resolve(''); return naviga
 /** Once a day, only where the owner already turned notifications on: a browser may rotate its address silently. Never asks for permission. */
 function pushRenew(){
   try{ if(pushSupport()||localStorage.getItem('pcc_push')!=='1'||Notification.permission!=='granted'||Date.now()-(+localStorage.getItem('pcc_push_at')||0)<864e5) return; localStorage.setItem('pcc_push_at',String(Date.now())); }catch(e){ return; }
-  call('api_pushConfig').then(function(r){ if(!r||!r.ok||!r.available||!r.publicKey) return; return pushHere().then(function(id){ if(id&&r.devices.some(function(x){ return x.id===id; })) return; return pushSub(r.publicKey); }); }).catch(function(){ });
+  call('api_pushConfig').then(function(r){ if(!r||!r.ok||!r.available||!r.publicKey) return; return pushHere().then(function(id){ if(id&&r.devices.some(function(x){ return x.id===id; })) return; var last=''; try{ last=localStorage.getItem('pcc_push_id')||''; }catch(e){} return pushSub(r.publicKey,last||id||''); }); }).catch(function(){ });
 }
 function pushCard(){
   var cfg=PUSHS.cfg, kids=[], why=pushSupport(), here=PUSHS.here||'', mine=cfg&&cfg.devices.some(function(x){ return x.id===here; });
@@ -3453,12 +3453,12 @@ function pushCard(){
     if(why) kids.push(el('div',{class:'note',text:why}));
     else { var no=Notification.permission==='denied'; if(no) kids.push(el('div',{class:'note',text:'Bu tarayıcıda bildirim izni engellenmiş; site ayarlarından açılmalı.'}));
       kids.push(el('div',{class:'row'},[mine?el('button',{class:'btn',type:'button',text:'Bu cihazda kapat',onclick:function(){ pushDisable(here); }}):el('button',{class:'btn primary',type:'button',text:'Bu cihazda bildirimleri aç',disabled:!cfg.available||PUSHS.busy||no,onclick:pushEnable}),
-        mine?el('button',{class:'btn',type:'button',text:'Test bildirimi',disabled:!cfg.enabled,onclick:function(){ call('api_pushTest').then(function(r){ toast(r.ok?'Test gönderildi.':(r.error||r.note||'Gönderilemedi')); }).catch(function(e){ toast(e.message); }); }}):null])); }
+        cfg.devices.length?el('button',{class:'btn',type:'button',text:'Test bildirimi',disabled:!cfg.enabled,onclick:function(){ call('api_pushTest').then(function(r){ toast(r.ok?'Test gönderildi.':(r.error||r.note||'Gönderilemedi')); }).catch(function(e){ toast(e.message); }); }}):null])); }
     kids.push(el('h3',{style:'margin:16px 0 6px',text:'Kategoriler'}));
     Object.keys(PUSHL).forEach(function(k){ if(cfg.prefs[k]===undefined) return; var cb=el('input',{type:'checkbox',checked:!!cfg.prefs[k],id:'pp_'+k,onchange:function(){ var o={}; o[k]=cb.checked; call('api_pushSetPrefs',o).then(function(r){ if(!r.ok) throw new Error(r.error); cfg.prefs[k]=cb.checked; toast('Kaydedildi'); }).catch(function(e){ cb.checked=!cb.checked; toast(e.message); }); }});
       kids.push(el('label',{class:'row',for:'pp_'+k},[cb,el('span',{text:' '+PUSHL[k]})])); });
     kids.push(el('h3',{style:'margin:16px 0 6px',text:'Bildirim alan cihazlar ('+cfg.devices.length+'/5)'}));
-    cfg.devices.forEach(function(x){ kids.push(el('div',{class:'row'},[el('span',{text:(x.ua||'Cihaz')+(x.id===here?' · bu cihaz':'')}),x.id===here?null:el('button',{class:'btn sm',type:'button',text:'Kaldır',onclick:function(){ call('api_pushUnsubscribe',x.id).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaldırılamadı'); toast('Cihaz kaldırıldı.'); }).catch(function(e){ toast(e.message); }).then(pushLoad); }})])); });
+    cfg.devices.forEach(function(x){ kids.push(el('div',{class:'row'},[el('span',{text:(x.ua||'Cihaz')+(x.account?' · '+x.account:'')+(x.id===here?' · bu cihaz':'')}),x.id===here?null:el('button',{class:'btn sm',type:'button',text:'Kaldır',onclick:function(){ call('api_pushUnsubscribe',x.id).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaldırılamadı'); toast('Cihaz kaldırıldı.'); }).catch(function(e){ toast(e.message); }).then(pushLoad); }})])); });
     if(!cfg.devices.length) kids.push(el('div',{class:'note',text:'Henüz kayıtlı cihaz yok.'}));
     kids.push(el('div',{class:'note',text:'Sessiz saat (Bali): '+cfg.quiet.start+'–'+cfg.quiet.end+' (kritik otomasyon uyarıları hariç).'}));
   }

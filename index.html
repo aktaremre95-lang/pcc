@@ -824,7 +824,7 @@ function initAuth(){
 }
 
 /* ---------- derived numbers (all from real loaded data; nothing invented) ---------- */
-function setData(d){ state.data=d; state.loadedAt=d.snapAt?new Date(d.snapAt):new Date(); $('who').textContent=d.user||''; nav(); fresh(); }
+function setData(d){ if(!state.session) return; /* an answer that arrives after sign-out is thrown away */ state.data=d; state.loadedAt=d.snapAt?new Date(d.snapAt):new Date(); $('who').textContent=d.user||''; nav(); fresh(); }
 function derived(d){
   var dc=d.dpo?d.dpo.counts.byGroup:{}, today=d.today||'';
   var open=d.actions.filter(function(a){return a.status==='Open'||a.status==='In progress'});
@@ -4227,7 +4227,7 @@ vHealth=function(v,d){ var f=state.perf, s=function(x){ return x==null?'—':(x/
 var logoutBtn=$('logout'); if(logoutBtn) logoutBtn.addEventListener('click',function(){ DEV.on=false; devForget(); },true);
 /* ===== Uçuş Radarı: private, read-only; fares come from the owner's existing daily flight task (docs/FLIGHT-RADAR.md) ===== */
 var FL_V='Flight Radar', FLT=[['firsat','Fırsatlar'],['seyir','Fiyat seyri'],['alarm','Alarmlar']], FLD=[['IST-DPS','İstanbul → Bali','Tek yön'],['DPS-IST','Bali → İstanbul','Tek yön'],['RT','İstanbul ⇄ Bali','Gidiş-dönüş · 21–35 gün']];
-PWA_READ.api_getFlights=1; PWA_READ.api_getWebAnalytics=1; VIEW_LABEL[FL_V]='Uçuş Radarı'; PRIMARY.push(FL_V); NAV_ICON[FL_V]='send'; HEAD[FL_V]=['send','İstanbul–Bali ekonomi fiyatları · salt okunur']; PUSHR.flight='#flights/alarm';
+PWA_READ.api_getFlights=1; PWA_READ.api_getWebAnalytics=1; VIEW_LABEL[FL_V]='Uçuş Radarı'; PRIMARY.push(FL_V); NAV_ICON[FL_V]='send'; HEAD[FL_V]=['send','İstanbul–Bali ekonomi fiyatları · salt okunur']; PUSHR.flight='#flights/alarm'; PUSHR.test='#settings';
 function flLoad(){ var F=state.fl=state.fl||{}; if(F.busy) return; F.busy=true; F.err=''; call('api_getFlights').then(function(r){ if(!r||!r.ok||!r.best||!Array.isArray(r.options)||!Array.isArray(r.alerts)) throw new Error((r&&r.error)||'Uçuş kayıtları okunamadı'); F.data=r; }).catch(function(e){ F.err=e.message==='AUTH'?'':'Uçuş fiyatları alınamadı. '+e.message; }).then(function(){ F.busy=false; F.loaded=true; if(state.view===FL_V) render(); }); }
 function flMoney(p,c){ return Number(p).toLocaleString('tr-TR',{maximumFractionDigits:0})+' '+c; }
 function flDur(m){ return m>0?Math.floor(m/60)+' sa'+(m%60?' '+(m%60)+' dk':''):''; }
@@ -4378,6 +4378,13 @@ if(!GAS){
     if(/^https:\/\/accounts\.google\.com\//.test(a.href)&&ev.button===0&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.defaultPrevented){ ev.preventDefault(); location.replace(a.href); } });
   if(/^#[a-z]+(\/|$)/.test(location.hash)&&rtParse(location.hash)) rtSet(location.hash,history.state&&history.state.pcc?history.state.snap:null);
 }
+/* Sign-out, expiry or revocation: nothing read for the previous session stays in this tab (mail texts, listings, drafts, finance, screen snapshots). */
+var signedOutAf=signedOut;
+signedOut=function(m){
+  var keep={data:1,view:1,session:1,loadedAt:1,loading:1}; signedOutAf(m);
+  Object.keys(state).forEach(function(k){ if(!keep[k]) delete state[k]; }); state.loadedAt=null; ui.afEdit=null; PUSHS.cfg=null; PUSHS.err=''; PUSHS.here=''; PUSHS.renewed=false;
+  RT.snap=null; try{ if(history.state&&history.state.pcc) history.replaceState(Object.assign({},history.state,{snap:null}),''); }catch(e){}
+};
 initAuth(); /* last: every module above is defined */
 window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch};
 })();

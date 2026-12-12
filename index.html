@@ -4298,7 +4298,7 @@ function devRefresh(){
     if(!o||!o.secret) throw new Error('none'); var rid=b2h(crypto.getRandomValues(new Uint8Array(16))), ts=Date.now();
     return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},o.key,new TextEncoder().encode('pcc-device-v1|'+o.id+'|'+o.secret+'|'+ts+'|'+rid)).then(function(sig){
       var q={id:o.id,secret:o.secret,ts:ts,rid:rid,sig:b64u(sig)}, send=function(left){ return transport('api_refreshDevice',[q]).catch(function(e){ if(!left) throw e; return send(left-1); }); };
-      return send(1).then(function(r){ if(!r||!r.ok){ return devForget().then(function(){ throw new Error('refused'); }); } o.secret=r.secret; o.expires=r.expires; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); return r; }); }); }); }); };
+      return send(1).then(function(r){ if(!r||!r.ok){ return devForget().then(function(){ throw new Error('refused'); }); } o.secret=r.secret; o.expires=r.expires; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); if(r.user&&String(r.user).toLowerCase()===String(fetchStore('pcc_acct')||'').toLowerCase()) store('pcc_acct_ses',r.session); return r; }); }); }); }); };
   var was=state.session, p=navigator.locks&&navigator.locks.request?navigator.locks.request('pcc-device',function(){ var s=fetchStore('pcc_session'); if(s&&was&&s!==was){ state.session=s; return {ok:true,session:s}; } return run(); }):run();
   DEV.busy=p.then(function(r){ DEV.busy=null; return r; },function(e){ DEV.busy=null; throw e; }); return DEV.busy;
 }
@@ -4328,7 +4328,7 @@ var initAuthAf=initAuth;
 initAuth=function(){ if(GAS||fetchStore('pcc_device')!=='1') return initAuthAf(); /* no remembered device: nothing to wait for */ return Promise.race([devLoad(),new Promise(function(x){ setTimeout(x,2000); })]).then(function(o){ DEV.on=!!(o&&o.secret); if(DEV.on&&!fetchStore('pcc_session')&&!parseHash(location.hash).id_token){ document.body.classList.add('authed'); bootSkel(); return devRefresh().catch(function(){ DEV.on=false; document.body.classList.remove('authed'); }); } },function(){}).then(function(){ return initAuthAf(); }); };
 function devCard(){
   var D=state.dev=state.dev||{}; if(!D.data&&!D.busy&&!D.err){ D.busy=true; call('api_listDevices').then(function(r){ if(!r||!r.ok||!Array.isArray(r.devices)) throw new Error((r&&r.error)||'okunamadı'); D.data=r; }).catch(function(e){ D.err=e.message; }).then(function(){ D.busy=false; if(state.view==='Settings') render(); }); }
-  var r=D.data, out=[el('h2',{class:'afs',text:'Güvenilir cihazlar'})], drop=function(x){ return afAsk('Erişimi kaldır','',function(){ return call('api_revokeDevice',x.id).then(function(q){ if(!q||!q.ok) throw new Error((q&&q.error)||'Kaldırılamadı'); toast('Cihazın erişimi kaldırıldı.'); state.dev={}; if(x.current){ return devForget().then(function(){ DEV.on=false; signedOut(''); }); } render(); }); }); };
+  var r=D.data, out=[el('h2',{class:'afs',text:'Güvenilir cihazlar'})], drop=function(x){ return afAsk('Erişimi kaldır','',function(){ return call('api_revokeDevice',x.id).then(function(q){ if(!q||!q.ok) throw new Error((q&&q.error)||'Kaldırılamadı'); toast('Cihazın erişimi kaldırıldı.'); state.dev={}; if(x.current){ return devForget().then(function(){ DEV.on=false; signedOut('Bu cihazın erişimi kaldırıldı.'); }); } render(); }); }); };
   if(!r) out.push(el('section',{class:'afc sm',text:D.err?'Cihaz listesi bu sürümde henüz yok.':'Cihazlar yükleniyor…'}));
   else if(!r.devices.length) out.push(el('section',{class:'afc sm',text:r.enabled?'Hatırlanan cihaz yok. Giriş ekranında “Bu cihazı hatırla” seçilebilir.':'Hatırlanan cihaz yok; özellik kapalı.'}));
   else out.push(el('div',{class:'afstack'},r.devices.map(function(x){ return el('section',{class:'afc dv'},[el('div',{class:'afhd'},[el('span',{class:'ico2','aria-hidden':'true'},[ic(/telefon|iPhone|iPad/.test(x.name)?'phone':'screen')]),el('div',{class:'g'},[el('h3',{text:x.name}),el('div',{class:'sm',text:(/telefon|iPhone|iPad|Android/i.test(x.name)?'Telefon/tablet':'Bilgisayar')+(x.born?' · kayıt: '+afDay(x.born):'')+' · son kullanım: '+(fmtNat(x.seen)||'—')+' · geçerlilik: '+afDay(x.expires)})]),x.current?tg('Bu cihaz','ok'):null,drop(x)])]); })));
@@ -4512,7 +4512,7 @@ var RC={SCHEMA:1,DB:'pcc-read',ST:'kv',MAX_AGE:14*864e5,at:0,stale:false,base:nu
 var RC_SECRET=/token|secret|session|password|apikey|api_key|signature|seal_key/i;
 function rcDb(){ if(RC.dbp) return RC.dbp; RC.dbp=new Promise(function(res,rej){ if(!window.indexedDB) return rej(new Error('no idb')); var q=indexedDB.open(RC.DB,1); q.onupgradeneeded=function(){ q.result.createObjectStore(RC.ST); }; q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }); RC.dbp.catch(function(){ RC.dbp=null; }); return RC.dbp; }
 function rcOp(mode,fn){ return rcDb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction(RC.ST,mode), r=fn(t.objectStore(RC.ST)); t.oncomplete=function(){ res(r&&r.result); }; t.onerror=t.onabort=function(){ rej(t.error); }; }); }); }
-function rcKey(ses){ if(!ses||!(window.crypto&&crypto.subtle)) return Promise.reject(new Error('no key')); return crypto.subtle.digest('SHA-256',new TextEncoder().encode('pcc-read|'+ses)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+function rcKey(ses){ if(!ses||!(window.crypto&&crypto.subtle)) return Promise.reject(new Error('no key')); var acct=fetchStore('pcc_acct_ses')===ses?String(fetchStore('pcc_acct')||'').toLowerCase():''; return crypto.subtle.digest('SHA-256',new TextEncoder().encode(acct?'pcc-read|acct|'+acct:'pcc-read|'+ses)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
 function rcStrip(v,n){ n=n||0; if(n>40||v==null||typeof v!=='object') return v; if(Array.isArray(v)) return v.map(function(x){ return rcStrip(x,n+1); }); var o={}; Object.keys(v).forEach(function(k){ if(!RC_SECRET.test(k)) o[k]=rcStrip(v[k],n+1); }); return o; }
 function rcLoad(){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.get('boot'); }).then(function(c){ if(c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&state.session===ses){ RC.stats.cacheHit++; return c; } RC.stats.cacheMiss++; if(c) rcClear(); return null; }); }); }
 function rcSave(d){ var ses=state.session; if(!ses||!d||!d.ok||d.partial) return; rcKey(ses).then(function(k){ if(state.session!==ses) return; var data=rcStrip(d); delete data.hashes; delete data.same; return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),hashes:RC.hashes,data:data},'boot'); }); }).catch(function(){}); }
@@ -4532,7 +4532,7 @@ call=function(fn){
 };
 /* a partial 'core' answer never replaces a complete (cached or live) picture */
 var setDataRc=setData;
-setData=function(d){ if(d&&d.partial&&state.data&&!state.data.partial) return; setDataRc(d); if(d&&!d.partial&&!d._cached){ RC.stale=false; } rcInfo(); };
+setData=function(d){ if(d&&d.partial&&state.data&&!state.data.partial) return; if(d&&d.ok&&!d._cached&&d.user&&state.session){ var u=String(d.user).toLowerCase(), was=String(fetchStore('pcc_acct')||'').toLowerCase(); if(was&&u!==was){ rcClear(); RC.rec={}; state.thr={}; state.lst={}; state.othr={}; state.oprev={}; } if(u!==was) store('pcc_acct',u); store('pcc_acct_ses',state.session); } setDataRc(d); if(d&&!d.partial&&!d._cached){ RC.stale=false; } rcInfo(); };
 function rcInfo(){ var f=$('fresh'); if(!f||!state.data) return; var x=f.querySelector('.rcinfo')||f.appendChild(el('div',{class:'src rcinfo'})); x.textContent=RC.stale?'Kayıtlı veri · '+hhmm(new Date(RC.at))+' · eşitleniyor…':(state.loading?'Eşitleniyor…':'Güncel · '+hhmm(state.loadedAt||new Date())); }
 /* warm start: paint the last verified picture at once, then reconcile in the background */
 var bootAllRc=bootAll;
@@ -4540,7 +4540,11 @@ bootAll=function(){ var ses=state.session, t0=performance.now();
   var paint=rcLoad().then(function(c){ if(!c||state.session!==ses||(state.data&&!state.data.partial)) return; var d=c.data; d._cached=true; RC.base=d; RC.hashes=c.hashes||null; RC.at=c.at; RC.stale=true; setDataRc(d); state.loadedAt=new Date(c.at); render(); rcInfo(); RC.stats.paintMs=Math.round(performance.now()-t0); }).catch(function(){});
   return paint.then(function(){ return state.data&&state.data._cached&&state.session===ses?call('api_bootstrap'):bootAllRc(); }).then(function(d){ if(d&&d.ok){ RC.stale=false; rcInfo(); } return d; }); /* warm: one delta request, no light 'core' answer */
 };
-var signedOutRc=signedOut; signedOut=function(m){ rcClear(); signedOutRc(m); };
+/* the read model belongs to the signed-in ACCOUNT (server-verified address), not to one session token: a 6-hour expiry or a device renewal
+   keeps it (nothing is shown until the same account signs in again); explicit sign-out, sign-out everywhere, device revocation and another account clear it */
+var RC_WIPE=/^(Signed out\.|Tüm oturumlar kapatıldı\.|Oturum süresi doldu\. Yeniden giriş yapın\.|Bu cihazın erişimi kaldırıldı\.)$/;
+var signedOutRc=signedOut; signedOut=function(m){ if(RC_WIPE.test(String(m||''))){ rcClear(); store('pcc_acct',null); store('pcc_acct_ses',null); } else { RC.base=null; RC.hashes=null; RC.at=0; RC.stale=false; RC.rec={}; } signedOutRc(m); };
+var signedInRc=signedIn; signedIn=function(session,user){ var u=String(user||'').toLowerCase(), was=String(fetchStore('pcc_acct')||'').toLowerCase(); if(u&&was&&u!==was){ rcClear(); RC.rec={}; } if(u){ store('pcc_acct',u); store('pcc_acct_ses',session); } return signedInRc(session,user); };
 /* back from the background: a quiet, non-blocking delta check (no full reload, no spinner) */
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&state.session&&state.data&&!state.loading&&Date.now()-(RC.at||0)>60000) load(true).then(rcInfo); });
 window.addEventListener('online',function(){ if(state.session&&state.data&&!state.loading) load(true).then(rcInfo); });
@@ -4549,6 +4553,20 @@ var RC_VIEWS={api_getFinance:'v:fin',api_getFlights:'v:fl'};
 function rcViewSave(key,r){ var ses=state.session; if(!ses||!r||!r.ok) return; rcKey(ses).then(function(k){ if(state.session===ses) return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),data:rcStrip(r)},key); }); }).catch(function(){}); }
 function rcViewLoad(key){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.get(key); }).then(function(c){ return c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&state.session===ses?c:null; }); }).catch(function(){ return null; }); }
 var callRcV=call; call=function(fn){ var p=callRcV.apply(null,arguments), a=arguments[1]; if(RC_VIEWS[fn]&&!(a&&a.force)) p.then(function(r){ rcViewSave(RC_VIEWS[fn],r); },function(){}); return p; };
+/* per-record read models (career thread + listing, outreach thread + text): the last verified copy is shown at once, the live answer replaces it silently.
+   Display only: sending still runs the live Gmail check (api_previewSend, never cached) and the server re-checks CV digest, approval, recipient and duplicates. */
+var RC_REC={api_getCareerThread:function(r){ return r&&r.ok&&r.state; },api_getOpportunityDetail:function(r){ return r&&r.ok; },api_getOutreachThread:function(r){ return r&&r.ok&&r.state; },api_getOutreachPreview:function(r){ return r&&r.ok; }};
+RC.rec={};
+function rcRecLoad(){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.getAll(IDBKeyRange.bound('r:','r;')); }).then(function(all){ if(state.session!==ses) return; var m={}; (all||[]).forEach(function(c){ if(c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&c.id) m[c.id]=c.data; }); RC.rec=m; }); }).catch(function(){}); }
+function rcRecSave(fn,id,r){ var ses=state.session; if(!ses) return; var key='r:'+fn+':'+id, data=rcStrip(r); RC.rec[key]=data; rcKey(ses).then(function(k){ if(state.session===ses) return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),id:key,data:data},key); }); }).catch(function(){}); }
+var callRcR=call; call=function(fn){ var p=callRcR.apply(null,arguments), id=arguments[1]; if(RC_REC[fn]&&(typeof id==='string'||typeof id==='number')) p.then(function(r){ if(RC_REC[fn](r)) rcRecSave(fn,id,r); },function(){}); return p; };
+function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; T[id]=Object.assign({},c,{_cached:true}); call(fn,id).then(function(r){ if(RC_REC[fn](r)){ T[id]=r; again(); } },function(){}); }
+var afThreadRc=afThread; afThread=function(a){ rcSeed(state.thr=state.thr||{},a.id,'api_getCareerThread',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afThreadRc(a); };
+var afListingRc=afListing; afListing=function(a){ rcSeed(state.lst=state.lst||{},a.id,'api_getOpportunityDetail',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afListingRc(a); };
+var oThreadRc=oThread; oThread=function(r){ rcSeed(state.othr=state.othr||{},r.id,'api_getOutreachThread',function(){ if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); return oThreadRc(r); };
+var oTextRc=oText; oText=function(r){ if(r&&r.hasBody) rcSeed(state.oprev=state.oprev||{},r.id,'api_getOutreachPreview',function(){ if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); return oTextRc(r); };
+var RC_T={afThread:function(a){ return afThread(a); },afListing:function(a){ return afListing(a); },oThread:function(r){ return oThread(r); },oText:function(r){ return oText(r); },recCount:function(){ return Object.keys(RC.rec).length; },wipes:function(m){ return RC_WIPE.test(m); }}; if(window.__pcc) window.__pcc.rc=RC_T;
+var bootAllRec=bootAll; bootAll=function(){ return rcRecLoad().then(function(){ return bootAllRec(); }); };
 var loadFinRc=loadFin; loadFin=function(force){ var f=state.fin=state.fin||{}; if(!f.data&&!force) rcViewLoad('v:fin').then(function(c){ if(c&&!f.data){ f.data=c.data; f.cachedAt=c.at; if(state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); } }); return loadFinRc(force); };
 var flLoadRc=flLoad; flLoad=function(){ var F=state.fl=state.fl||{}; if(!F.data) rcViewLoad('v:fl').then(function(c){ if(c&&!F.data){ F.data=c.data; F.cachedAt=c.at; if(state.view===FL_V) render(); } }); return flLoadRc(); };
 initAuth(); /* last: every module above is defined */
@@ -4629,7 +4647,7 @@ function NFL_OK(l){ return /^(push:[a-z]+|view:[A-Za-z &]+)$/.test(String(l||'')
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&NF.started&&Date.now()-NF.at>30000) nfPoll(); });
   var navNf=nav; nav=function(){ navNf(); if(state.data&&!NF.started){ NF.started=true; setTimeout(nfPoll,1500); } };
 })();
-window.__pcc={go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
+window.__pcc={rc:typeof RC_T!=='undefined'?RC_T:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
 })();
 </script>
 </body>

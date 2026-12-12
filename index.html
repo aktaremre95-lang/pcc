@@ -3448,7 +3448,7 @@ go=function(m){ PWA.more=false; pwaMore(); goPwaBase(m); };
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&PWA.more){ PWA.more=false; pwaMore(); pwaTabbar(); } });
 pwaBars();
 /* ---------- PWA phase 2: Web Push settings + notification routing (nothing is sent unless the owner sets push_enabled=TRUE in Settings) ---------- */
-var PUSHR={career:'#career/opps',recruiter:'#career/replies',bds:'#studio/onay',outreach:'#outreach/replies',failure:'#automation',briefing:''};
+var PUSHR={career:'#career/opps',recruiter:'#career/replies',bds:'#studio/onay',outreach:'#outreach/replies',failure:'#automation',briefing:'',command:'#commands'};
 var PUSHL={recruiter:'Yeni recruiter yanıtları',career:'Önemli kariyer aksiyonları',outreach:'BDS müşteri yanıtları',bds:'BDS içerik onayları',failure:'Kritik otomasyon hataları',flight:'Uçuş fiyatı düşüşleri',briefing:'Günlük brifing (isteğe bağlı)'};
 var PUSHS={cfg:null,err:'',busy:false,here:''};
 function pushRoute(c){ var h=PUSHR[c]; if(h===undefined||!state.data) return false; RT.user=Date.now(); rtGo(h); return true; }

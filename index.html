@@ -3608,7 +3608,7 @@ function afSendOpen(a,q,r){
   function show(x){
     host.textContent=''; if(!x.ok){ host.appendChild(el('p',{role:'alert',text:'Önizleme açılamadı: '+afSendErr(x.error)})); return; }
     var m=x.message, kb=function(n){ return n?(n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB'):''; };
-    var files=(m.files||[]).map(function(f){ return f.name+(f.bytes?' · '+kb(f.bytes):'')+(f.sha256?' · özet '+f.sha256.slice(0,8):' · henüz doğrulanmadı'); });
+    var CVS={APPROVED_CV:' · baytlar onaylı CV ile aynı (SHA-256)',NOT_APPROVED:' · onaylı CV ile AYNI DEĞİL; gönderilemez',UNREAD:' · henüz doğrulanmadı'}, fst=x.files||[], files=(m.files||[]).map(function(f,i){ var st=fst[i]&&fst[i].state; return f.name+(f.bytes?' · '+kb(f.bytes):'')+(st?CVS[st]||'':(f.sha256?' · özet '+f.sha256.slice(0,8)+' (onaylı CV ile karşılaştırılmadı)':' · henüz doğrulanmadı')); });
     host.appendChild(el('dl',{class:'affs','data-send':'1'},[['Gönderen hesap',m.from],['Alıcı',m.to.join(', ')||'Yok'],['CC',m.cc.join(', ')||'Yok'],['Konu',m.subject],['Ek',files.join('\n')||'Yok'],['Tür',m.reply?'Aynı yazışmaya yanıt':'Yeni mesaj']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{style:'margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line',text:f[1]})]); })));
     host.appendChild(el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')})); host.appendChild(el('div',{id:'afsendbody',style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:m.body}));
     if(!x.sending||!x.token){ host.appendChild(el('p',{class:'sm',style:'margin-top:16px',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'})); host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])); return; }
@@ -4503,6 +4503,54 @@ signedOut=function(m){
   Object.keys(state).forEach(function(k){ if(!keep[k]) delete state[k]; }); state.loadedAt=null; ui.afEdit=null; PUSHS.cfg=null; PUSHS.err=''; PUSHS.here=''; PUSHS.renewed=false;
   RT.snap=null; try{ if(history.state&&history.state.pcc) history.replaceState(Object.assign({},history.state,{snap:null}),''); }catch(e){}
 };
+/* ---------- Persistent read model (IndexedDB) + section delta ----------
+ * Data schema (RC.SCHEMA) is independent of the frontend build: a Pages or backend release never clears it; only a schema change does.
+ * Scoped to the signed-in session (key = SHA-256 of the session token; the token itself is never stored); sign-out, expiry, revocation or another
+ * account clears it. Read-only: every action still goes to the server, which re-checks session, revision, digest and record state.
+ * No secrets, tokens, CV files, media binaries or signed URLs are stored. */
+var RC={SCHEMA:1,DB:'pcc-read',ST:'kv',MAX_AGE:14*864e5,at:0,stale:false,base:null,hashes:null,stats:{full:0,delta:0,same:0,cacheHit:0,cacheMiss:0,bytes:0}};
+var RC_SECRET=/token|secret|session|password|apikey|api_key|signature|seal_key/i;
+function rcDb(){ if(RC.dbp) return RC.dbp; RC.dbp=new Promise(function(res,rej){ if(!window.indexedDB) return rej(new Error('no idb')); var q=indexedDB.open(RC.DB,1); q.onupgradeneeded=function(){ q.result.createObjectStore(RC.ST); }; q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }); RC.dbp.catch(function(){ RC.dbp=null; }); return RC.dbp; }
+function rcOp(mode,fn){ return rcDb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction(RC.ST,mode), r=fn(t.objectStore(RC.ST)); t.oncomplete=function(){ res(r&&r.result); }; t.onerror=t.onabort=function(){ rej(t.error); }; }); }); }
+function rcKey(ses){ if(!ses||!(window.crypto&&crypto.subtle)) return Promise.reject(new Error('no key')); return crypto.subtle.digest('SHA-256',new TextEncoder().encode('pcc-read|'+ses)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+function rcStrip(v,n){ n=n||0; if(n>40||v==null||typeof v!=='object') return v; if(Array.isArray(v)) return v.map(function(x){ return rcStrip(x,n+1); }); var o={}; Object.keys(v).forEach(function(k){ if(!RC_SECRET.test(k)) o[k]=rcStrip(v[k],n+1); }); return o; }
+function rcLoad(){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.get('boot'); }).then(function(c){ if(c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&state.session===ses){ RC.stats.cacheHit++; return c; } RC.stats.cacheMiss++; if(c) rcClear(); return null; }); }); }
+function rcSave(d){ var ses=state.session; if(!ses||!d||!d.ok||d.partial) return; rcKey(ses).then(function(k){ if(state.session!==ses) return; var data=rcStrip(d); delete data.hashes; delete data.same; return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),hashes:RC.hashes,data:data},'boot'); }); }).catch(function(){}); }
+function rcClear(){ RC.base=null; RC.hashes=null; RC.at=0; RC.stale=false; return rcOp('readwrite',function(s){ return s.clear(); }).catch(function(){}); }
+/* full bootstrap requests carry the hashes we hold; unchanged sections come back as names only and are filled from the last verified copy */
+var callRc=call;
+call=function(fn){
+  var a=Array.prototype.slice.call(arguments);
+  if(fn==='api_bootstrap'&&!(a[1]&&a[1].part)){ var have={}; if(RC.base&&RC.hashes) Object.keys(RC.hashes).forEach(function(k){ if(RC.base[k]!==undefined) have[k]=RC.hashes[k]; }); a[1]=Object.assign({},a[1]||{},{rev:1,have:have}); var ses=state.session;
+    return callRc.apply(null,a).then(function(d){
+      if(!d||!d.ok||d.partial||state.session!==ses) return d;
+      var miss=(d.same||[]).filter(function(k){ return !RC.base||RC.base[k]===undefined; }); if(miss.length){ RC.base=null; RC.hashes=null; return call(fn,{}); } /* never show a hole: ask once in full */
+      (d.same||[]).forEach(function(k){ d[k]=RC.base[k]; }); if(d.same&&d.same.length){ RC.stats.delta++; RC.stats.same+=d.same.length; } else RC.stats.full++;
+      RC.hashes=d.hashes||null; delete d.hashes; delete d.same; RC.base=d; RC.at=Date.now(); RC.stale=false; rcSave(d); return d;
+    }); }
+  return callRc.apply(null,a);
+};
+/* a partial 'core' answer never replaces a complete (cached or live) picture */
+var setDataRc=setData;
+setData=function(d){ if(d&&d.partial&&state.data&&!state.data.partial) return; setDataRc(d); if(d&&!d.partial&&!d._cached){ RC.stale=false; } rcInfo(); };
+function rcInfo(){ var f=$('fresh'); if(!f||!state.data) return; var x=f.querySelector('.rcinfo')||f.appendChild(el('div',{class:'src rcinfo'})); x.textContent=RC.stale?'Kayıtlı veri · '+hhmm(new Date(RC.at))+' · eşitleniyor…':(state.loading?'Eşitleniyor…':'Güncel · '+hhmm(state.loadedAt||new Date())); }
+/* warm start: paint the last verified picture at once, then reconcile in the background */
+var bootAllRc=bootAll;
+bootAll=function(){ var ses=state.session, t0=performance.now();
+  var paint=rcLoad().then(function(c){ if(!c||state.session!==ses||(state.data&&!state.data.partial)) return; var d=c.data; d._cached=true; RC.base=d; RC.hashes=c.hashes||null; RC.at=c.at; RC.stale=true; setDataRc(d); state.loadedAt=new Date(c.at); render(); rcInfo(); RC.stats.paintMs=Math.round(performance.now()-t0); }).catch(function(){});
+  return paint.then(function(){ return state.data&&state.data._cached&&state.session===ses?call('api_bootstrap'):bootAllRc(); }).then(function(d){ if(d&&d.ok){ RC.stale=false; rcInfo(); } return d; }); /* warm: one delta request, no light 'core' answer */
+};
+var signedOutRc=signedOut; signedOut=function(m){ rcClear(); signedOutRc(m); };
+/* back from the background: a quiet, non-blocking delta check (no full reload, no spinner) */
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&state.session&&state.data&&!state.loading&&Date.now()-(RC.at||0)>60000) load(true).then(rcInfo); });
+window.addEventListener('online',function(){ if(state.session&&state.data&&!state.loading) load(true).then(rcInfo); });
+/* per-view read models outside bootstrap (finance, flights): last verified answer painted at once, replaced by the live one */
+var RC_VIEWS={api_getFinance:'v:fin',api_getFlights:'v:fl'};
+function rcViewSave(key,r){ var ses=state.session; if(!ses||!r||!r.ok) return; rcKey(ses).then(function(k){ if(state.session===ses) return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),data:rcStrip(r)},key); }); }).catch(function(){}); }
+function rcViewLoad(key){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.get(key); }).then(function(c){ return c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&state.session===ses?c:null; }); }).catch(function(){ return null; }); }
+var callRcV=call; call=function(fn){ var p=callRcV.apply(null,arguments), a=arguments[1]; if(RC_VIEWS[fn]&&!(a&&a.force)) p.then(function(r){ rcViewSave(RC_VIEWS[fn],r); },function(){}); return p; };
+var loadFinRc=loadFin; loadFin=function(force){ var f=state.fin=state.fin||{}; if(!f.data&&!force) rcViewLoad('v:fin').then(function(c){ if(c&&!f.data){ f.data=c.data; f.cachedAt=c.at; if(state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); } }); return loadFinRc(force); };
+var flLoadRc=flLoad; flLoad=function(){ var F=state.fl=state.fl||{}; if(!F.data) rcViewLoad('v:fl').then(function(c){ if(c&&!F.data){ F.data=c.data; F.cachedAt=c.at; if(state.view===FL_V) render(); } }); return flLoadRc(); };
 initAuth(); /* last: every module above is defined */
 /* ---------- Live Notification center (Phase B). The bell stays hidden unless the server answers enabled (Settings notif_center_enabled=TRUE).
    Changes notification state only ("Okundu", "Görüldü"); it never approves, sends or runs anything. Titles are fixed templates: no server text is rendered. ---------- */

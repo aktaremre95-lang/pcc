@@ -1178,8 +1178,11 @@ function actionRow(a){
   return el('div',{class:'row'},[pill(a.priority,prioTone(a.priority)),el('div',{class:'grow'},[el('div',{class:'t',text:a.title}),el('div',{class:'m',text:(a.due_date?'due '+a.due_date+' · ':'no due date · ')+a.status+(a.updated_at?' · updated '+ago(a.updated_at):'')})]),
     el('div',{class:'end'},[over?pill('Overdue','err'):null].concat(btns))]);
 }
+/* after a server-confirmed (readback) change: show it at once, reconcile quietly in the background (no full blocking reload) */
+function opSync(){ if(!state.loading) return load(true); return new Promise(function(res){ var t=setInterval(function(){ if(!state.loading){ clearInterval(t); res(load(true)); } },200); }); }
+function opDone(patch){ try{ if(state.data&&patch) patch(state.data); render(); }catch(e){} return opSync().then(function(){ if(state.data) render(); }); }
 function setStatus(id,st){
-  call('api_setActionStatus',id,st).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Updated'); return load(); }).catch(function(e){toast('Error: '+e.message)});
+  call('api_setActionStatus',id,st).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:'Updated'); return opDone(function(d){ (d.actions||[]).forEach(function(a){ if(a.action_id===id) a.status=st; }); }); }).catch(function(e){toast('Error: '+e.message)});
 }
 function vActions(v,d){
   var B=bdsState(d), dl=B.ready.map(function(x){ return ['Video prototipi onayı: ',x.c.id]; }).concat(B.thumbReady.map(function(x){ return ['Thumbnail onayı: ',x.c.id]; }),B.queued.map(function(id){ return ['Kararı uygulayın: ',id]; }),B.final.map(function(c){ return ['Yayın onayı: ',c.id]; }));
@@ -1224,7 +1227,7 @@ function twoStep(label, cls, run){
 /** Owner-side lifecycle action. `from` is the status the owner saw: the server refuses if the row changed meanwhile. */
 function ownerAct(c,to){
   return function(b){
-    call('api_setCommandStatus',c.command_id,to,c.status).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:c.command_id+' → '+to); return load(); })
+    call('api_setCommandStatus',c.command_id,to,c.status).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.warning?'WARNING: '+r.warning:c.command_id+' → '+to); return opDone(function(d){ (d.commands||[]).forEach(function(q){ if(q.command_id===c.command_id) q.status=to; }); }); })
       .catch(function(e){ b.disabled=false; toast('Not changed: '+e.message); if(/changed in the meantime/.test(e.message)) load(true); });
   };
 }
@@ -1763,7 +1766,7 @@ var STAGE_TR={IDEA:'Fikir',IN_PRODUCTION:'Üretimde',READY_FOR_REVIEW:'İnceleme
 function pimoDecide(c,dec,label,btn,note,scope){
   if(btn.disabled) return; btn.disabled=true;
   if(c.pkg){ /* v0.14: direct decision bound to exact id + revision + package hash; no queue and no separate apply step */
-    call('api_decideBds',{id:c.id,rev:c.as_of,hash:c.pkg.hash,decision:dec,note:note||'',scope:scope||[]}).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.duplicate?'Bu karar zaten uygulanmış.':label+': uygulandı ('+r.status+'), readback doğrulandı. '+(r.authorizes==='SCHEDULING'?'Zamanlama yetkisi verildi; PCC yayınlamaz/zamanlamaz.':r.authorizes==='PAID_PRODUCTION'?'Onaylı kredi içinde üretim yetkisi verildi.':'Yayın/üretim yetkisi verilmedi.')); return load(); }).catch(function(e){ toast('Karar uygulanamadı: '+e.message); btn.disabled=false; });
+    call('api_decideBds',{id:c.id,rev:c.as_of,hash:c.pkg.hash,decision:dec,note:note||'',scope:scope||[]}).then(function(r){ if(!r.ok) throw new Error(r.error); toast(r.duplicate?'Bu karar zaten uygulanmış.':label+': uygulandı ('+r.status+'), readback doğrulandı. '+(r.authorizes==='SCHEDULING'?'Zamanlama yetkisi verildi; PCC yayınlamaz/zamanlamaz.':r.authorizes==='PAID_PRODUCTION'?'Onaylı kredi içinde üretim yetkisi verildi.':'Yayın/üretim yetkisi verilmedi.')); return opDone(function(){ if(r.status) c.status=r.status; }); }).catch(function(e){ toast('Karar uygulanamadı: '+e.message); btn.disabled=false; });
     return; }
   var text='[PIMO-REVIEW] '+c.id+' | karar: '+dec+' | rev: '+(c.as_of||'?')+' | '+(c.title||'')+(note?' | not: '+note:'')+(note&&dec==='REVIZE'?(isThumb(c)?' | elle devir; yalnızca thumbnail revizyonu; video render etme; sahne görselini yeniden üretme':' | elle devir; başarılı sahne görsellerini açıkça istenmedikçe yeniden üretme'):'')+' | YAYINLAMA/ZAMANLAMA YAPMA; yalnızca Pimo Data durumunu ve onay kaydını güncelle. Metricool işlemi sahibin ayrı onayına bağlı.';
   call('api_submitCommand',{text:text,module:'Pimo & Bright Discovery Studio',agent:'ChatGPT',priority:'P2',requestId:uuid()}).then(function(r){ if(!r.ok) throw new Error(r.error); if(isAsset(c)) load(); toast(label+' kararı kuyruğa alındı ('+r.id+'). Yayın yapılmaz; ChatGPT manuel çalıştırıldığında Pimo Data güncellenir.'); })
@@ -4654,7 +4657,7 @@ function NFL_OK(l){ return /^(push:[a-z]+|view:[A-Za-z &]+)$/.test(String(l||'')
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&NF.started&&Date.now()-NF.at>30000) nfPoll(); });
   var navNf=nav; nav=function(){ navNf(); if(state.data&&!NF.started){ NF.started=true; setTimeout(nfPoll,1500); } };
 })();
-window.__pcc={rc:typeof RC_T!=='undefined'?RC_T:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
+window.__pcc={rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
 })();
 </script>
 </body>

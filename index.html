@@ -778,7 +778,7 @@ function transport(fn,args){
 function call(fn){
   var args = Array.prototype.slice.call(arguments,1);
   if(!PUBLIC[fn]) args.unshift(state.session);
-  if(fn==='api_beginLogin' && !GAS) args=[PAGES_URI];
+  if(fn==='api_beginLogin' && !GAS) args=[PAGES_URI].concat(args.length?[args[0]]:[]);
   return transport(fn,args).then(function(x){
     if(x && x.ok===false && x.error==='AUTH'){ signedOut('Session expired. Please sign in again.'); throw new Error('AUTH'); }
     return x;
@@ -793,8 +793,15 @@ function showLoginError(msg){ var e=$('loginerr'); if(msg){ e.textContent=msg; e
 function signedOut(msg){
   state.session=null; state.data=null; store('pcc_session',null); store('pcc_news',null); closeDrawer();
   document.body.classList.remove('authed'); $('who').textContent='';
-  $('view').textContent=''; showLoginError(msg||''); prepareLink();
+  $('view').textContent=''; showLoginError(msg||''); if(msg!=='Session expired. Please sign in again.'||!silentRenew()) prepareLink();
 }
+function silentRenew(){ /* expired session only (logout/revocation clear pcc_acct first); once per 10 min; Google decides (prompt=none), api_login verifies the new token */
+  if(GAS) return false; var acct=String(fetchStore('pcc_acct')||''), last=0; try{ last=Number(localStorage.getItem('pcc_sr_at')||0); }catch(x){}
+  if(!acct||Date.now()-last<600000) return false;
+  try{ localStorage.setItem('pcc_sr_at',String(Date.now())); sessionStorage.setItem('pcc_sr_try','1'); }catch(x){ return false; }
+  $('signin').textContent='Oturum yenileniyor…';
+  transport('api_beginLogin',[PAGES_URI,acct]).then(function(r){ if(r&&r.ok&&r.url&&/prompt=none/.test(r.url)) location.replace(r.url); else { try{ sessionStorage.removeItem('pcc_sr_try'); }catch(x){} prepareLink(); } }).catch(function(){ prepareLink(); });
+  return true; }
 function prepareLink(){
   var a=$('signin'); a.setAttribute('aria-disabled','true'); a.textContent='Preparing sign-in…';
   call('api_beginLogin').then(function(r){
@@ -828,7 +835,7 @@ function initAuth(){
         return signedIn(r.session,r.user);
       }).catch(function(e){ signedOut(e.message==='AUTH'?'Sign-in failed':e.message); });
     }
-    if(p.error){ clearHash(); return signedOut('Google sign-in was cancelled or refused.'); }
+    if(p.error){ clearHash(); var sil=false; try{ sil=sessionStorage.getItem('pcc_sr_try')==='1'; sessionStorage.removeItem('pcc_sr_try'); }catch(x){} return signedOut(sil?'':'Google sign-in was cancelled or refused.'); }
     var s=fetchStore('pcc_session');
     if(s){ state.session=s; document.body.classList.add('authed');
       return bootAll().then(function(d){ if(!d||!d.ok) throw new Error((d&&d.error)||'Unknown error'); setData(d); render(); }).catch(function(e){ if(e&&e.message==='AUTH'){ signedOut(''); return; } if(state.data){ toast('Bazı bölümler yüklenemedi; Yenile ile tekrar deneyin.'); return; } if(typeof pwaBoot==='function') pwaBoot(e); else signedOut(''); }); }

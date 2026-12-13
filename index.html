@@ -3564,7 +3564,7 @@ function afLists(d){
 /* ---- stable deep links: #career/<tab>/<action id> ---- */
 var AFN=false;
 function openAF(tab,id,silent){
-  if(ui.afEdit&&ui.afEdit.id!==id){ if(!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')) return; ui.afEdit=null; }
+  if(ui.afEdit&&ui.afEdit.id!==id){ if(!ui.afEdit.saved&&!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')) return; ui.afEdit=null; }
   ui.af={tab:tab,id:id||''}; ui.aft=tab; AFN=true; go(CAREER_V); AFN=false;
 }
 var goAfBase=go;
@@ -3585,27 +3585,42 @@ function afDefer(a){
 }
 function afReject(a){ return afAsk('Reddet','',function(){ return afCmd(a,'CAREER-REJECT','sahip reddetti','Ret kaydedildi.'); }); }
 function afMailUrl(u){ return safeHttps(u)&&/^https:\/\/mail\.google\.com\//.test(u)?u:''; }
-function afEditable(a,text){
-  var ta=el('textarea',{'aria-label':'Hazırlanan cevap',readonly:'readonly'}); ta.value=ui.afEdit&&ui.afEdit.id===a.id?ui.afEdit.text:text; ta.oninput=function(){ ui.afEdit={id:a.id,text:ta.value}; };
-  var b=el('button',{type:'button',class:'btn'},['Düzenle']), slot=el('span',null,[b]);
-  function edit(){ ta.removeAttribute('readonly'); slot.textContent=''; slot.appendChild(afAsk('Değişikliği kaydet','',function(){ var v=ta.value.trim(); if(!v) return Promise.reject(new Error('Metin boş')); if(v.length>1800) return Promise.reject(new Error('Metin çok uzun')); return afCmd(a,'CAREER-REVISE','hazırlanan cevap metni: '+v,'Düzenleme kaydedildi.'); })); slot.appendChild(el('button',{type:'button',class:'btn',style:'margin-left:8px',onclick:function(){ ui.afEdit=null; render(); }},['Vazgeç'])); }
-  b.onclick=function(){ edit(); ta.focus(); }; if(ui.afEdit&&ui.afEdit.id===a.id) edit();
-  return {ta:ta,btn:slot};
+function afEditable(a,text,r){
+  /* The owner's own edit: saved on the device at once, then on the server (debounced). No command, no AI, no confirmation. */
+  var mid=r&&r.messageId||'', lk='pcc-afd:'+a.id+':'+mid, loc=null; try{ loc=JSON.parse(localStorage.getItem(lk)||'null'); }catch(e){}
+  var od=r&&r.ownerDraft, base=od&&od.rev||0, start=ui.afEdit&&ui.afEdit.id===a.id?ui.afEdit.text:loc&&loc.text!=null&&(!od||loc.at>=od.at)?loc.text:od&&od.body!=null?od.body:text;
+  var ta=el('textarea',{'aria-label':'Cevap metni'}); ta.value=start;
+  var ind=el('span',{class:'sm afsave',role:'status','aria-live':'polite'}), tm=null, n=0, saved=String(od&&od.body!=null?od.body:text);
+  var mark=function(t,k){ ind.textContent=t; ind.className='sm afsave'+(k?' '+k:''); };
+  function push(){ var v=ta.value, my=++n; if(!mid){ if(ui.afEdit&&ui.afEdit.id===a.id) ui.afEdit.saved=true; mark('Cihaza kaydedildi'); return; } /* no prepared row (suggestion text): the device copy is the saved copy */ mark('Kaydediliyor…');
+    call('api_saveCareerDraft',{id:a.id,messageId:mid,body:v,base:base}).then(function(x){ if(my!==n) return; /* a newer edit owns the indicator */
+      if(x&&x.ok){ base=x.rev; saved=v; if(ui.afEdit&&ui.afEdit.id===a.id) ui.afEdit.saved=ta.value===v; mark('Kaydedildi'); }
+      else if(x&&x.conflict){ base=x.draft&&x.draft.rev||base; mark('Başka cihazda değişti; bu cihazdaki metin korunuyor','warn'); }
+      else mark('Kaydedilemedi; cihazda duruyor','err'); },function(){ if(my===n) mark('Kaydedilemedi; cihazda duruyor','err'); }); }
+  ta.oninput=function(){ ui.afEdit={id:a.id,text:ta.value,saved:false}; try{ localStorage.setItem(lk,JSON.stringify({text:ta.value,at:new Date().toISOString()})); }catch(e){} mark('Cihaza kaydedildi'); clearTimeout(tm); tm=setTimeout(push,1200); };
+  if(start!==String(text)&&!(ui.afEdit&&ui.afEdit.id===a.id)) ui.afEdit={id:a.id,text:start,saved:start===saved};
+  return {ta:ta,btn:ind};
 }
 /* ---- sending: the owner sees the exact final message before confirming. Nothing is stored on the device. An unclear result is only ever checked, never sent again. ---- */
-var AF_EXEC={CLAIMED:['Gönderim başlatıldı · sonuç bekleniyor','warn'],SENT_VERIFIED:['Gönderildi','ok'],SENT_UNVERIFIED:['Gönderim doğrulanmadı','warn'],FAILED:['Gönderilemedi','err']};
+var AF_EXEC={CLAIMED:['Gönderiliyor','warn'],SENT_VERIFIED:['Gönderildi — Gmail doğrulandı','ok'],SENT_UNVERIFIED:['Gönderim doğrulanmadı','warn'],FAILED:['Gönderilemedi','err']};
 function afSendBtn(a,kind,r,why,on){
   if(!r.messageId||r.origin==='TEMPLATE') return null; /* a suggestion text is not a prepared message: no approval control */
   var x=AF_EXEC[r.execution], q={kind:kind,id:a.id,messageId:r.messageId};
   if(x||state.sendTried&&state.sendTried[r.messageId]) return el('span',{class:'afb',style:'margin:0'},[tg((x||AF_EXEC.CLAIMED)[0],(x||AF_EXEC.CLAIMED)[1]),/^(SENT_VERIFIED|FAILED)$/.test(r.execution)?null:el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Sonucu kontrol et'])]);
-  return el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){ afSendOpen(a,q,r); }},[on?'Önizle ve gönder':'Önizle · gönderim kapalı']);
+  return el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){ afSendOpen(a,q,r); }},[on?'Gönder…':'Önizle · gönderim kapalı']);
 }
 function afSendErr(e){ return e==='REAUTH'?'Güvenlik için yeniden giriş yapman gerekiyor.':/bad request/i.test(e||'')||/Unknown function|not found/i.test(e||'')?'Gönderim servisi henüz kurulmadı.':e||'Bilinmeyen hata'; }
 function afSendDone(a,x,host,q){
   var ok=x.state==='SENT_VERIFIED', un=x.state==='SENT_UNVERIFIED'; host.textContent='';
-  host.appendChild(el('div',{role:'status'},[el('h3',{text:ok?'Gönderildi':un?'Sonuç henüz doğrulanmadı':'Gönderilmedi'}),el('p',{text:ok?'Mesaj Gönderilmiş klasöründe doğrulandı.':un?'Mesaj gitmiş olabilir. Yeniden gönderilmez; yalnızca Gönderilmiş klasörü kontrol edilir.':afSendErr(x.error)})]));
-  if(un) host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Sonucu kontrol et'])]));
-  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; load(); render();
+  var at=x.sentAt?new Date(x.sentAt):null, el_=x.elapsedMs!=null?x.elapsedMs:x.clientMs, link=afMailUrl(x.link||'');
+  host.appendChild(el('div',{role:'status','data-send-result':x.state||'NONE'},[el('h3',{text:ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı':'Gönderilemedi'}),
+    el('p',{text:ok?'Mesaj Gmail\'in Gönderilmiş klasöründe doğrulandı; yazışma ve sayaçlar güncellendi.':un?'Mesaj gitmiş olabilir. Yeniden gönderilmez; önce aynı gönderim Gmail\'de kontrol edilir.':afSendErr(x.error)}),
+    ok?el('dl',{class:'affs'},[['Gönderim saati',at?at.toLocaleString('tr-TR',{timeZone:'Asia/Makassar'})+' (Bali)':'Kaydedildi'],['Tıklamadan Gmail kabulüne',el_!=null?(el_/1000).toFixed(1).replace('.',',')+' sn':'—']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })):null,
+    ok&&link?el('div',{class:'afb'},[el('a',{class:'btn',href:link,target:'_blank',rel:'noopener'},['Gmail\'de aç'])]):null,
+    ok&&x.messageId?el('details',{class:'evd evtech'},[el('summary',null,[el('b',{text:'Teknik ayrıntılar'})]),el('div',{class:'sm',text:'Gmail mesaj kimliği: '+x.messageId+(x.reconciled&&x.reconciled.closed&&x.reconciled.closed.length?' · kapatılan komut: '+x.reconciled.closed.join(', '):'')})]):null]));
+  if(un) host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Gmail\'de kontrol et'])]));
+  toast(ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı; tekrar gönderilmez':'Gönderilemedi',ok?'ok':un?'warn':'err');
+  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; opDone(function(d){ (d.careerActions||d.actions||[]).forEach(function(v){ if(v&&v.action_id===a.id&&ok){ v.conv=v.conv||{}; v.conv.state='ANSWERED'; } }); });
 }
 function afSendCheck(a,q){
   var host=el('div',{class:'af'},[el('div',{class:'sm',role:'status',text:'Gönderilmiş klasörü kontrol ediliyor…'})]); openDrawer2('Gönderim sonucu','',host);
@@ -3624,15 +3639,14 @@ function afSendOpen(a,q,r){
     host.appendChild(el('dl',{class:'affs','data-send':'1'},[['Gönderen hesap',m.from],['Alıcı',m.to.join(', ')||'Yok'],['CC',m.cc.join(', ')||'Yok'],['Konu',m.subject],['Ek',files.join('\n')||'Yok'],['Tür',m.reply?'Aynı yazışmaya yanıt':'Yeni mesaj']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{style:'margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line',text:f[1]})]); })));
     host.appendChild(el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')})); host.appendChild(el('div',{id:'afsendbody',style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:m.body}));
     if(!x.sending||!x.token){ host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])); return; }
-    var i=el('input',{type:'text',autocomplete:'off','aria-label':'Onay için GÖNDER yaz',placeholder:'GÖNDER',style:'max-width:140px'}), b=el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder']), used=false;
-    i.oninput=function(){ b.disabled=used||i.value.trim().toLocaleUpperCase('tr')!=='GÖNDER'; };
-    b.onclick=function(){
-      if(used||b.disabled) return; if(Date.now()>=x.exp){ show({error:'Onay süresi doldu. Önizlemeyi yeniden aç.'}); return; }
-      used=true; b.disabled=true; i.disabled=true; b.textContent='Gönderiliyor…'; (state.sendTried=state.sendTried||{})[q.messageId]=1;
-      var s={}; Object.keys(q).forEach(function(k){ s[k]=q[k]; }); s.digest=x.digest; s.exp=x.exp; s.token=x.token; s.confirm='GÖNDER';
-      call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; if(!y.state&&!y.ok) delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED') ui.afEdit=null; afSendDone(a,y,host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
+    var b=el('button',{type:'button',class:'btn primary','data-send-btn':'1'},['Gönder']), used=false;
+    b.onclick=function(){ /* this click = authorisation for exactly the message shown above (token + digest + expiry bind it server-side) */
+      if(used||b.disabled) return; if(Date.now()>=x.exp){ afSendOpen(a,q,r); return; } /* expired: re-verify silently, never send an unverified text */
+      used=true; b.disabled=true; b.textContent='Gönderiliyor…'; (state.sendTried=state.sendTried||{})[q.messageId]=1; var tc=performance.now();
+      var s={}; Object.keys(q).forEach(function(k){ s[k]=q[k]; }); s.digest=x.digest; s.exp=x.exp; s.token=x.token;
+      call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; y.clientMs=Math.round(performance.now()-tc); if(!y.state&&!y.ok) delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED'){ ui.afEdit=null; try{ localStorage.removeItem('pcc-afd:'+a.id+':'+q.messageId); }catch(e){} } afSendDone(a,y,host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
     };
-    i.addEventListener('focus',function(){ setTimeout(function(){ try{ i.scrollIntoView({block:'nearest'}); }catch(e){} },250); }); host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Onaylamak için GÖNDER yaz. Onay 15 dakika ve yalnızca bu metin için geçerli.'}),el('div',{class:'afb'},[i,b])]));
+    host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Gönder, yukarıdaki alıcıya bu metni ve ekleri tek bir e-posta olarak yollar.'}),el('div',{class:'afb'},[b])]));
   }
 }
 /* ---- mail detail: incoming message + recommendation + prepared reply, together ---- */
@@ -3673,7 +3687,7 @@ function evMail(o){
     if(!inn) k.push(el('div',{class:'sm',text:'Bu yazışmada PCC\'ye aktarılmış gelen yanıt yok.'}));
     var ansOut=t.conv&&t.conv.state==='ANSWERED'?outs[outs.length-1]:null, rest=ms.filter(function(x){ return x!==main&&x.id!==main.id; }).reverse();
     if(rest.length) k.push(el('h3',{class:'evn',text:'Önceki yazışmalar ('+rest.length+')'}),el('div',null,rest.map(function(x){ return evFold(x,t,me,(o.follow&&x===outs[0])||(ansOut&&x===ansOut)); })));
-  } else if(!oth.length){ k.push(o.first&&!t.err?evGap('Daha önce gelen mesaj yok','Bu kayıt ilk e-posta; cevaplanacak bir mesaj bulunmuyor.'):evGap('Özgün e-posta PCC\'de yok',t.err?'Mesaj okunamadı: '+t.err:sy.reason||t.collectionNote||'Bu yazışmanın metni henüz aktarılmadı.')); if(!(o.first&&!t.err)&&o.a&&!t.err) k.push(el('div',{class:'afb'},[afAsk('Mesajı eşitlemeye ekle','',function(){ return afCmd(o.a,'CAREER-SYNC','bu yazışmanın bütün mesajlarını Career Messages sekmesine aktar','Eşitleme isteği kaydedildi.'); })])); }
+  } else if(!oth.length){ k.push(o.first&&!t.err?evGap('Daha önce gelen mesaj yok','Bu kayıt ilk e-posta; cevaplanacak bir mesaj bulunmuyor.'):evGap('Özgün e-posta PCC\'de yok',t.err?'Mesaj okunamadı: '+t.err:sy.reason||t.collectionNote||'Bu yazışmanın metni henüz aktarılmadı.')); if(!(o.first&&!t.err)&&!t.err&&t.backfill) k.push(el('p',{class:'sm',role:'status',text:{OK:'Posta kutusu otomatik okundu; bu yazışmada yeni mesaj bulunamadı.',EXECUTOR_UPDATE_NEEDED:'Otomatik okuma için posta kutusu bağlantısının güncellenmesi gerekiyor.',EXECUTOR_NOT_CONFIGURED:'Posta kutusu bağlantısı kurulu değil.'}[t.backfill.state]||'Posta kutusu şu an okunamadı; bir sonraki açılışta yeniden denenir.'})); }
   (t.bodyless||[]).forEach(function(b){ k.push(evGap((b.dir==='OUT'?'Giden':'Gelen')+' mesajın metni aktarılmamış',[b.from,evAt(b.at),b.subject].filter(Boolean).join(' · '))); });
   oth.forEach(function(x,i){ k.push(evOther(x,t,i===0&&!main)); });
   if(o.own) k.push(evFold(o.own.msg,t,o.own.label,!main));
@@ -3692,8 +3706,8 @@ function evAi(o){
 }
 /** C. A prepared answer with its exact recipient, text, attachment and approval state. */
 function evReply(a,kind,t,r,o){
-  var e=afEditable(a,r.body||''), why=kind==='outreach'?'ofwhy':'afwhy', AP={APPROVED:['Onaylandı · gönderim bekliyor',''],EXPIRED:['Onay süresi doldu','warn'],INVALIDATED:['Metin değişti, onay düştü','warn'],SENT_VERIFIED:['Gönderildi','ok'],SENT_UNVERIFIED:['Gönderim doğrulanmadı','warn'],SENT_WITHOUT_APPROVAL:['Onaysız gönderim kaydı','err'],SENT_CHANGED:['Onaydan farklı gönderim','err']}[r.approval]||['Onay bekliyor',''];
-  var ed=tg('Düzenlendi · yeniden onay gerekir','warn'), sync=function(){ ed.style.display=e.ta.value.trim()!==String(r.body||'').trim()?'':'none'; }; e.ta.addEventListener('input',sync); sync(); evGrow(e.ta);
+  var e=afEditable(a,r.body||'',Object.assign({ownerDraft:t&&t.ownerDraft},r)), why=kind==='outreach'?'ofwhy':'afwhy', AP={APPROVED:['Onaylandı · gönderim bekliyor',''],EXPIRED:['Onay süresi doldu','warn'],INVALIDATED:['Metin değişti, onay düştü','warn'],SENT_VERIFIED:['Gönderildi','ok'],SENT_UNVERIFIED:['Gönderim doğrulanmadı','warn'],SENT_WITHOUT_APPROVAL:['Onaysız gönderim kaydı','err'],SENT_CHANGED:['Onaydan farklı gönderim','err']}[r.approval]||['Onay bekliyor',''];
+  var ed=tg('Düzenlendi',''), sync=function(){ ed.style.display=e.ta.value.trim()!==String(r.body||'').trim()?'':'none'; }; e.ta.addEventListener('input',sync); sync(); evGrow(e.ta);
   return [el('div',{class:'evh'},[tg(r.verified?'Gmail taslağı doğrulandı':'Öneri metni · Gmail taslağı değil',r.verified?'ok':'warn'),tg(AP[0],AP[1]),ed]),
     evKv([['Gönderen hesap',t.account||'Doğrulanmadı'],['Alıcı',r.to||'Doğrulanmadı'],['CC',r.cc||'Yok'],['BCC',r.bcc],['Konu',r.subject||'Yok'],['Ek',evFiles(r.attachments)||'Yok']]),e.ta,
     el('div',{class:'afb'},[afSendBtn(a,kind,r,why,(t.executor||{}).available===true),e.btn,o.gm?evLk(o.gm,'Gmail\'de cevapla ↗',(t.executor||{}).available===true?'btn':'btn primary'):null,afDefer(a),afReject(a)]),el('div',{class:'sm',id:why,style:'margin-top:8px',text:(t.executor||{}).reason||'Gönderim kapalı.'})];
@@ -4120,7 +4134,7 @@ function oLists(d){
   L.late=function(r){ return !!(r.plannedAt&&r.plannedAt.slice(0,10)<today); }; return L;
 }
 function openOut(tab,id,silent){
-  if(ui.afEdit&&ui.afEdit.id!==id){ if(!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')) return; ui.afEdit=null; }
+  if(ui.afEdit&&ui.afEdit.id!==id){ if(!ui.afEdit.saved&&!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')) return; ui.afEdit=null; }
   ui.bt='out'; ui.btab=''; ui.bsel=''; ui.ot=tab; ui.oid=id||''; AFN=true; go(BDS_V); AFN=false;
 }
 function oThread(r){ var T=state.othr=state.othr||{}; if(T[r.id]) return T[r.id]; T[r.id]={loading:true}; call('api_getOutreachThread',r.id).then(function(x){ T[r.id]=x&&x.ok&&x.state?x:{err:(x&&x.error)||'Mesaj servisi hazır değil'}; },function(e){ T[r.id]={err:e.message}; }).then(function(){ if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); return T[r.id]; }
@@ -4486,7 +4500,7 @@ if(!GAS){
     if(RT.skip){ RT.skip--; if(s){ RT.i=s.i; RT.prev=s.p; } return; }
     if(!state.data||!state.session) return;
     if(!rtParse(h)) return;
-    if(ui.afEdit&&h!==RT.key){ if(!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')){ RT.skip=1; if(s&&s.i!==RT.i) history.go(RT.i-s.i); else { RT.skip=0; history.pushState(rtSt(),'',rtUrl(RT.key)); } return; } ui.afEdit=null; }
+    if(ui.afEdit&&h!==RT.key){ if(!ui.afEdit.saved&&!window.confirm('Kaydedilmemiş cevap değişikliği silinsin mi?')){ RT.skip=1; if(s&&s.i!==RT.i) history.go(RT.i-s.i); else { RT.skip=0; history.pushState(rtSt(),'',rtUrl(RT.key)); } return; } ui.afEdit=null; }
     RT.busy=true;
     try{
       if($('drawer')) closeDrawer(); if(PWA.more){ PWA.more=false; pwaMore(); pwaTabbar(); } openNav(false);
@@ -4671,7 +4685,7 @@ function afSendLocal(r,ed){ var att=Array.isArray(r.attachments)?r.attachments.m
   return el('div',{'data-local':'1'},[el('div',{class:'tst warn',role:'status'},[el('span',{text:'Sunucu doğrulaması bekleniyor: alıcı, ekler ve onay kodu henüz doğrulanmadı.'})]),
     el('dl',{class:'affs'},[['Alıcı',r.to||'Doğrulanıyor'],['CC',r.cc||'Yok'],['Konu',r.subject||'Doğrulanıyor'],['Ek',att?att+' · henüz doğrulanmadı':'Doğrulanıyor']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })),
     el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')}),el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:ed!==null?ed:String(r.body||'')}),
-    el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Gönder, sunucu bu metni doğrulayınca açılır.'}),el('div',{class:'afb'},[el('input',{type:'text',disabled:'disabled',placeholder:'GÖNDER','aria-label':'Onay için GÖNDER yaz'}),el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])]); }
+    el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Gönder, sunucu bu metni doğrulayınca açılır.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])]); }
 var openDrawer2Ux=openDrawer2; openDrawer2=function(t,s,h){ openDrawer2Ux(t,s,h); document.body.classList.add('dlg-open'); };
 var closeDrawerUx=closeDrawer; closeDrawer=function(){ document.body.classList.remove('dlg-open'); return closeDrawerUx.apply(this,arguments); };
 (function(){ var st=document.createElement('style'); st.textContent=[
@@ -4682,7 +4696,7 @@ var closeDrawerUx=closeDrawer; closeDrawer=function(){ document.body.classList.r
 '#toast{display:none!important}',
 '#afsend .affs{display:grid;grid-template-columns:1fr;gap:8px}#afsend dd{margin:0;font-weight:600;overflow-wrap:break-word;word-break:normal;white-space:pre-line}',
 '#drawer>.inline:first-child{position:sticky;top:-18px;margin:-18px -18px 0;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--border);z-index:3}',
-'.afsfoot{position:sticky;bottom:-28px;margin:16px -18px -28px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);z-index:2}',
+'.afsave{margin-left:8px;color:var(--muted)}.afsave.warn{color:var(--warning)}.afsave.err{color:var(--danger)}.afsfoot{position:sticky;bottom:-28px;margin:16px -18px -28px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);z-index:2}',
 '.afsfoot p{margin:0 0 8px}.afsfoot .afb{margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.afsfoot input{flex:1;min-width:120px;max-width:none!important}',
 '@media (max-width:760px){.toasts{left:12px;right:12px;top:auto;max-width:none;bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 12px)}',
 'body.dlg-open .toasts{bottom:calc(16px + env(safe-area-inset-bottom))}',

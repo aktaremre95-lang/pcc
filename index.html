@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#111823">
@@ -3576,7 +3576,7 @@ var vTracker=vCareer;
 /* ---- building blocks ---- */
 function tg(t,tone){ return el('span',{class:'tg '+(tone||''),text:t}); }
 function afRow(icon,title,sub,fn,attrs){ var b=el('button',{type:'button',class:'afr',onclick:fn},[el('span',{class:'ico2','aria-hidden':'true'},[ic(icon)]),el('span',{class:'g'},[el('b',{text:title}),el('span',{class:'sm',text:sub})]),el('span',{class:'arr','aria-hidden':'true',text:'›'})]); Object.keys(attrs||{}).forEach(function(k){ b.setAttribute(k,attrs[k]); }); return b; }
-function afCmd(a,kind,txt,done){ return call('api_submitCommand',{text:'['+kind+'] '+a.id+' | '+txt,module:CAREER_V,agent:'Claude',priority:'P2',requestId:uuid()}).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(done+' Komut kuyruğunda; henüz işlenmedi.'); ui.afEdit=null; return load(); }); }
+function afCmd(a,kind,txt,done){ return call('api_submitCommand',{text:'['+kind+'] '+a.id+' | '+txt,module:CAREER_V,agent:'Claude',priority:'P2',requestId:uuid()}).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(done+' Komut kuyruğunda; henüz işlenmedi.','info'); ui.afEdit=null; return opDone(null); }); }
 function afAsk(label,cls,run){ var b=el('button',{type:'button',class:'btn '+(cls||'')},[label]), arm=false, h; b.onclick=function(){ if(!arm){ arm=true; b.textContent='Emin misin? '+label; h=setTimeout(function(){ arm=false; b.textContent=label; },5000); return; } clearTimeout(h); b.disabled=true; run().catch(function(e){ arm=false; b.disabled=false; b.textContent=label; toast('Kaydedilemedi: '+e.message); }); }; return b; }
 function afDefer(a){
   var wrap=el('span',{class:'afb',style:'margin:0'}), b=el('button',{type:'button',class:'btn'},['Ertele']);
@@ -3613,15 +3613,17 @@ function afSendCheck(a,q){
 }
 function afSendOpen(a,q,r){
   var ed=ui.afEdit&&ui.afEdit.id===a.id&&ui.afEdit.text.trim()!==String(r.body||'').trim()?ui.afEdit.text:null; if(ed!==null) q.body=ed;
-  var host=el('div',{class:'af',id:'afsend'},[el('div',{class:'sm',role:'status',text:'Son hali hazırlanıyor…'})]); openDrawer2('Gönderim önizlemesi','',host);
-  call('api_previewSend',q).then(function(x){ if(host.isConnected) show(x||{}); },function(e){ if(host.isConnected) show({error:e.message}); });
+  var host=el('div',{class:'af',id:'afsend'}), seq=afSendOpen.seq=(afSendOpen.seq||0)+1, t0=performance.now(), pf=(state.perf=state.perf||{}).preview={};
+  host.appendChild(afSendLocal(r,ed)); openDrawer2('Gönderim önizlemesi','',host); pf.openMs=Math.round(performance.now()-t0);
+  var cur=function(){ return host.isConnected&&afSendOpen.seq===seq; }; /* a late answer for an older preview never overwrites the current one */
+  call('api_previewSend',q).then(function(x){ pf.verifyMs=Math.round(performance.now()-t0); if(cur()) show(x||{}); },function(e){ pf.verifyMs=Math.round(performance.now()-t0); if(cur()) show({error:e.message}); });
   function show(x){
     host.textContent=''; if(!x.ok){ host.appendChild(el('p',{role:'alert',text:'Önizleme açılamadı: '+afSendErr(x.error)})); return; }
     var m=x.message, kb=function(n){ return n?(n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB'):''; };
     var CVS={APPROVED_CV:' · baytlar onaylı CV ile aynı (SHA-256)',NOT_APPROVED:' · onaylı CV ile AYNI DEĞİL; gönderilemez',UNREAD:' · henüz doğrulanmadı'}, fst=x.files||[], files=(m.files||[]).map(function(f,i){ var st=fst[i]&&fst[i].state; return f.name+(f.bytes?' · '+kb(f.bytes):'')+(st?CVS[st]||'':(f.sha256?' · özet '+f.sha256.slice(0,8)+' (onaylı CV ile karşılaştırılmadı)':' · henüz doğrulanmadı')); });
     host.appendChild(el('dl',{class:'affs','data-send':'1'},[['Gönderen hesap',m.from],['Alıcı',m.to.join(', ')||'Yok'],['CC',m.cc.join(', ')||'Yok'],['Konu',m.subject],['Ek',files.join('\n')||'Yok'],['Tür',m.reply?'Aynı yazışmaya yanıt':'Yeni mesaj']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{style:'margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line',text:f[1]})]); })));
     host.appendChild(el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')})); host.appendChild(el('div',{id:'afsendbody',style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:m.body}));
-    if(!x.sending||!x.token){ host.appendChild(el('p',{class:'sm',style:'margin-top:16px',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'})); host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])); return; }
+    if(!x.sending||!x.token){ host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])); return; }
     var i=el('input',{type:'text',autocomplete:'off','aria-label':'Onay için GÖNDER yaz',placeholder:'GÖNDER',style:'max-width:140px'}), b=el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder']), used=false;
     i.oninput=function(){ b.disabled=used||i.value.trim().toLocaleUpperCase('tr')!=='GÖNDER'; };
     b.onclick=function(){
@@ -3630,7 +3632,7 @@ function afSendOpen(a,q,r){
       var s={}; Object.keys(q).forEach(function(k){ s[k]=q[k]; }); s.digest=x.digest; s.exp=x.exp; s.token=x.token; s.confirm='GÖNDER';
       call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; if(!y.state&&!y.ok) delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED') ui.afEdit=null; afSendDone(a,y,host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
     };
-    host.appendChild(el('p',{class:'sm',style:'margin-top:16px',text:'Onaylamak için GÖNDER yaz. Onay 15 dakika ve yalnızca bu metin için geçerli.'})); host.appendChild(el('div',{class:'afb'},[i,b]));
+    i.addEventListener('focus',function(){ setTimeout(function(){ try{ i.scrollIntoView({block:'nearest'}); }catch(e){} },250); }); host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Onaylamak için GÖNDER yaz. Onay 15 dakika ve yalnızca bu metin için geçerli.'}),el('div',{class:'afb'},[i,b])]));
   }
 }
 /* ---- mail detail: incoming message + recommendation + prepared reply, together ---- */
@@ -4105,7 +4107,7 @@ sysState=function(d){ return d&&d.partial?['','Durum yükleniyor','Ayrıntılar 
 var OT={replies:'Yanıtlar',follow:'Takipler',drafts:'Kampanya sırası',history:'Kampanya geçmişi'};
 PWA_READ.api_getOutreachThread=1;
 var afCmdCareer=afCmd;
-afCmd=function(a,kind,txt,done){ if(!a._out) return afCmdCareer(a,kind,txt,done); return call('api_submitCommand',{text:'['+kind.replace('CAREER','OUTREACH')+'] '+a.id+' | '+txt,module:BDS_V,agent:'Claude',priority:'P2',requestId:uuid()}).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(done+' Komut kuyruğunda; henüz işlenmedi.'); ui.afEdit=null; return load(); }); };
+afCmd=function(a,kind,txt,done){ if(!a._out) return afCmdCareer(a,kind,txt,done); return call('api_submitCommand',{text:'['+kind.replace('CAREER','OUTREACH')+'] '+a.id+' | '+txt,module:BDS_V,agent:'Claude',priority:'P2',requestId:uuid()}).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(done+' Komut kuyruğunda; henüz işlenmedi.','info'); ui.afEdit=null; return opDone(null); }); };
 /* automatic answers, bounces, refusals and opt-outs never ask the owner for anything */
 var OCLS={AUTO_REPLY:'Otomatik yanıt',BOUNCE:'Teslim hatası',OPT_OUT:'Listeden çıktı',REJECTION:'İlgilenmiyor'}, OST={DRAFTED:'Hazırlandı',PLANNED:'Planlandı',SENT:'Gönderildi',DELAYED:'Gecikti',REPLIED:'Yanıt geldi',BOUNCED:'Geri döndü',OPT_OUT:'Listeden çıktı',FAILED:'Gönderilemedi',SKIPPED:'Atlandı'};
 function oCls(r){ return OCLS[r.replyClass]||(oAuto(r)?'Otomatik yanıt':''); }
@@ -4657,7 +4659,36 @@ function NFL_OK(l){ return /^(push:[a-z]+|view:[A-Za-z &]+)$/.test(String(l||'')
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&NF.started&&Date.now()-NF.at>30000) nfPoll(); });
   var navNf=nav; nav=function(){ navNf(); if(state.data&&!NF.started){ NF.started=true; setTimeout(nfPoll,1500); } };
 })();
-window.__pcc={rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
+/* ---- unified non-blocking toasts: green confirmed, blue queued/info, amber waiting/warning, red failure (stays until dismissed) ---- */
+var TOASTS={box:null,items:{}};
+function toastKind(m){ m=String(m||''); if(/^(Error|Hata)|edilemedi|amadı|emedi|failed|Not (changed|queued)|Kurulmadı|Değişmedi|uygulanamadı|Uygulanamadı|alınamadı|yüklenemedi|açılamadı/i.test(m)) return 'err'; if(/kuyru|henüz işlenmedi|queued|başlatıldı/i.test(m)) return 'info'; if(/^WARNING|uyarı|bekle|gerekli|^Önce|yazın|Çevrimdışı|hazır değil|bulunamadı|required|first/i.test(m)) return 'warn'; if(/kaydedildi|Kaydedildi|Uygulandı|uygulandı|Updated|doğrulandı|açıldı|kaldırıldı|iptal edildi|Gönderildi|added/i.test(m)) return 'ok'; return 'info'; }
+toast=function(msg,kind){ msg=String(msg||''); if(!msg) return; kind=kind||toastKind(msg); var o=$('toast'); if(o) o.textContent=msg; /* legacy text for diagnostics/tests; hidden */
+  var box=TOASTS.box; if(!box||!box.isConnected){ box=TOASTS.box=el('div',{class:'toasts','aria-live':'polite'}); document.body.appendChild(box); }
+  var it=TOASTS.items[msg]; if(it&&it.el.isConnected){ clearTimeout(it.h); } else { var x=el('div',{class:'tst '+kind,role:kind==='err'?'alert':'status'},[el('span',{text:msg})]); if(kind==='err'||kind==='warn') x.appendChild(el('button',{type:'button',class:'tstx','aria-label':'Bildirimi kapat',onclick:function(){ x.remove(); delete TOASTS.items[msg]; }},['×'])); box.appendChild(x); while(box.children.length>3) box.removeChild(box.firstChild); it=TOASTS.items[msg]={el:x}; }
+  if(kind!=='err') it.h=setTimeout(function(){ it.el.remove(); delete TOASTS.items[msg]; },kind==='warn'?6000:3500); };
+/* ---- send preview: what the device already knows is shown at once; Send stays disabled until the server confirms the exact message, attachments and challenge ---- */
+function afSendLocal(r,ed){ var att=Array.isArray(r.attachments)?r.attachments.map(function(f){ return (f&&(f.name||f.filename))||String(f); }).join('\n'):String(r.attachments||'');
+  return el('div',{'data-local':'1'},[el('div',{class:'tst warn',role:'status'},[el('span',{text:'Sunucu doğrulaması bekleniyor: alıcı, ekler ve onay kodu henüz doğrulanmadı.'})]),
+    el('dl',{class:'affs'},[['Alıcı',r.to||'Doğrulanıyor'],['CC',r.cc||'Yok'],['Konu',r.subject||'Doğrulanıyor'],['Ek',att?att+' · henüz doğrulanmadı':'Doğrulanıyor']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })),
+    el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')}),el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:ed!==null?ed:String(r.body||'')}),
+    el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Gönder, sunucu bu metni doğrulayınca açılır.'}),el('div',{class:'afb'},[el('input',{type:'text',disabled:'disabled',placeholder:'GÖNDER','aria-label':'Onay için GÖNDER yaz'}),el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])]); }
+var openDrawer2Ux=openDrawer2; openDrawer2=function(t,s,h){ openDrawer2Ux(t,s,h); document.body.classList.add('dlg-open'); };
+var closeDrawerUx=closeDrawer; closeDrawer=function(){ document.body.classList.remove('dlg-open'); return closeDrawerUx.apply(this,arguments); };
+(function(){ var st=document.createElement('style'); st.textContent=[
+'.toasts{position:fixed;z-index:90;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none}',
+'.tst{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-control);padding:8px 10px;font-size:13px;line-height:1.4}',
+'.tst span{flex:1;min-width:0;overflow-wrap:anywhere}.tst.ok{border-left-color:var(--success)}.tst.info{border-left-color:var(--accent)}.tst.warn{border-left-color:var(--warning)}.tst.err{border-left-color:var(--danger)}',
+'.tstx{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px;min-width:24px;min-height:24px}',
+'#toast{display:none!important}',
+'#afsend .affs{display:grid;grid-template-columns:1fr;gap:8px}#afsend dd{margin:0;font-weight:600;overflow-wrap:break-word;word-break:normal;white-space:pre-line}',
+'#drawer>.inline:first-child{position:sticky;top:-18px;margin:-18px -18px 0;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--border);z-index:3}',
+'.afsfoot{position:sticky;bottom:-28px;margin:16px -18px -28px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);z-index:2}',
+'.afsfoot p{margin:0 0 8px}.afsfoot .afb{margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.afsfoot input{flex:1;min-width:120px;max-width:none!important}',
+'@media (max-width:760px){.toasts{left:12px;right:12px;top:auto;max-width:none;bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 12px)}',
+'body.dlg-open .toasts{bottom:calc(16px + env(safe-area-inset-bottom))}',
+'.drawer{z-index:70;height:100vh;height:100dvh;bottom:auto;overscroll-behavior:contain}body.dlg-open{overflow:hidden}body.dlg-open #tabbar,body.dlg-open .pwabar{visibility:hidden}}'
+].join('\n'); document.head.appendChild(st); })();
+window.__pcc={toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub};
 })();
 </script>
 </body>

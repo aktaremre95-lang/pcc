@@ -3659,6 +3659,7 @@ function afSendOpen(a,q,r){
     var m=x.message, kb=function(n){ return n?(n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB'):''; };
     var CVS={APPROVED_CV:' · baytlar onaylı CV ile aynı (SHA-256)',NOT_APPROVED:' · onaylı CV ile AYNI DEĞİL; gönderilemez',UNREAD:' · henüz doğrulanmadı'}, fst=x.files||[], files=(m.files||[]).map(function(f,i){ var st=fst[i]&&fst[i].state; return f.name+(f.bytes?' · '+kb(f.bytes):'')+(st?CVS[st]||'':(f.sha256?' · özet '+f.sha256.slice(0,8)+' (onaylı CV ile karşılaştırılmadı)':' · henüz doğrulanmadı')); });
     host.appendChild(el('dl',{class:'affs','data-send':'1'},[['Gönderen hesap',m.from],['Alıcı',m.to.join(', ')||'Yok'],['CC',m.cc.join(', ')||'Yok'],['Konu',m.subject],['Ek',files.join('\n')||'Yok'],['Tür',m.kind==='FOLLOW_UP'?'Takip mesajı (aynı yazışma)':m.kind==='NEW_APPLICATION'?'Yeni başvuru':m.reply?'Aynı yazışmaya yanıt':'Yeni mesaj']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{style:'margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line',text:f[1]})]); })));
+    if(q.kind==='career') (m.files||[]).forEach(function(f,i){ if(f.src) host.appendChild(afFileRow(q.id,f.src,{name:f.name,bytes:f.bytes},f.sha256||(fst[i]&&fst[i].sha256))); }); /* the real attachments of the message about to be sent */
     host.appendChild(el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')})); host.appendChild(el('div',{id:'afsendbody',style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:m.body}));
     if(!x.sending||!x.token){ host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])); return; }
     var b=el('button',{type:'button',class:'btn primary','data-send-btn':'1'},['Gönder']), used=false;
@@ -3700,6 +3701,32 @@ function evMsg(m,t){
 function evFold(m,t,me,open){ var x=el('details',{class:'evd'},[el('summary',null,[el('b',{text:m.dir==='OUT'?me:(m.fromName||m.from||'Gelen')}),el('span',{class:'sm',text:[evAt(m.at),m.subject].filter(Boolean).join(' · ')})]),evMsg(m,t)]); if(open) x.open=true; return x; }
 /** One message that did not come from Gmail: always labelled with its own provider and account. */
 function evOther(m,t,open){ var l=m.provider+(m.provider==='Yahoo'?' e-postası':' mesajı'), x=el('details',{class:'evd','data-provider':m.provider},[el('summary',null,[el('b',{text:l+' · '+(m.dir==='OUT'?'giden':m.from||'gelen')}),el('span',{class:'sm',text:[evAt(m.at),m.subject].filter(Boolean).join(' · ')})]),m.body?evMsg(m,t):evGap('Mesajın metni alınamamış',m.reason||'Toplayıcı metne erişemedi.'),m.part?el('div',{class:'sm',text:'Kayıtlı alıntı; tam metin değil.'}):null]); if(open) x.open=true; return x; }
+/* Attachments: listed and opened only on request; bytes stay in memory. The type comes from the bytes, never from the mail: HTML, SVG and office files are not rendered. */
+function afFileType(b,name){ var h=String.fromCharCode.apply(null,b.subarray(0,12));
+  if(h.indexOf('%PDF-')===0) return 'application/pdf'; if(h.indexOf('\x89PNG')===0) return 'image/png'; if(h.indexOf('\xff\xd8\xff')===0) return 'image/jpeg'; if(h.indexOf('GIF8')===0) return 'image/gif'; if(h.indexOf('RIFF')===0&&h.slice(8)==='WEBP') return 'image/webp';
+  return /\.(txt|csv)$/i.test(name)&&b.subarray(0,4096).indexOf(0)<0?'text/plain':''; }
+function afFileShow(box,f,want){ var raw=atob(f.data), b=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) b[i]=raw.charCodeAt(i);
+  var type=afFileType(b,f.name); box.textContent='';
+  if(want) box.appendChild(el('div',{class:'sm',text:want===f.sha256?'Gönderilecek dosyayla bayt düzeyinde aynı (SHA-256).':'DİKKAT: gösterilen dosya gönderilecek dosyayla aynı değil.'}));
+  if(!type){ box.appendChild(el('div',{class:'sm',text:'Bu dosya türü PCC\'de görüntülenmez; Gmail\'de açın.'})); return; }
+  if(type==='text/plain'){ box.appendChild(el('pre',{class:'sm',style:'white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto',text:new TextDecoder().decode(b)})); return; }
+  if(state.fileUrl) URL.revokeObjectURL(state.fileUrl); var url=state.fileUrl=URL.createObjectURL(new Blob([b],{type:type}));
+  if(type.indexOf('image/')===0) box.appendChild(el('img',{src:url,alt:f.name,style:'max-width:100%;height:auto'}));
+  box.appendChild(el('div',{class:'evl'},[el('a',{href:url,target:'_blank',rel:'noopener',class:'btn sm',text:'Yeni sekmede aç'}),el('a',{href:url,download:f.name,class:'btn sm',text:'İndir'})])); }
+function afFileRow(actionId,messageId,f,want){ var box=el('div',{'data-filebox':'1'}), b=el('button',{type:'button',class:'btn sm',text:'Görüntüle','aria-label':f.name+' ekini görüntüle'});
+  b.onclick=function(){ b.disabled=true; box.textContent='Ek Gmail\'den okunuyor…';
+    call('api_getCareerFile',actionId,messageId,f.name,typeof f.index==='number'?f.index:null).then(function(r){ if(!r||!r.ok) box.textContent=(r&&r.error)||'Ek okunamadı.'; else afFileShow(box,r.file,want); },function(e){ box.textContent=e.message; }).then(function(){ b.disabled=false; }); };
+  return el('div',{'data-file':'1',style:'margin-top:8px'},[el('div',{class:'evl'},[el('span',{text:f.name+(f.bytes?' · '+Math.max(1,Math.round(f.bytes/1024))+' KB':'')}),b]),box]); }
+function afFiles(actionId){ var host=el('div',{'data-files':'1'}), b=el('button',{type:'button',class:'btn sm',text:'Ekleri listele'});
+  b.onclick=function(){ b.disabled=true; b.textContent='Gmail\'den okunuyor…';
+    call('api_getCareerFiles',actionId).then(function(r){ host.textContent='';
+      if(!r||!r.ok){ host.appendChild(el('p',{class:'sm',role:'alert',text:(r&&r.error)||'Ekler okunamadı.'})); host.appendChild(b); return; }
+      (r.groups||[]).forEach(function(g){ if(!(g.files||[]).length) return; host.appendChild(el('div',{class:'sm',style:'margin-top:12px',text:g.source==='DRAFT'?'Gmail taslağındaki ekler':(g.source==='OUT'?'Gönderilen e-posta':'Gelen e-posta · '+(g.from||''))+(g.at?' · '+evAt(new Date(g.at).toISOString()):'')}));
+        g.files.forEach(function(f){ host.appendChild(afFileRow(actionId,g.messageId,f)); }); });
+      (r.errors||[]).forEach(function(x){ host.appendChild(el('p',{class:'sm',role:'alert',text:x})); });
+      if(!(r.groups||[]).some(function(g){ return (g.files||[]).length; })) host.appendChild(el('p',{class:'sm',text:r.complete?'Bu yazışmada ek yok.':'Ek listesi tamamlanamadı.'}));
+    },function(e){ host.appendChild(el('p',{class:'sm',text:e.message})); }).then(function(){ b.disabled=false; b.textContent='Ekleri listele'; }); };
+  host.appendChild(b); return host; }
 /** A. Original mail and conversation. o: t thread, first (no earlier mail expected), own {label,msg} mail known from another record, links [[label,url]], facts, follow */
 function evMail(o){
   var t=o.t, ms=t.messages||[], inn=t.incoming, outs=ms.filter(function(x){ return x.dir==='OUT'; }), main=inn||outs[outs.length-1], k=[], me=o.me||'Gönderdiğin e-posta', sy=t.sync||{}, oth=t.other||[], links=(o.links||[]).filter(function(l){ return afMailUrl(l[1]); });
@@ -3715,6 +3742,7 @@ function evMail(o){
   if(o.own) k.push(evFold(o.own.msg,t,o.own.label,!main));
   if(o.ownNote) k.push(el('div',{class:'sm',text:o.ownNote}));
   var kv=o.facts&&evKv(o.facts); if(kv) k.push(el('h3',{class:'evn',text:'Kaynak kaydı'}),kv);
+  if(!t.loading&&t.canFiles) k.push(afFiles(t.id));
   if(links.length) k.push(el('div',{class:'evl'},links.map(function(l){ return evLk(l[1],l[0]+' ↗','btn'); })));
   if(!t.loading) k.push(el('details',{class:'evd evtech'},[el('summary',null,[el('b',{text:'Teknik ayrıntılar'})]),el('div',{class:'sm evf',text:(sy.state==='SYNCED'?'Mesaj eşitleme: güncel'+(sy.latest?' · son kayıt '+evAt(sy.latest):''):main?'Mesaj eşitleme: durum bilgisi yok':'Mesaj eşitleme: bu kayıt için veri yok')+(t.account?' · '+t.account:'')+(t.conv?' · durum '+t.conv.state:'')})]));
   if(t._cached) k.unshift(el('div',{class:'sm evfresh',role:'status',text:'Kayıtlı kopya'+(t.savedAt?' · '+fmtNat(new Date(t.savedAt).toISOString()):'')+(t._stale?' · güncellenemedi, eski olabilir':' · güncelleniyor…')}));

@@ -3710,7 +3710,7 @@ function afFileShow(box,f,want){ var raw=atob(f.data), b=new Uint8Array(raw.leng
   if(want) box.appendChild(el('div',{class:'sm',text:want===f.sha256?'Gönderilecek dosyayla bayt düzeyinde aynı (SHA-256).':'DİKKAT: gösterilen dosya gönderilecek dosyayla aynı değil.'}));
   if(!type){ box.appendChild(el('div',{class:'sm',text:'Bu dosya türü PCC\'de görüntülenmez; Gmail\'de açın.'})); return; }
   if(type==='text/plain'){ box.appendChild(el('pre',{class:'sm',style:'white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto',text:new TextDecoder().decode(b)})); return; }
-  if(state.fileUrl) URL.revokeObjectURL(state.fileUrl); var url=state.fileUrl=URL.createObjectURL(new Blob([b],{type:type}));
+  if(box._url) URL.revokeObjectURL(box._url); var url=box._url=URL.createObjectURL(new Blob([b],{type:type}));
   if(type.indexOf('image/')===0) box.appendChild(el('img',{src:url,alt:f.name,style:'max-width:100%;height:auto'}));
   box.appendChild(el('div',{class:'evl'},[el('a',{href:url,target:'_blank',rel:'noopener',class:'btn sm',text:'Yeni sekmede aç'}),el('a',{href:url,download:f.name,class:'btn sm',text:'İndir'})])); }
 function afFileRow(actionId,messageId,f,want){ var box=el('div',{'data-filebox':'1'}), b=el('button',{type:'button',class:'btn sm',text:'Görüntüle','aria-label':f.name+' ekini görüntüle'});
@@ -5321,7 +5321,7 @@ function afSendBlocked(host,why){ var st=host.querySelector('[data-local] .tst')
   if(st){ st.className='tst err'; st.setAttribute('role','alert'); st.setAttribute('data-blocked','1'); st.textContent='Gönderim engellendi: '+why; }
   else host.appendChild(el('p',{role:'alert',text:'Gönderim engellendi: '+why}));
   if(ft) ft.textContent='Engel giderilmeden gönderilemez.'; }
-function afSendLocal(r,ed,from){ var att=Array.isArray(r.attachments)?r.attachments.map(function(f){ return (f&&(f.name||f.filename))||String(f); }).join('\n'):String(r.attachments||'');
+function afSendLocal(r,ed,from){ var list=r.attachments; if(typeof list==='string'){ try{ list=JSON.parse(list||'[]'); }catch(e){} } var att=Array.isArray(list)?list.map(function(f){ return (f&&(f.name||f.filename))||String(f); }).join('\n'):String(list||'');
   return el('div',{'data-local':'1'},[el('div',{class:'tst warn',role:'status'},[el('span',{text:'Sunucu doğrulaması bekleniyor: alıcı, ekler ve onay kodu henüz doğrulanmadı.'})]),
     el('dl',{class:'affs'},[['Gönderen hesap',from||'Doğrulanıyor'],['Alıcı',r.to||'Doğrulanıyor'],['CC',r.cc||'Yok'],['Konu',r.subject||'Doğrulanıyor'],['Ek',att?att+' · henüz doğrulanmadı':'Doğrulanıyor']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })),
     el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')}),el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:ed!==null?ed:String(r.body||'')}),

@@ -3635,13 +3635,13 @@ function afSendDone(a,x,host,q){
   var ok=x.state==='SENT_VERIFIED', un=x.state==='SENT_UNVERIFIED'; host.textContent='';
   var at=x.sentAt?new Date(x.sentAt):null, el_=x.elapsedMs!=null?x.elapsedMs:x.clientMs, link=afMailUrl(x.link||'');
   host.appendChild(el('div',{role:'status','data-send-result':x.state||'NONE'},[el('h3',{text:ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı':'Gönderilemedi'}),
-    el('p',{text:ok?'Mesaj Gmail\'in Gönderilmiş klasöründe doğrulandı; yazışma ve sayaçlar güncellendi.':un?'Mesaj gitmiş olabilir. Yeniden gönderilmez; önce aynı gönderim Gmail\'de kontrol edilir.':afSendErr(x.error)}),
+    el('p',{text:ok?'Mesaj Gmail\'in Gönderilmiş klasöründe doğrulandı; yazışma ve sayaçlar güncellendi.'+(x.reconciled&&x.reconciled.tracker&&!/^(WRITTEN|ALREADY)$/.test(x.reconciled.tracker)?' Takip tablosu güncellenemedi ('+x.reconciled.tracker+').':''):un?'Mesaj gitmiş olabilir. Yeniden gönderilmez; önce aynı gönderim Gmail\'de kontrol edilir.':afSendErr(x.error)}),
     ok?el('dl',{class:'affs'},[['Gönderim saati',at?at.toLocaleString('tr-TR',{timeZone:'Asia/Makassar'})+' (Bali)':'Kaydedildi'],['Tıklamadan Gmail kabulüne',el_!=null?(el_/1000).toFixed(1).replace('.',',')+' sn':'—']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })):null,
     ok&&link?el('div',{class:'afb'},[el('a',{class:'btn',href:link,target:'_blank',rel:'noopener'},['Gmail\'de aç'])]):null,
     ok&&x.messageId?el('details',{class:'evd evtech'},[el('summary',null,[el('b',{text:'Teknik ayrıntılar'})]),el('div',{class:'sm',text:'Gmail mesaj kimliği: '+x.messageId+(x.reconciled&&x.reconciled.closed&&x.reconciled.closed.length?' · kapatılan komut: '+x.reconciled.closed.join(', '):'')})]):null]));
   if(un) host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Gmail\'de kontrol et'])]));
   toast(ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı; tekrar gönderilmez':'Gönderilemedi',ok?'ok':un?'warn':'err');
-  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; opDone(function(d){ (d.careerActions||d.actions||[]).forEach(function(v){ if(v&&v.action_id===a.id&&ok){ v.conv=v.conv||{}; v.conv.state='ANSWERED'; } }); });
+  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; rcDrop('api_getCareerThread',a.id); opDone(function(d){ if(ok||un) ((d.dpo||{}).actions||[]).forEach(function(v){ if(v&&v.id===a.id){ delete v.draft; if(ok) v.status='SENT'; } }); (d.careerActions||d.actions||[]).forEach(function(v){ if(v&&v.action_id===a.id&&ok){ v.conv=v.conv||{}; v.conv.state='ANSWERED'; } }); });
 }
 function afSendCheck(a,q){
   var host=el('div',{class:'af'},[el('div',{class:'sm',role:'status',text:'Gönderilmiş klasörü kontrol ediliyor…'})]); openDrawer2('Gönderim sonucu','',host);
@@ -3717,6 +3717,7 @@ function evMail(o){
   var kv=o.facts&&evKv(o.facts); if(kv) k.push(el('h3',{class:'evn',text:'Kaynak kaydı'}),kv);
   if(links.length) k.push(el('div',{class:'evl'},links.map(function(l){ return evLk(l[1],l[0]+' ↗','btn'); })));
   if(!t.loading) k.push(el('details',{class:'evd evtech'},[el('summary',null,[el('b',{text:'Teknik ayrıntılar'})]),el('div',{class:'sm evf',text:(sy.state==='SYNCED'?'Mesaj eşitleme: güncel'+(sy.latest?' · son kayıt '+evAt(sy.latest):''):main?'Mesaj eşitleme: durum bilgisi yok':'Mesaj eşitleme: bu kayıt için veri yok')+(t.account?' · '+t.account:'')+(t.conv?' · durum '+t.conv.state:'')})]));
+  if(t._cached) k.unshift(el('div',{class:'sm evfresh',role:'status',text:'Kayıtlı kopya'+(t.savedAt?' · '+fmtNat(new Date(t.savedAt).toISOString()):'')+(t._stale?' · güncellenemedi, eski olabilir':' · güncelleniyor…')}));
   return evSec('Özgün e-posta ve yazışma',k,'evo');
 }
 /** B. What PCC thinks. Never mixed with the original text. */
@@ -5106,7 +5107,7 @@ function devWipe(){ draftWipe(); pushDrop(); piWipe(); store('pcc_acct',null); s
 var signedOutRc=signedOut; signedOut=function(m){ if(RC_WIPE.test(String(m||''))){ rcClear(); draftWipe(); piWipe(); if(/oturumlar kapatıldı|erişimi kaldırıldı/.test(m)) pushDrop(); store('pcc_acct',null); store('pcc_acct_ses',null); } else { RC.base=null; RC.hashes=null; RC.at=0; RC.stale=false; RC.rec={}; } signedOutRc(m); };
 var signedInRc=signedIn; signedIn=function(session,user){ var u=String(user||'').toLowerCase(), was=String(fetchStore('pcc_acct')||'').toLowerCase(); if(u&&was&&u!==was){ rcClear(); RC.rec={}; } if(u){ store('pcc_acct',u); store('pcc_acct_ses',session); } return signedInRc(session,user); };
 /* back from the background: a quiet, non-blocking delta check (no full reload, no spinner) */
-document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&state.session&&state.data&&!state.loading&&Date.now()-(RC.at||0)>60000) load(true).then(rcInfo); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&state.session&&state.data&&!state.loading&&Date.now()-(RC.at||0)>300000) load(true).then(rcInfo); });
 window.addEventListener('online',function(){ if(state.session&&state.data&&!state.loading) load(true).then(rcInfo); });
 /* per-view read models outside bootstrap (finance, flights): last verified answer painted at once, replaced by the live one */
 var RC_VIEWS={api_getFinance:'v:fin',api_getFlights:'v:fl'};
@@ -5115,16 +5116,38 @@ function rcViewLoad(key){ var ses=state.session; return rcKey(ses).then(function
 var callRcV=call; call=function(fn){ var p=callRcV.apply(null,arguments), a=arguments[1]; if(RC_VIEWS[fn]&&!(a&&a.force)) p.then(function(r){ rcViewSave(RC_VIEWS[fn],r); },function(){}); return p; };
 /* per-record read models (career thread + listing, outreach thread + text): the last verified copy is shown at once, the live answer replaces it silently.
    Display only: sending still runs the live Gmail check (api_previewSend, never cached) and the server re-checks CV digest, approval, recipient and duplicates. */
-var RC_REC={api_getCareerThread:function(r){ return r&&r.ok&&r.state; },api_getOpportunityDetail:function(r){ return r&&r.ok; },api_getOutreachThread:function(r){ return r&&r.ok&&r.state; },api_getOutreachPreview:function(r){ return r&&r.ok; }};
+var RC_REC={api_getCareerThread:function(r){ return r&&r.ok&&r.state&&!(r.prefetched&&!(r.messages||[]).length); }, /* a warm-up answer without mail is not kept: the live open may collect it */api_getOpportunityDetail:function(r){ return r&&r.ok; },api_getOutreachThread:function(r){ return r&&r.ok&&r.state; },api_getOutreachPreview:function(r){ return r&&r.ok; }};
 RC.rec={};
 function rcRecLoad(){ var ses=state.session; return rcKey(ses).then(function(k){ return rcOp('readonly',function(s){ return s.getAll(IDBKeyRange.bound('r:','r;')); }).then(function(all){ if(state.session!==ses) return; var m={}; (all||[]).forEach(function(c){ if(c&&c.schema===RC.SCHEMA&&c.k===k&&Date.now()-c.at<RC.MAX_AGE&&c.id) m[c.id]=c.data; }); RC.rec=m; }); }).catch(function(){}); }
-function rcRecSave(fn,id,r){ var ses=state.session; if(!ses) return; var key='r:'+fn+':'+id, data=rcStrip(r); RC.rec[key]=data; rcKey(ses).then(function(k){ if(state.session===ses) return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),id:key,data:data},key); }); }).catch(function(){}); }
+function rcRecSave(fn,id,r){ var ses=state.session; if(!ses) return; var key='r:'+fn+':'+id, data=rcStrip(r); data.savedAt=Date.now(); RC.rec[key]=data; rcKey(ses).then(function(k){ if(state.session===ses) return rcOp('readwrite',function(s){ return s.put({schema:RC.SCHEMA,k:k,at:Date.now(),id:key,data:data},key); }); }).catch(function(){}); }
 var callRcR=call; call=function(fn){ var p=callRcR.apply(null,arguments), id=arguments[1]; if(RC_REC[fn]&&(typeof id==='string'||typeof id==='number')) p.then(function(r){ if(RC_REC[fn](r)) rcRecSave(fn,id,r); },function(){}); return p; };
-function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; T[id]=Object.assign({},c,{_cached:true}); call(fn,id).then(function(r){ if(RC_REC[fn](r)){ T[id]=r; again(); } },function(){}); }
+/* a copy read in this very page minutes ago, with the incoming mail already in it, needs no second call (the server would not fetch anything either) */
+var RC_PAGE=Date.now();
+function rcFresh(fn,c){ return fn==='api_getCareerThread'&&!!c.incoming&&c.savedAt>=RC_PAGE&&Date.now()-c.savedAt<300000; }
+function rcDrop(fn,id){ var key='r:'+fn+':'+id, ses=state.session; delete RC.rec[key]; if(ses) rcKey(ses).then(function(){ return rcOp('readwrite',function(s){ return s.delete(key); }); }).catch(function(){}); }
+function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; if(rcFresh(fn,c)){ T[id]=Object.assign({},c); return; } T[id]=Object.assign({},c,{_cached:true}); var stale=function(){ if(T[id]&&T[id]._cached){ T[id]=Object.assign({},T[id],{_stale:true}); again(); } };
+  call(fn,id).then(function(r){ if(RC_REC[fn](r)){ T[id]=r; again(); } else stale(); },stale); }
 var afThreadRc=afThread; afThread=function(a){ rcSeed(state.thr=state.thr||{},a.id,'api_getCareerThread',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afThreadRc(a); };
 var afListingRc=afListing; afListing=function(a){ rcSeed(state.lst=state.lst||{},a.id,'api_getOpportunityDetail',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afListingRc(a); };
 var oThreadRc=oThread; oThread=function(r){ rcSeed(state.othr=state.othr||{},r.id,'api_getOutreachThread',function(){ if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); return oThreadRc(r); };
 var oTextRc=oText; oText=function(r){ if(r&&r.hasBody) rcSeed(state.oprev=state.oprev||{},r.id,'api_getOutreachPreview',function(){ if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); return oTextRc(r); };
+/* Warm-up: once the Career screen is open, the correspondence of its waiting records is read quietly, one at a time, so opening one paints from the cache.
+   The server does no write and no mailbox call for these reads. Stops on a hidden tab, offline, another session or a server without the warm-up mode. */
+var PF={busy:false,done:{},n:0,MAX:40};
+function afPrefetch(list){
+  var ses=state.session; if(PF.busy||!ses) return; PF.busy=true;
+  var q=list.filter(function(a){ return !PF.done[a.id]&&!(state.thr||{})[a.id]&&!RC.rec['r:api_getCareerThread:'+a.id]; });
+  (function next(){
+    var a=q.shift(); if(!a||PF.n>=PF.MAX||state.session!==ses||document.hidden||!navigator.onLine){ PF.busy=false; return; }
+    if((state.thr||{})[a.id]) return next();
+    PF.done[a.id]=1; PF.n++; call('api_getCareerThread',a.id,{prefetch:true}).then(function(r){ if(!r||!r.ok||!r.prefetched){ PF.busy=false; return; } setTimeout(next,250); },function(){ PF.busy=false; });
+  })();
+}
+var vCareerPf=vCareer; vCareer=function(v,d){ var out=vCareerPf(v,d); if(d&&d.dpo&&!d._cached){ clearTimeout(PF.t); PF.t=setTimeout(function(){ if(state.view!==CAREER_V) return; var L=afLists(d); afPrefetch(L.replies.concat(L.drafts,L.follow||[])); },1200); } return out; };
+/* tracker catch-up: once per session, only when the live data shows a Gmail-verified send the tracker row does not have yet */
+var TRK={ses:''};
+var setDataTrk=setData; setData=function(d){ setDataTrk(d); var ses=state.session; if(!ses||TRK.ses===ses||!d||d._cached||!((d.dpo||{}).actions||[]).some(function(a){ return a.sentProof&&a.sentProof.trackerPending; })) return;
+  TRK.ses=ses; call('api_syncCareerTracker').then(function(r){ if(r&&r.ok&&Object.keys(r.results||{}).some(function(k){ return /^WRITTEN/.test(r.results[k]); })&&!state.loading) load(true); },function(){}); };
 var RC_T={afThread:function(a){ return afThread(a); },afListing:function(a){ return afListing(a); },oThread:function(r){ return oThread(r); },oText:function(r){ return oText(r); },recCount:function(){ return Object.keys(RC.rec).length; },wipes:function(m){ return RC_WIPE.test(m); }}; if(window.__pcc) window.__pcc.rc=RC_T;
 var bootAllRec=bootAll; bootAll=function(){ return rcRecLoad().then(function(){ return bootAllRec(); }); };
 var loadFinRc=loadFin; loadFin=function(force){ var f=state.fin=state.fin||{}; if(!f.data&&!force) rcViewLoad('v:fin').then(function(c){ if(c&&!f.data){ f.data=c.data; f.cachedAt=c.at; if(state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); } }); return loadFinRc(force); };

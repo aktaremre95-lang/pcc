@@ -3626,6 +3626,7 @@ var AF_EXEC={CLAIMED:['Gönderiliyor','warn'],SENT_VERIFIED:['Gönderildi — Gm
 function afSendBtn(a,kind,r,why,on){
   if(!r.messageId||r.origin==='TEMPLATE') return null; /* a suggestion text is not a prepared message: no approval control */
   var x=AF_EXEC[r.execution], q={kind:kind,id:a.id,messageId:r.messageId};
+  if(r.execution==='FAILED') return el('span',{class:'afb',style:'margin:0'},[tg(x[0],x[1]),el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){ afSendOpen(a,q,r); }},['Yeniden incele'])]); /* the server allows it only if the sender has no record of the failed attempt */
   if(x||state.sendTried&&state.sendTried[r.messageId]) return el('span',{class:'afb',style:'margin:0'},[tg((x||AF_EXEC.CLAIMED)[0],(x||AF_EXEC.CLAIMED)[1]),/^(SENT_VERIFIED|FAILED)$/.test(r.execution)?null:el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Sonucu kontrol et'])]);
   return el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){ afSendOpen(a,q,r); }},[on?'Gönder…':'Önizle · gönderim kapalı']);
 }
@@ -3665,7 +3666,7 @@ function afSendOpen(a,q,r){
       if(used||b.disabled) return; if(Date.now()>=x.exp){ afSendOpen(a,q,r); return; } /* expired: re-verify silently, never send an unverified text */
       used=true; b.disabled=true; b.textContent='Gönderiliyor…'; (state.sendTried=state.sendTried||{})[q.messageId]=1; var tc=performance.now();
       var s={}; Object.keys(q).forEach(function(k){ s[k]=q[k]; }); s.digest=x.digest; s.exp=x.exp; s.token=x.token;
-      call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; y.clientMs=Math.round(performance.now()-tc); if(!y.state&&!y.ok) delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED'){ ui.afEdit=null; try{ localStorage.removeItem('pcc-afd:'+a.id+':'+q.messageId); }catch(e){} } afSendDone(a,y,host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
+      call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; y.clientMs=Math.round(performance.now()-tc); if((!y.state&&!y.ok)||y.state==='FAILED') delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED'){ ui.afEdit=null; try{ localStorage.removeItem('pcc-afd:'+a.id+':'+q.messageId); }catch(e){} } afSendDone(a,y,host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
     };
     host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:'Gönder, yukarıdaki alıcıya bu metni ve ekleri tek bir e-posta olarak yollar.'}),el('div',{class:'afb'},[b])]));
   }

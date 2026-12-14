@@ -4564,7 +4564,8 @@ function piCareerHealth(d){
   var st=(d.dpoState||{}).state;
   row('Veri tazeliği',st==='OK'?'Güncel okundu':st||'bilinmiyor',st==='OK'?'ok':'warn','son satır '+(d.dpo.latestUpdate||'bilinmiyor'));
   var gm=iss.filter(function(i){ return i.code==='OP_FAILED:CAREER_SYNC'; })[0];
-  row('Gmail eşitleme',gm?'Hata':S?'Kayıtlı hata yok':'bilinmiyor',gm?'err':S?'':'warn',gm?gm.evidence:'');
+  var sy=state.sync&&state.sync.enabled?state.sync:null, fr=sy?sy.freshness:null;
+  row('Gmail eşitleme',gm?'Hata':fr?SYNC_STATE_TR[fr.state]||fr.state:S?'Kayıtlı hata yok':'bilinmiyor',gm||fr&&fr.state==='ERROR'?'err':fr?(fr.state==='FRESH'?'ok':'warn'):S?'':'warn',gm?gm.evidence:sy&&sy.last_success_at?'son başarılı '+fmtNat(sy.last_success_at)+(sy.pending.review?' · '+sy.pending.review+' eşleşme bekliyor':''):'');
   var ex=Object.keys(state.thr||{}).map(function(k){ return ((state.thr[k]||{}).executor||{}).available; }).filter(function(v){ return v!==undefined; }), up=ex.indexOf(true)!==-1;
   row('Gönderici (executor)',!ex.length?'Kayıt açılınca kontrol edilir':up?'Kullanılabilir':'Kapalı veya erişilemiyor',!ex.length?'':up?'ok':'err');
   var blk=careerAll(d).filter(function(a){ return a.status==='BLOCKED_CV'||a.status==='BOUNCED'; }).length, crit=iss.filter(function(i){ return i.severity==='CRITICAL'; }).length;
@@ -5123,9 +5124,11 @@ function rcRecSave(fn,id,r){ var ses=state.session; if(!ses) return; var key='r:
 var callRcR=call; call=function(fn){ var p=callRcR.apply(null,arguments), id=arguments[1]; if(RC_REC[fn]&&(typeof id==='string'||typeof id==='number')) p.then(function(r){ if(RC_REC[fn](r)) rcRecSave(fn,id,r); },function(){}); return p; };
 /* a copy read in this very page minutes ago, with the incoming mail already in it, needs no second call (the server would not fetch anything either) */
 var RC_PAGE=Date.now();
-function rcFresh(fn,c){ return fn==='api_getCareerThread'&&!!c.incoming&&c.savedAt>=RC_PAGE&&Date.now()-c.savedAt<300000; }
+/* the list state names a message newer than the kept copy (the mailbox sync stored it): the copy is behind */
+function rcBehind(id,c){ var m=afConvMap()[id]; return !!(m&&c&&c.conv&&((m.lastInAt||'')>(c.conv.lastInAt||'')||(m.lastOutAt||'')>(c.conv.lastOutAt||''))); }
+function rcFresh(fn,c,id){ return fn==='api_getCareerThread'&&!!c.incoming&&!rcBehind(id,c)&&c.savedAt>=RC_PAGE&&Date.now()-c.savedAt<300000; }
 function rcDrop(fn,id){ var key='r:'+fn+':'+id, ses=state.session; delete RC.rec[key]; if(ses) rcKey(ses).then(function(){ return rcOp('readwrite',function(s){ return s.delete(key); }); }).catch(function(){}); }
-function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; if(rcFresh(fn,c)){ T[id]=Object.assign({},c); return; } T[id]=Object.assign({},c,{_cached:true}); var stale=function(){ if(T[id]&&T[id]._cached){ T[id]=Object.assign({},T[id],{_stale:true}); again(); } };
+function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; if(rcFresh(fn,c,id)){ T[id]=Object.assign({},c); return; } T[id]=Object.assign({},c,{_cached:true}); var stale=function(){ if(T[id]&&T[id]._cached){ T[id]=Object.assign({},T[id],{_stale:true}); again(); } };
   call(fn,id).then(function(r){ if(RC_REC[fn](r)){ T[id]=r; again(); } else stale(); },stale); }
 var afThreadRc=afThread; afThread=function(a){ rcSeed(state.thr=state.thr||{},a.id,'api_getCareerThread',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afThreadRc(a); };
 var afListingRc=afListing; afListing=function(a){ rcSeed(state.lst=state.lst||{},a.id,'api_getOpportunityDetail',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afListingRc(a); };
@@ -5136,11 +5139,14 @@ var oTextRc=oText; oText=function(r){ if(r&&r.hasBody) rcSeed(state.oprev=state.
 var PF={busy:false,done:{},n:0,MAX:40};
 function afPrefetch(list){
   var ses=state.session; if(PF.busy||!ses) return; PF.busy=true;
-  var q=list.filter(function(a){ return !PF.done[a.id]&&!(state.thr||{})[a.id]&&!RC.rec['r:api_getCareerThread:'+a.id]; });
+  /* a kept copy older than the mailbox sync (the list state names a newer message) is read again, so it opens complete */
+  var old=function(a){ return rcBehind(a.id,RC.rec['r:api_getCareerThread:'+a.id]); };
+  var key=function(a){ var m=afConvMap()[a.id]||{}; return a.id+'|'+(m.lastInAt||'')+'|'+(m.lastOutAt||''); };
+  var q=list.filter(function(a){ return !PF.done[key(a)]&&(old(a)||(!(state.thr||{})[a.id]&&!RC.rec['r:api_getCareerThread:'+a.id])); });
   (function next(){
     var a=q.shift(); if(!a||PF.n>=PF.MAX||state.session!==ses||document.hidden||!navigator.onLine){ PF.busy=false; return; }
-    if((state.thr||{})[a.id]) return next();
-    PF.done[a.id]=1; PF.n++; call('api_getCareerThread',a.id,{prefetch:true}).then(function(r){ if(!r||!r.ok||!r.prefetched){ PF.busy=false; return; } setTimeout(next,250); },function(){ PF.busy=false; });
+    var fresh=old(a), T=state.thr||{}; if(T[a.id]&&(!fresh||T[a.id].loading)) return next();
+    PF.done[key(a)]=1; PF.n++; call('api_getCareerThread',a.id,{prefetch:true}).then(function(r){ if(!r||!r.ok||!r.prefetched){ PF.busy=false; return; } if(fresh&&(state.thr||{})[a.id]&&!ui.afEdit) delete state.thr[a.id]; setTimeout(next,250); },function(){ PF.busy=false; });
   })();
 }
 var vCareerPf=vCareer; vCareer=function(v,d){ var out=vCareerPf(v,d); if(d&&d.dpo&&!d._cached){ clearTimeout(PF.t); PF.t=setTimeout(function(){ if(state.view!==CAREER_V) return; var L=afLists(d); afPrefetch(L.replies.concat(L.drafts,L.follow||[])); },1200); } return out; };
@@ -5148,6 +5154,50 @@ var vCareerPf=vCareer; vCareer=function(v,d){ var out=vCareerPf(v,d); if(d&&d.dp
 var TRK={ses:''};
 var setDataTrk=setData; setData=function(d){ setDataTrk(d); var ses=state.session; if(!ses||TRK.ses===ses||!d||d._cached||!((d.dpo||{}).actions||[]).some(function(a){ return a.sentProof&&a.sentProof.trackerPending; })) return;
   TRK.ses=ses; call('api_syncCareerTracker').then(function(r){ if(r&&r.ok&&Object.keys(r.results||{}).some(function(k){ return /^WRITTEN/.test(r.results[k]); })&&!state.loading) load(true); },function(){}); };
+/* ===== mailbox coverage (CareerMailbox.gs): stored draft copy, new reply, matches to confirm, sync freshness, wider warm-up ===== */
+PWA_READ.api_getCareerReview=1; PWA_READ.api_getCareerSyncStatus=1;
+var SYNC_STATE_TR={OFF:'Kapalı',NEVER:'Henüz çalışmadı',FRESH:'Güncel',STALE:'Güncel değil',ERROR:'Hata'};
+function cmReset(a){ if(state.thr) delete state.thr[a]; rcDrop('api_getCareerThread',a); }
+var afMailCm=afMail; afMail=function(a,d,kind){
+  var box=afMailCm(a,d,kind), t=(state.thr||{})[a.id]||{}, s=t.draftSnapshot;
+  if(t.loading||t.err) return box;
+  if(s) box.appendChild(evSec('Gmail taslağı · kayıtlı kopya',[s.state==='MISSING'?el('p',{text:'Gmail\'de bu taslak artık yok.'}):el('div',null,[evKv([['Alıcı',s.to],['CC',s.cc],['Konu',s.subject],['Ekler',(s.files||[]).map(function(f){ return f.name; }).join(', ')]]),el('pre',{class:'sm',style:'white-space:pre-wrap;margin-top:8px',text:s.body}),s.differs?el('p',{class:'sm',text:'Gmail taslağı PCC\'deki hazırlık metninden farklı.'}):null])],'',(s.checkedAt?fmtNat(s.checkedAt)+' itibarıyla. ':'')+'Yalnız okuma içindir; gönderimden önce Gmail yeniden kontrol edilir.'));
+  if(!t.reply&&!a.restricted&&a.status!=='MONITOR_ONLY'&&t.conv&&t.conv.state==='AWAITING_REPLY'&&t.conv.pcc){ var b=el('button',{type:'button',class:'btn primary','data-cm-new':a.id,onclick:function(){ b.disabled=true; call('api_createCareerReply',{id:a.id}).then(function(r){ if(!r||!r.ok){ b.disabled=false; toast((r&&r.error)||'Cevap hazırlanamadı','err'); return; } cmReset(a.id); render(); },function(e){ b.disabled=false; toast(e.message,'err'); }); }},['Yeni cevap hazırla']); box.appendChild(el('div',{class:'afb'},[b])); }
+  return box;
+};
+function cmLoad(force){
+  var ses=state.session; if(!ses||(state.cm&&state.cm.ses===ses&&!force)) return; var c=state.cm={ses:ses,items:[],total:0};
+  var again=function(){ if(state.view===CAREER_V&&!ui.afEdit) render(); };
+  call('api_getCareerReview').then(function(r){ if(state.cm!==c||!r||!r.ok) return; c.items=r.items||[]; c.total=r.total||0; if(c.total) again(); },function(){});
+}
+function cmCard(d){
+  var c=state.cm; if(!c||c.ses!==state.session||!c.items.length) return null;
+  var names={}; careerAll(d).forEach(function(a){ names[a.id]=afParts(a).company; });
+  var done=function(x,id,btn){ btn.disabled=true; call('api_resolveCareerReview',{threadId:x.threadId,actionId:id}).then(function(r){ if(!r||!r.ok){ btn.disabled=false; toast((r&&r.error)||'Kaydedilemedi','err'); return; } if(id) cmReset(id); toast(id?'Yazışma kayda bağlandı':'İlgisiz olarak işaretlendi','ok'); cmLoad(true); c.items=c.items.filter(function(i){ return i!==x; }); state.cm=c; render(); },function(e){ btn.disabled=false; toast(e.message,'err'); }); };
+  return el('section',{class:'afc','data-cm-review':String(c.total),style:'margin-bottom:12px'},[el('h3',{text:'Eşleşmesi doğrulanacak yazışmalar ('+c.total+')'}),el('div',{class:'sm',text:'Hiçbir kayda kendiliğinden bağlanmadı.'})].concat(c.items.slice(0,5).map(function(x){
+    return el('div',{style:'margin-top:10px','data-cm-thread':x.threadId},[el('b',{text:(x.fromName||x.from||'Gönderen yok')+' · '+(x.subject||'Konu yok')}),el('div',{class:'sm',text:[x.from,x.at?fmtNat(x.at):'',x.kind==='BOUNCE'?'Teslim hatası':x.kind==='AUTO_REPLY'?'Otomatik yanıt':x.direction==='OUT'?'Siz gönderdiniz':'Gelen'].filter(Boolean).join(' · ')}),
+      el('div',{class:'afb'},(x.candidates||[]).filter(function(id){ return names[id]; }).map(function(id){ var b=el('button',{type:'button',class:'btn',onclick:function(){ done(x,id,b); }},[names[id]+' kaydına bağla']); return b; }).concat([(function(){ var b=el('button',{type:'button',class:'btn',onclick:function(){ done(x,'',b); }},['İlgisiz']); return b; })()]))]);
+  })));
+}
+if(typeof piCareerHealth==='function'){ var piCareerHealthCm=piCareerHealth; piCareerHealth=function(){ if(state.sync===undefined&&state.session){ state.sync=null; call('api_getCareerSyncStatus').then(function(r){ if(r&&r.ok&&r.sync){ state.sync=r.sync; if(!ui.afEdit) render(); } },function(){}); } return piCareerHealthCm.apply(this,arguments); }; }
+var vCareerCm=vCareer; vCareer=function(v,d){ var out=vCareerCm(v,d); if(d&&d.dpo&&!d._cached){ if(ui.aft==='replies') cmLoad(); var root=v.querySelector('.af'), card=ui.aft==='replies'?cmCard(d):null; if(root&&card) root.insertBefore(card,root.children[1]||null); } return out; };
+/* records opened often are warmed first; only for them (3 at most, after the correspondence warm-up) the vacancy text too. Counted in this browser only and removed with the account. */
+var CM_VISITS='pcc_pi_visits';
+function cmVisits(){ try{ return JSON.parse(localStorage.getItem(CM_VISITS)||'{}')||{}; }catch(e){ return {}; } }
+var openAFCm=openAF; openAF=function(tab,id,silent){ if(id){ try{ var m=cmVisits(); m[id]=(m[id]||0)+1; var k=Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).slice(0,30), o={}; k.forEach(function(x){ o[x]=m[x]; }); localStorage.setItem(CM_VISITS,JSON.stringify(o)); }catch(e){} } return openAFCm(tab,id,silent); };
+var signedInCm=signedIn; signedIn=function(session,user){ var u=String(user||'').toLowerCase(), was=String(fetchStore('pcc_acct')||'').toLowerCase(); if(u&&was&&u!==was){ piWipe(); state.cm=null; state.sync=null; } return signedInCm(session,user); };
+var LP={busy:false,done:{},n:0,MAX:3};
+function cmListings(list){
+  var ses=state.session; if(LP.busy||!ses) return; LP.busy=true; var q=list.filter(function(a){ return !LP.done[a.id]&&!RC.rec['r:api_getOpportunityDetail:'+a.id]; });
+  var waits=0;
+  (function next(){ if(PF.busy){ if(++waits>30){ LP.busy=false; return; } return void setTimeout(next,2000); } /* never beside the correspondence warm-up */
+    var a=q.shift(); if(!a||LP.n>=LP.MAX||state.session!==ses||document.hidden||!navigator.onLine){ LP.busy=false; return; } LP.done[a.id]=1; LP.n++; call('api_getOpportunityDetail',a.id,{prefetch:true}).then(function(r){ if(!r||!r.ok){ LP.busy=false; return; } setTimeout(next,250); },function(){ LP.busy=false; }); })();
+}
+var afPrefetchCm=afPrefetch; afPrefetch=function(list){
+  var d=state.data, m=cmVisits(), often=d?careerAll(d).filter(function(a){ return m[a.id]>1; }).sort(function(a,b){ return m[b.id]-m[a.id]; }).slice(0,5):[];
+  afPrefetchCm(often.concat(list.filter(function(a){ return often.indexOf(a)<0; })));
+  if(often.length) cmListings(often);
+};
 var RC_T={afThread:function(a){ return afThread(a); },afListing:function(a){ return afListing(a); },oThread:function(r){ return oThread(r); },oText:function(r){ return oText(r); },recCount:function(){ return Object.keys(RC.rec).length; },wipes:function(m){ return RC_WIPE.test(m); }}; if(window.__pcc) window.__pcc.rc=RC_T;
 var bootAllRec=bootAll; bootAll=function(){ return rcRecLoad().then(function(){ return bootAllRec(); }); };
 var loadFinRc=loadFin; loadFin=function(force){ var f=state.fin=state.fin||{}; if(!f.data&&!force) rcViewLoad('v:fin').then(function(c){ if(c&&!f.data){ f.data=c.data; f.cachedAt=c.at; if(state.view==='Daily Briefing'||state.view==='Economy & Markets') render(); } }); return loadFinRc(force); };

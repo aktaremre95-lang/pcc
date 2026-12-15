@@ -2445,7 +2445,7 @@ function vHome(v,d){
   var top=nd?personalNews(nd.items,newsPrefs()):[], fd=FN.data, fb=fd?fd.brief:(d.financeBrief&&d.financeBrief.lines&&d.financeBrief.lines.length?d.financeBrief:null);
   var acts=todayActions(d,x,A,p,o), dateStr; try{ dateStr=new Intl.DateTimeFormat('tr-TR',{timeZone:'Asia/Makassar',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()); }catch(e){ dateStr=d.today||''; }
   v.appendChild(el('div',{class:'hello'},[el('div',{class:'dt',text:fmtNat(Date.now())}),el('h2',{text:'Günaydın, Emre.'}),el('div',{class:'up',text:cur&&cur.created_at?'Son güncelleme: '+fmtNat(cur.created_at):'Canlı veriler '+hhmm(state.loadedAt)})]));
-  v.appendChild(briefingCard(d,S)); v.appendChild(careerSummary(d,S));
+  v.appendChild(briefingCard(d,S)); v.appendChild(careerSummary(d,S)); v.appendChild(homeFlightLine());
   function grp(icon,title,mod,lines,fallback){
     var kids=[el('h4',{text:tt(title)})], L2=(lines&&lines.length?lines:fallback).slice(0,3);
     L2.forEach(function(t){ var o=typeof t==='string'?{t:t,f:function(){ go(mod); }}:t; kids.push(ln(homeText(o.t,d,raw),o.f)); });
@@ -3705,11 +3705,12 @@ var vSettingsPushBase=vSettings;
 vSettings=function(v,d){ vSettingsPushBase(v,d); var dv=$('af-devices'); v.insertBefore(pushCard(),dv&&dv.parentNode===v?dv.nextSibling:v.firstChild); if(!PUSHS.cfg&&!PUSHS.err&&!PUSHS.busy){ PUSHS.busy=true; call('api_pushConfig').then(function(r){ if(!r||!r.ok||!r.prefs||!r.devices||!r.quiet) throw new Error((r&&r.error)||'okunamadı'); PUSHS.cfg=r; return pushHere().then(function(id){ PUSHS.here=id; }); }).catch(function(e){ PUSHS.err=e.message; }).then(function(){ PUSHS.busy=false; if(state.view==='Settings') render(); }); } };
 /* AF-JS-BEGIN */
 /* ===== vNext Action-first, Phase 1: Home + Career action center + opportunity detail ===== */
-var CAREER_V='DPO & Cruise Recruitment', AF_TABS={tracker:'Genel Bakış',replies:'Yanıtlar',drafts:'Hazır taslaklar',follow:'Takipler',answered:'Yanıtlandı',opps:'Fırsatlar',history:'Geçmiş'};
+var CAREER_V='DPO & Cruise Recruitment', AF_TABS={tracker:'Genel Bakış',replies:'Yanıtlar',drafts:'Hazır mesajlar',follow:'Takipler',answered:'Yanıtlandı',opps:'Fırsatlar',history:'Geçmiş'};
 PWA_READ.api_getCareerThread=1; PWA_READ.api_pushConfig=1; PWA_READ.api_getCareerConv=1;
 /** Which conversations are already answered: one read, states only. Until it arrives (or if it fails) nothing is hidden. */
 function afConvLoad(){ /* bootstrap carries the states; nothing to fetch */ }
 function afConvMap(){ var c=(state.data||{}).careerConv; return c&&c.map?c.map:{}; }
+function afPrep(a){ var c=afConvMap()[a.id]; return !!(c&&c.prepared>0&&!c.held); }
 function afConvOf(a){ var c=afConvMap()[a.id]; return c?c.state:''; }
 function afConvAt(a){ var c=afConvMap()[a.id]; return c?c.lastOutAt||'':''; }
 HUMAN_STATUS.BLOCKED_CV='CV eki bekliyor'; STAT_SHORT.BLOCKED_CV='CV bekliyor'; NEXT_ACTION.BLOCKED_CV='CV ekini tamamla';
@@ -3739,7 +3740,7 @@ function afLists(d){
   var A=careerAll(d), today=d.today||'', pr=function(a){ return a.priority==='P1'?0:a.priority==='P2'?1:2; };
   var late=function(a){ var x=afDeadline(a); return x&&x<today?1:0; }, OPP={NEEDS_VERIFICATION:1,PORTAL_REQUIRED:1,READY_FOR_DRAFT:1,BLOCKED_CV:1};
   var rep=A.filter(function(a){ return afIsReply(a)&&afConvOf(a)!=='ANSWERED'; }).sort(function(a,b){ return (a.status==='REPLIED'?0:1)-(b.status==='REPLIED'?0:1)||pr(a)-pr(b)||String(b.updated||'').localeCompare(String(a.updated||'')); });
-  return {replies:rep,answered:A.filter(function(a){ return afConvOf(a)==='ANSWERED'; }).sort(function(a,b){ return afConvAt(b).localeCompare(afConvAt(a)); }),drafts:A.filter(function(a){ return afIsDraft(a)&&!afIsReply(a); }),follow:A.filter(function(a){ return (a.group==='due'||a.group==='overdue')&&!afIsReply(a)&&!afIsDraft(a); }).sort(function(a,b){ return pr(a)-pr(b)||String(a.followUp||'').localeCompare(String(b.followUp||'')); }),
+  return {replies:rep,answered:A.filter(function(a){ return afConvOf(a)==='ANSWERED'; }).sort(function(a,b){ return afConvAt(b).localeCompare(afConvAt(a)); }),drafts:A.filter(function(a){ return (afIsDraft(a)&&!afIsReply(a))||(afPrep(a)&&!afIsReply(a)); }),follow:A.filter(function(a){ return (a.group==='due'||a.group==='overdue')&&!afIsReply(a)&&!afIsDraft(a); }).sort(function(a,b){ return pr(a)-pr(b)||String(a.followUp||'').localeCompare(String(b.followUp||'')); }),
     opps:A.filter(function(a){ return OPP[a.status]&&!a.restricted&&!afIsReply(a); }).sort(function(a,b){ return late(a)-late(b)||pr(a)-pr(b)||(b.sourceVerified?1:0)-(a.sourceVerified?1:0); }),late:late};
 }
 /* ---- stable deep links: #career/<tab>/<action id> ---- */
@@ -3920,10 +3921,11 @@ function evAi(o){
 /** C. A prepared answer with its exact recipient, text, attachment and approval state. */
 function evReply(a,kind,t,r,o){
   var e=afEditable(a,r.body||'',Object.assign({ownerDraft:t&&t.ownerDraft},r)), why=kind==='outreach'?'ofwhy':'afwhy', AP={APPROVED:['Onaylandı · gönderim bekliyor',''],EXPIRED:['Onay süresi doldu','warn'],INVALIDATED:['Metin değişti, onay düştü','warn'],SENT_VERIFIED:['Gönderildi','ok'],SENT_UNVERIFIED:['Gönderim doğrulanmadı','warn'],SENT_WITHOUT_APPROVAL:['Onaysız gönderim kaydı','err'],SENT_CHANGED:['Onaydan farklı gönderim','err']}[r.approval]||['Onay bekliyor',''];
+  var held=r.hold||(/^\d{4}-\d\d-\d\d$/.test(r.validUntil||'')&&r.validUntil<new Date(Date.now()+288e5).toISOString().slice(0,10)?'Fırsatın geçerlilik süresi doldu ('+r.validUntil+'); gönderilmez.':'');
   var ed=tg('Düzenlendi',''), sync=function(){ ed.style.display=e.ta.value.trim()!==String(r.body||'').trim()?'':'none'; }; e.ta.addEventListener('input',sync); sync(); evGrow(e.ta);
-  return [el('div',{class:'evh'},[tg(r.verified?'Gmail taslağı doğrulandı':'Öneri metni · Gmail taslağı değil',r.verified?'ok':'warn'),tg(AP[0],AP[1]),ed]),
+  return [el('div',{class:'evh'},[tg(r.verified?'Gmail taslağı doğrulandı':'Öneri metni · Gmail taslağı değil',r.verified?'ok':'warn'),tg(AP[0],AP[1]),held?tg('Beklemede','warn'):null,ed]),
     evKv([['Gönderen hesap',t.account||'Doğrulanmadı'],['Alıcı',r.to||'Doğrulanmadı'],['CC',r.cc||'Yok'],['BCC',r.bcc],['Konu',r.subject||'Yok'],['Ek',evFiles(r.attachments)||'Yok']]),e.ta,
-    el('div',{class:'afb'},[afSendBtn(a,kind,r,why,(t.executor||{}).available===true),e.btn,o.gm?evLk(o.gm,'Gmail\'de cevapla ↗',(t.executor||{}).available===true?'btn':'btn primary'):null,afDefer(a),afReject(a)]),el('div',{class:'sm',id:why,style:'margin-top:8px',text:(t.executor||{}).reason||'Gönderim kapalı.'})];
+    el('div',{class:'afb'},[afSendBtn(a,kind,r,why,(t.executor||{}).available===true&&!held),e.btn,o.gm?evLk(o.gm,'Gmail\'de cevapla ↗',(t.executor||{}).available===true?'btn':'btn primary'):null,afDefer(a),afReject(a)]),el('div',{class:'sm',id:why,style:'margin-top:8px',text:held||(t.executor||{}).reason||'Gönderim kapalı.'})];
 }
 function evGrow(ta){ requestAnimationFrame(function(){ if(ta.isConnected) ta.style.height=Math.min(640,ta.scrollHeight+4)+'px'; }); return ta; }
 /* the original vacancy, loaded only when its record is open */
@@ -4019,7 +4021,7 @@ vCareer=function(v,d){
   if(f.id&&!sel) root.appendChild(el('div',{class:'err-box',text:'Bu kayıt takip tablosunda bulunamadı.'}));
   if(tab==='opps'){ root.appendChild(el('div',null,plist('af_opps',L.opps,function(a){ return el('div',{style:'margin-bottom:12px'},[afRow('ship',afParts(a).title,(L.late(a)?'Son tarih geçti · ':'')+afNext(a,d),function(){ openAF('opps',a.id); },{'data-aid':a.id})]); },'Bekleyen fırsat yok.',10))); return; }
   if(tab==='history'){ root.appendChild(el('div',null,plist('af_hist',d.dpo.apps.rows,function(r){ return el('section',{class:'afc',style:'margin-bottom:12px'},[el('h3',{text:afClean(r.company)+' — '+afClean(r.role)}),el('div',{class:'sm',text:[statLab(r.status),r.last?'Son temas '+(fmtNat(r.last)||r.last):'',r.signal||''].filter(Boolean).join(' · ')})]); },'Başvuru geçmişi yok.',10))); return; }
-  var K={replies:['reply','Gelen yanıtlar','İşlem bekleyenler önce','Şu anda yanıt bekleyen recruiter mesajı yok.'],drafts:['draft','Hazır Gmail taslakları','Gönderilmeyi bekliyor','Doğrulanmış Gmail taslağı yok.'],follow:['follow','Vadesi gelen takipler','Öncelikli olanlar önce','Vadesi gelen takip yok.'],answered:['answered','Yanıtlanan yazışmalar','Cevap gerekmiyor; yeni mesaj gelirse Yanıtlar\'a döner','Yanıtlanmış yazışma yok.']}[tab], list=L[tab];
+  var K={replies:['reply','Gelen yanıtlar','İşlem bekleyenler önce','Şu anda yanıt bekleyen recruiter mesajı yok.'],drafts:['draft','Hazır mesajlar','Gönderilmeyi bekliyor','Doğrulanmış Gmail taslağı yok.'],follow:['follow','Vadesi gelen takipler','Öncelikli olanlar önce','Vadesi gelen takip yok.'],answered:['answered','Yanıtlanan yazışmalar','Cevap gerekmiyor; yeni mesaj gelirse Yanıtlar\'a döner','Yanıtlanmış yazışma yok.']}[tab], list=L[tab];
   if(sel&&list.indexOf(sel)<0) list=[sel].concat(list);
   if(!list.length){ root.appendChild(el('section',{class:'afc'},[el('h3',{text:K[1]}),el('div',{class:'sm',text:K[3]})])); return; }
   root.appendChild(afSplit(list,sel||list[0],d,K[0],K[1],K[2]));
@@ -4033,14 +4035,14 @@ vHome=function(v,d){
   var cv=function(k){ return dpo?String(L[k].length):'—'; }, cs=function(s){ return dpo?s:'Takip tablosu okunamadı'; };
   var one=function(k){ return function(){ openAF(k,L[k].length===1?L[k][0].id:''); }; };
   var bds1=B.ready.concat(B.thumbReady)[0], goB=function(){ var id=bds1?bds1.c.id:B.final[0]?B.final[0].id:''; if(id) goDecision(id); else go(BDS); };
-  root.appendChild(el('section',{class:'g4','aria-label':'Bugünün sayıları'},[ct('mail',cv('replies'),'Recruiter yanıtı',cs(L.replies.length?'İncele ve cevapla':'Bekleyen yanıt yok'),one('replies')),ct('doc',cv('drafts'),'Hazır Gmail taslağı',cs(L.drafts.length?'İncele ve gönder':'Hazır taslak yok'),one('drafts')),ct('clock',cv('follow'),'Takip işlemi',cs(L.follow.length?'Vadesi gelen kayıtlar':'Vadesi gelen kayıt yok'),one('follow')),ct('film',pk?String(B.total):'—','İçerik onayı',pk?(B.total?'İncele ve karar ver':'Bekleyen karar yok'):'İçerik verisi okunamadı',goB)]));
+  root.appendChild(el('section',{class:'g4','aria-label':'Bugünün sayıları'},[ct('mail',cv('replies'),'Recruiter yanıtı',cs(L.replies.length?'İncele ve cevapla':'Bekleyen yanıt yok'),one('replies')),ct('doc',cv('drafts'),'Hazır mesaj',cs(L.drafts.length?'İncele, düzenle ve gönder':'Hazır mesaj yok'),one('drafts')),ct('clock',cv('follow'),'Takip işlemi',cs(L.follow.length?'Vadesi gelen kayıtlar':'Vadesi gelen kayıt yok'),one('follow')),ct('film',pk?String(B.total):'—','İçerik onayı',pk?(B.total?'İncele ve karar ver':'Bekleyen karar yok'):'İçerik verisi okunamadı',goB)]));
   var P=[], push=function(i,t,s,f,id,score,mod){ P.push({score:score,row:afRow(i,t,(mod?mod+' · ':'')+s,f,id?{'data-aid':id}:null)}); };
   var rk=bRisks(d.pimo); if(rk.up.length) push('alert','Kritik: '+(rk.up[0].c.title||rk.up[0].c.id)+(rk.up.length>1?' ve '+(rk.up.length-1)+' onaylı yayın daha':'')+' zamanlanmadı',bWhen(rk.up[0].ms)+' · Metricool kaydı doğrulanmadı',function(){ ui.bt='plan'; ui.bsel='p:'+rk.up[0].c.id; go(BDS); },null,100,'Bright Discovery Studio'); else if(rk.miss.length) push('alert',(rk.miss[0].c.title||rk.miss[0].c.id)+(rk.miss.length>1?' ve '+(rk.miss.length-1)+' onaylı yayın daha':'')+': saati geçti','Yayın kanıtı yok · yeni saat kararı sizde',function(){ ui.bt='plan'; ui.bsel='p:'+rk.miss[0].c.id; go(BDS); },null,96,'Bright Discovery Studio'); if(rk.wait.length&&!rk.up.length) push('clock',(rk.wait[0].c.title||rk.wait[0].c.id)+(rk.wait.length>1?' ve '+(rk.wait.length-1)+' yayın daha':'')+': zamanlama sırada','Onaylandı; tüketici otomatik zamanlayacak · '+bWhen(rk.wait[0].ms),function(){ ui.bt='plan'; ui.bsel='p:'+rk.wait[0].c.id; go(BDS); },null,45,'Bright Discovery Studio');
   L.replies.slice(0,1).forEach(function(a){ var none=/açık pozisyon (yok|bulunm)|no open position/i.test(a.note+' '+a.why); var who=afWho(a); push('mail',(who?trGen(who)+' yanıtını':afParts(a).company+': yanıtını')+' incele'+(none?' ve teşekkür et':' ve cevapla'),none?'Açık pozisyon yok · cevap önerisini gör':afNext(a,d),function(){ openAF('replies',a.id); },a.id,90,'Kariyer'); P[P.length-1].row.setAttribute('data-reply','1'); });
   if(B.total) push('film',bds1?bdsTitle(d,bds1.c.id)+': karar ver':B.total+' içerik kararı bekliyor','onay bekliyor',goB,null,70,'Bright Discovery Studio');
   if(x.awaiting.length) push('okc',x.awaiting.length+' komut onayını bekliyor','Sonucu incele ve karar ver',function(){ ui.cmd.status='Awaiting approval'; go('AI Command Center'); },null,40,'Komutlar');
   var o=L.opps.filter(function(a){ return a.priority==='P1'&&!L.late(a); })[0]; if(o) push('case',afParts(o).title+' pozisyonu',afNext(o,d),function(){ openAF('opps',o.id); },o.id,(function(){ var x=afDeadline(o), n=x&&d.today?dayDiff(x,d.today):null; return n!==null&&n>=0&&n<=14?95-n*4:50; })(),'Kariyer');
-  if(L.drafts.length) push('doc',L.drafts.length===1?afParts(L.drafts[0]).company+': Gmail taslağını incele':L.drafts.length+(L.drafts.every(function(a){ return a.draft.attachment; })?' CV ekli':'')+' başvuru taslağını incele','Hazır taslakların alıcısını ve içeriğini kontrol et',one('drafts'),null,55,'Kariyer');
+  if(L.drafts.length) push('doc',L.drafts.length===1?afParts(L.drafts[0]).company+': hazır mesajı incele':L.drafts.length+(L.drafts.every(function(a){ return a.draft&&a.draft.attachment||afPrep(a); })?' CV ekli':'')+' hazır mesajı incele','Alıcıyı, metni ve CV ekini kontrol et; gönderim yalnız senin onayınla',one('drafts'),null,55,'Kariyer');
   if(L.follow.length) push('clock','Vadesi gelen takipleri sırayla değerlendir','Hazırlanan cevaplar ve eksik kanıtlar ayrı gösterilir',one('follow'),null,L.follow.some(function(a){ return a.group==='overdue'; })?72:60,'Kariyer');
   (function(){ var seen={}; rk.miss.forEach(function(x){ seen[x.c.id]=1; }); var late=[]; bdsGroups(d.pimo||{}).forEach(function(g){ if(g.items.some(function(x){ return x.st==='late'&&!seen[(x.c||{}).id]; })) late.push(g); });
     if(late.length) push('clock',late.length+' yayının saati geçti, doğrulanmadı',late.slice(0,2).map(function(g){ return g.title; }).join(', '),function(){ ui.bt='ozet'; go(BDS); },null,94,'Bright Discovery Studio'); })();
@@ -4611,6 +4613,18 @@ var logoutBtn=$('logout'); if(logoutBtn) logoutBtn.addEventListener('click',func
 /* ===== Uçuş Radarı: private, read-only; fares come from the owner's existing daily flight task (docs/FLIGHT-RADAR.md) ===== */
 var FL_V='Flight Radar', FLT=[['firsat','Fırsatlar'],['seyir','Fiyat seyri'],['alarm','Alarmlar']], FLD=[['IST-DPS','İstanbul → Bali','Tek yön'],['DPS-IST','Bali → İstanbul','Tek yön'],['RT','İstanbul ⇄ Bali','Gidiş-dönüş · 21–35 gün']];
 PWA_READ.api_getFlights=1; PWA_READ.api_getWebAnalytics=1; VIEW_LABEL[FL_V]='Uçuş Radarı'; PRIMARY.push(FL_V); NAV_ICON[FL_V]='send'; HEAD[FL_V]=['send','İstanbul–Bali ekonomi fiyatları · salt okunur']; PUSHR.flight='#flights/alarm'; PUSHR.test='#settings';
+function homeFlightLine(){ // morning briefing: verified Flight Fares/Alerts; "no opportunity" is told apart from "unavailable" (no extra automation, read-only)
+  var F=state.fl=state.fl||{}, box=el('div',{class:'bsum'},[ico('send'),el('div',null,[el('h4',{text:'Uçuş radarı'})])]), kid=box.lastChild, t, go2=function(){ go(FL_V); };
+  if(!F.loaded&&!F.busy){ F.busy=true; call('api_getFlights').then(function(r){ if(!r||!r.ok||!r.best||!Array.isArray(r.alerts)) throw new Error('x'); F.data=r; F.err=''; }).catch(function(e){ F.err=e&&e.message==='AUTH'?'':'x'; }).then(function(){ F.busy=false; F.loaded=true; if(state.view==='Daily Briefing') render(); }); t='Uçuş verisi okunuyor…'; }
+  else if(F.busy) t='Uçuş verisi okunuyor…';
+  else if(F.err||!F.data) t='Uçuş verisi alınamadı; fırsat yok anlamına gelmez.';
+  else { var r=F.data, act=(r.alerts||[]).filter(function(a){ return a.active; });
+    if(r.state==='NOT_SET_UP') t='Uçuş radarı henüz kurulmadı.';
+    else if(r.state==='NONE') t='Henüz uçuş kaydı yok.';
+    else if(r.state==='STALE') t='Uçuş araştırması güncel değil (son kayıt '+(r.lastSeen?fmtNat(r.lastSeen):'—')+'); fırsat yok denemez.';
+    else if(act.length){ var a=act[0]; t=act.length+' aktif fiyat uyarısı: '+((a.fare&&a.fare.key)||'')+' '+a.now+' '+a.cur+(a.drop?' (−%'+a.drop+')':''); }
+    else t='Güncel doğrulanmış kayıt var; şu an fırsat yok.'; }
+  kid.appendChild(ln(t,go2)); return box; }
 function flLoad(){ var F=state.fl=state.fl||{}; if(F.busy) return; F.busy=true; F.err=''; call('api_getFlights').then(function(r){ if(!r||!r.ok||!r.best||!Array.isArray(r.options)||!Array.isArray(r.alerts)) throw new Error((r&&r.error)||'Uçuş kayıtları okunamadı'); F.data=r; }).catch(function(e){ F.err=e.message==='AUTH'?'':'Uçuş fiyatları alınamadı. '+e.message; }).then(function(){ F.busy=false; F.loaded=true; if(state.view===FL_V) render(); }); }
 function flMoney(p,c){ return Number(p).toLocaleString('tr-TR',{maximumFractionDigits:0})+' '+c; }
 function flDur(m){ return m>0?Math.floor(m/60)+' sa'+(m%60?' '+(m%60)+' dk':''):''; }
@@ -4818,7 +4832,7 @@ function piRevisions(d){
   C.forEach(function(c){ if(isAsset(c)&&!isProto(c)&&!isThumb(c)) return; var k=isProto(c)||isThumb(c)?protoJob(c)+(isThumb(c)?'·t':'·v'):c.id; if(!J[k]){ J[k]=[]; K.push(k); } J[k].push(c); });
   return K.map(function(k){
     var list=J[k].slice().sort(verCmp), live=list.filter(function(c){ return !c.superseded_by; }), cur=live[live.length-1]||list[list.length-1];
-    var req=list.filter(function(c){ return c.stage==='REVISION_REQUIRED'; }).pop(); if(!req||cur.stage==='REJECTED') return null;
+    var req=list.filter(function(c){ return c.stage==='REVISION_REQUIRED'; }).pop(); if(!req||cur.stage==='REJECTED'||cur.superseded_by) return null; /* a newer version already replaced it */
     var mine=cmds.filter(function(q){ var m=/^\[PIMO-REVIEW\]\s+(\S+)\s+\|\s+karar:\s+(\S+)/.exec(q.command_text||''); return m&&m[1]===req.id&&/reviz|revis/i.test(m[2])&&q.status!=='Cancelled'&&q.status!=='Rejected'; });
     var cmd=mine[mine.length-1]||null, ids=mine.map(function(q){ return 'BDSREV-'+q.command_id; });
     var task=tasks.filter(function(t){ return ids.indexOf(t.id)!==-1||(/^BDSREV-/.test(t.id||'')&&(String(t.title||'')+' '+String(t.notes||'')).indexOf(req.id)!==-1); }).sort(function(a,b){ return String(b.as_of||'').localeCompare(String(a.as_of||'')); })[0]||null;

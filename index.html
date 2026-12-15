@@ -3410,7 +3410,7 @@ function bdsScopeChips(c,gal){
   return {node:box,get:function(){ return picks.filter(function(p){ return p[0].getAttribute('aria-pressed')==='true'; }).map(function(p){ return p[1]; }); }};
 }
 function bdsPostCard(c,kind){
-  var pk=c.pkg, L=bStage(c), proof=pk.format==='CHARACTER_PROOF', now=Date.now(), many=pk.platforms.length>1, first=postSlot(c), acts=c.stage==='READY_FOR_REVIEW';
+  var pk=c.pkg, L=bStage(c), proof=pk.format==='CHARACTER_PROOF', now=Date.now(), many=pk.platforms.length>1, first=postSlot(c), acts=c.stage==='READY_FOR_REVIEW'||(c.stage==='REVISION_REQUIRED'&&!c.superseded_by);
   var left=el('div',{class:'bl'},[bdsMedia(c)]), right=el('div',{class:'br'});
   right.appendChild(el('h4',{text:c.title||protoTitle(c)}));
   right.appendChild(el('div',{class:'inline'},[pill(pk.label+' · '+pk.gate,'info'),pill(L[0],L[1]),pill(proof?'Yayın / kredi yetkisi yok':many?pk.platforms.length+' platform':(isStoryPkg(c)||pk.scope)?'Yalnızca '+(pk.platforms[0]||{platform:'—'}).platform:'Yalnızca Instagram','mute'),pk.format==='CAROUSEL'?pill(pk.assets.length+' slayt','mute'):null,c.stale?pill('eski veri','warn'):null]));
@@ -3423,6 +3423,7 @@ function bdsPostCard(c,kind){
   var notes=bScrub(c,c.caption).split(/\r?\n/).filter(function(l){ return /doğrulanmalı|teyit/i.test(l)&&!/jon|lisans/i.test(l); });
   var ready=el('div',{class:'bready'},[el('div',{class:'m'},[el('b',{text:'İnceleme hazırlığı: '}),blockers.length?'Eksik — onay verilemez':'Hazır']),
     ].concat(proof?[]:[el('div',{class:'m'},[el('b',{text:'Zamanlama hazırlığı: '}),'Onaydan sonra tüketici doğrular; Metricool engeli (kapasite/plan) ayrıdır ve inceleme hazırlığını etkilemez.'])]));
+  if(pk.scope&&pk.scope.length){ var rest=['Instagram','Facebook','YouTube','TikTok'].filter(function(x){ return pk.scope.indexOf(x)===-1; }); ready.appendChild(el('div',{class:'m',text:'Otomatik zamanlanan slotlar: '+pk.scope.join(', ')+(rest.length?' · Pakette olmayan (elle/kapsam dışı): '+rest.join(', '):'')})); }
   blockers.forEach(function(x){ ready.appendChild(el('div',{class:'banner',text:x})); }); notes.forEach(function(x){ ready.appendChild(el('div',{class:'m',text:'Kayıt notu: '+x})); });
   if(acts&&canApprove&&pk.platforms.length){ var fs=postSlot(c), nx=nextConsumerRun(now);
     ready.appendChild(el(nx===null||nx>=fs?'div':'div',nx===null||nx>=fs?{class:(nx===null?'m':'banner'),text:nx===null?'Tüketicinin sıradaki çalışma saati bilinmiyor (son çalışma kaydı yok). Zamanlama yalnızca PCC kanıtıyla gösterilir; ek işlem gerekmez.':'Bu slottan önce tahmini tüketici çalışması yok (saatlik çalışma varsayımı). Onaydan sonra otomatik zamanlama garanti değil; slot kaçarsa kaymaz, size sorulur.'}:{class:'m',text:'Sıradaki tüketici çalışması: '+witaTs(new Date(nx).toISOString(),true)+'. Anında yürütme doğrulanmış değildir.'})); }
@@ -3440,6 +3441,7 @@ function bdsPostCard(c,kind){
     note.addEventListener('input',function(){ var n=note.value.trim().length; cnt.textContent=n+' / '+NOTE_MAX+(n>NOTE_MAX?' · çok uzun, gönderilmez':''); });
     right.appendChild(el('div',{class:'m'},[el('b',{text:'Revizyon kapsamı '}),'(seçilenler vurgulanır; hiçbiri seçilmezse tüm paket):'])); right.appendChild(chips.node); right.appendChild(note); right.appendChild(cnt);
     right.appendChild(el('div',{class:'inline'},[['ONAYLA',proof?'Karakter kanıtını onayla (P00)':isStoryPkg(c)?'Hikâyeyi onayla':pk.format==='VIDEO_FINAL'?'Yayın Onayı ver (G2)':'Post’u onayla'],['REVIZE','Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
+      if(dd[0]!=='REVIZE'&&c.stage!=='READY_FOR_REVIEW'){ b.disabled=true; b.title='Kayıt revizyonda; yeni sürüm gelene kadar yalnız ek revizyon notu verilebilir'; }
       if(dd[0]==='ONAYLA'&&!canApprove){ b.disabled=true; b.title='Paket eksik, süresi geçmiş, geçersiz kılınmış veya kayıt bozuk'; }
       b.onclick=function(){ var n=note.value.replace(/\r\n?/g,'\n').replace(/\|/g,' ').trim(); if(n.length>NOTE_MAX){ toast('Not '+NOTE_MAX+' karakteri aşıyor; hiçbir şey gönderilmedi.'); return; } if(dd[0]==='REVIZE'&&!n){ toast('Revizyon notu gerekli.'); note.focus(); return; } pimoDecide(c,dd[0],dd[1],b,n,chips.get()); }; return b; })));
     right.appendChild(el('div',{class:'m',text:'Onay yalnızca bu dosyalara, metne ve saatlere bağlıdır; biri maddi olarak değişirse onay geçersiz olur. Kapsam dışı onaylı varlıklar (ör. onaylı thumbnail) geçerli kalır. Revizyon bu paketin onayını geçersiz kılar.'}));

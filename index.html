@@ -2380,6 +2380,7 @@ function bdsProviderRows(c){
     elig=blk.length?'Uygun değil: '+blk.join('; '):'Uygun (onay + kapasite kanıtı)';
     var res=e.state&&e.state!=='NONE'?({INTENT:'niyet kaydedildi · zamanlama doğrulanmadı',RESULT:'işçi bildirdi · bağımsız doğrulama bekleniyor',VERIFIED:'zamanlama doğrulandı',PUBLISHED:'yayınlandı',FAILED:'başarısız'}[e.state]||e.state):'rezervasyon yok · zamanlanmadı';
     rows.push(el('div',{class:'bprov','data-plat':q.platform},[el('div',{class:'inline'},[pill(q.platform,'info'),pill(pv,pv==='Manual'?'mute':'info'),el('span',{class:'m',text:slot})]),el('div',{class:'m',text:'Kapasite etkisi: '+impact}),el('div',{class:'m',text:'Rezervasyon / zamanlama: '+res}),el('div',{class:blk.length?'banner':'m',text:'Yürütme uygunluğu: '+elig})])); });
+  (pk.manual||[]).forEach(function(m){ rows.push(el('div',{class:'bprov','data-plat':m.platform,'data-manual':'1'},[el('div',{class:'inline'},[pill(m.platform,'info'),pill('Manuel','mute'),el('span',{class:'m',text:witaTs(m.scheduled_for,true)})]),el('div',{class:'m',text:'Kapasite etkisi: yok · otomatik zamanlanmaz, sahibi elle yayınlar'}),el('div',{class:'m',text:'Uygunluk: kurtarma kaynağı gerekmez; paket onayına dahil (digest bağlı)'})])); });
   return rows.length?el('div',{class:'bexec','data-prov':c.id},[el('div',{class:'m'},[el('b',{text:'Platform sağlayıcıları ve kapasite'})])].concat(rows)):null;
 }
 /** KPI -> records. Every list is built from the very arrays the counters count, so a card and its list always agree. */
@@ -4273,7 +4274,7 @@ var BST={pub:['Yayınlandı','ok'],pubu:['Yayınlandı · saat doğrulanmadı','
 var BDONE={pub:1,pubu:1}, BCAND={idea:1,prep:1,cand:1,slot:1,rev:1,appr:1};
 function bPkgState(c,q,now){
   var e=((c.exec||{}).platforms||{})[q.platform]||{}, t=Date.parse(q.scheduled_for), past=!isNaN(t)&&t<now;
-  if(e.state==='PUBLISHED') return 'pub'; if(e.state==='FAILED') return 'fail';
+  if(e.state==='PUBLISHED') return 'pub'; if(e.state==='FAILED'&&!(c.stage==='PUBLISHED'&&c.published_at&&!(c.exec||{}).unverifiedStatus)) return 'fail'; /* a later verified publication receipt supersedes an earlier failed attempt; the failure stays in history */
   if(c.stage==='PUBLISHED'&&!(c.exec||{}).unverifiedStatus) return c.published_at?'pub':'pubu';
   if(e.state==='VERIFIED') return past?'late':'sched'; if(e.state==='INTENT'||e.state==='RESULT'||(c.exec||{}).unverifiedStatus) return past?'late':'wait';
   if(c.stage==='SCHEDULED') return past?'late':'sched'; if(c.stage==='APPROVED') return past?'late':'appr';
@@ -5794,7 +5795,7 @@ var vSettingsUx=vSettings; vSettings=function(v,d){ vSettingsUx(v,d); v.insertBe
 var UX_PLAIN=(!location.hash||location.hash==='#')&&!location.search, uxStarted=false;
 var renderUx=render; render=function(){ uxApply(); renderUx.apply(null,arguments);
   if(!uxStarted&&state.data&&state.data.user){ uxStarted=true; var s=uxPrefs().start; if(UX_PLAIN&&s&&state.view==='Daily Briefing') setTimeout(function(){ if(state.view==='Daily Briefing') go(s); },0); } };
-window.__pcc={toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
+window.__pcc={bPkgState:bPkgState,toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
 })();
 </script>
 </body>

@@ -2715,6 +2715,7 @@ function careerAll(d){ return d.dpo?d.dpo.actions:[]; }
 function careerBuckets(d){
   var A=careerAll(d), seen={}, B={replies:[],due:[],drafts:[],comm:[],portal:[],verify:[]};
   function put(k,a){ if(seen[a.id]) return; seen[a.id]=k; B[k].push(a); }
+  A.filter(function(a){ return a.portalTask&&a.portalTask.state!=='DONE'; }).forEach(function(a){ put('portal',a); }); /* portal tasks are never e-mail follow-ups */
   A.filter(function(a){ return a.status==='REPLIED'; }).forEach(function(a){ put('replies',a); });
   A.filter(function(a){ return a.group==='due'||a.group==='overdue'; }).forEach(function(a){ put('due',a); });
   A.filter(function(a){ return a.draft&&a.draft.state==='DRAFT_READY'; }).forEach(function(a){ put('drafts',a); });
@@ -3680,7 +3681,7 @@ vAutomation=function(v,d){
  * Mobile bottom navigation (Ana sayfa / Aksiyonlar / Sağlık / Daha fazla), offline shell notice, safe update prompt.
  * Presentation + transport guard only: no backend call, schema or approval logic changes. Writes are refused while offline. */
 var PWA={pending:0,offline:!navigator.onLine,etag:null,reg:null,applying:false,more:false};
-var PWA_READ={api_getSystemIssues:1,api_bootstrap:1,api_getNews:1,api_getFinance:1,api_getOpportunityDetail:1,api_getOutreachPreview:1,api_getDraftReview:1,api_beginLogin:1,api_login:1};
+var PWA_READ={api_getSystemIssues:1,api_bootstrap:1,api_getNews:1,api_getFinance:1,api_getOpportunityDetail:1,api_getOutreachPreview:1,api_getDraftReview:1,api_sendStatus:1,api_previewSend:1,api_beginLogin:1,api_login:1};
 var PWA_IC={home:'M4 11l8-7 8 7 M6 10v10h12V10',act:'M9 6h11 M9 12h11 M9 18h11 M4 6l1 1 2-2 M4 12l1 1 2-2 M4 18l1 1 2-2',health:'M3 12h4l2-6 4 12 2-6h6',more:'M5 12h.01 M12 12h.01 M19 12h.01',briefcase:'M3 8h18v11H3z M9 8V6h6v2 M3 13h18',film:'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9h4 M16 9h4 M4 15h4 M16 15h4',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',trend:'M3 17l6-6 4 4 8-8 M15 7h6v6',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',send:'M4 12l16-8-6 16-3-7z',gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3',grid:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',out:'M10 17l5-5-5-5 M15 12H3 M14 4h6v16h-6'};
 function pwaIco(n){ var NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('aria-hidden','true'); var p=document.createElementNS(NS,'path'); p.setAttribute('d',PWA_IC[n]||PWA_IC.grid); s.appendChild(p); return s; }
 
@@ -3692,7 +3693,7 @@ call=function(fn){
   if(w) PWA.pending++;
   return callPwaBase.apply(null,arguments).then(function(r){ pwaOnline(); if(w) PWA.pending--; return r; },function(e){
     if(w) PWA.pending--;
-    if(e&&(e.name==='TypeError'||/^Network error|Failed to fetch|Load failed/i.test(e.message||''))) pwaOffline(true);
+    if(e&&fn!=='api_sendApproved'&&/^Network error|Failed to fetch|Load failed|NetworkError/i.test(e.message||'')&&navigator.onLine===false) pwaOffline(true); /* only a real network failure while the browser itself is offline; a lost send reply is an UNKNOWN OUTCOME, never 'offline' */
     throw e;
   });
 };
@@ -3950,6 +3951,7 @@ function afSendMount(host){ var b=afSendOpen.btn, card=b&&b.isConnected?(b.close
   if(card){ host.classList.add('afsinline'); card.appendChild(host); if(host.scrollIntoView) try{ host.scrollIntoView({block:'nearest'}); }catch(e){} } else { host.classList.add('afsinline'); openDrawer2('Gönderim','',host); } }
 function afSendErr(e){ return e==='REAUTH'?'Güvenlik için yeniden giriş yapman gerekiyor.':/bad request/i.test(e||'')||/Unknown function|not found/i.test(e||'')?'Gönderim servisi henüz kurulmadı.':e||'Bilinmeyen hata'; }
 function afSendDone(a,x,host,q){
+  if(x.state==='SENT_UNVERIFIED'&&!x.auto){ var AU=afSendDone.au=afSendDone.au||{}; if(!AU[q.messageId]){ AU[q.messageId]=1; setTimeout(function(){ call('api_sendStatus',q).then(function(y){ if(y&&y.ok&&y.state==='SENT_VERIFIED'){ y.auto=1; afSendDone(a,y,host,q); load(true); } },function(){}); },4000); } } /* a lost reply is re-checked once, read-only, never re-sent */
   var ok=x.state==='SENT_VERIFIED', un=x.state==='SENT_UNVERIFIED'; host.textContent='';
   var at=x.sentAt?new Date(x.sentAt):null, el_=x.elapsedMs!=null?x.elapsedMs:x.clientMs, link=afMailUrl(x.link||'');
   host.appendChild(el('div',{role:'status','data-send-result':x.state||'NONE'},[el('h3',{text:ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı':'Gönderilemedi'}),
@@ -4049,6 +4051,36 @@ function afFiles(actionId){ var host=el('div',{'data-files':'1'}), b=el('button'
       if(!(r.groups||[]).some(function(g){ return (g.files||[]).length; })) host.appendChild(el('p',{class:'sm',text:r.complete?'Bu yazışmada ek yok.':'Ek listesi tamamlanamadı.'}));
     },function(e){ host.appendChild(el('p',{class:'sm',text:e.message})); }).then(function(){ b.disabled=false; b.textContent='Ekleri listele'; }); };
   host.appendChild(b); return host; }
+/** V80: record-specific recommendation + persistent owner actions + dated timeline (reuses thread, identity links, tracker proofs). Never sends anything. */
+function careerAct(t){ var A=state.data?careerAll(state.data):[]; for(var i=0;i<A.length;i++) if(A[i].id===t.id) return A[i]; return null; }
+function careerDecide(t,kind,val,msg,done){ call('api_careerDecide',t.id,kind,val||'',msg||'').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(done||'Karar kaydedildi.','ok'); if(state.thr) delete state.thr[t.id]; load(true); },function(e){ toast('Kaydedilemedi: '+e.message,'err'); }); }
+function careerRec(t){
+  var a=careerAct(t)||{}, ms=t.messages||[], inn=t.incoming, pt=a.portalTask, dead=(t.dead||[])[0]||(pt&&{email:pt.email,portal:pt.url})||null, why=[], head, kind, btn=[], mk=function(txt,fn,cls){ var b=el('button',{type:'button',class:'btn'+(cls?' '+cls:'')},[txt]); b.onclick=function(){ b.disabled=true; fn(); }; return b; };
+  var autoIn=inn&&(/automatic reply|auto(-| )?reply|otomatik/i.test(inn.subject||'')||/no-?reply/i.test(inn.from||''));
+  if(pt&&pt.state==='DONE'){ kind='portal-done'; head='Portal görevi tamamlandı'; why.push('CV/kayıt portalda tamamlandı olarak işaretlendi.'); }
+  else if(pt||dead){ kind='portal'; head='Portal görevi: bu e-posta adresi kullanılmıyor, CV portaldan kaydedilmeli'; why.push('Gelen otomatik yanıt adresin artık kullanılmadığını söylüyor'+(dead&&dead.portal?' ve CV kaydı için portalı gösteriyor.':'.'),'Bu kayıt için e-posta takibi gönderilmez; gecikmiş e-posta takibi listesinde sayılmaz.','Otomatik yanıtı okundu yapmak portal görevini kapatmaz.');
+    if(!pt||pt.state==='DEFERRED'||pt.state==='BLOCKED') why.push('Durum: '+(pt?({DEFERRED:'ertelendi'+(pt.due?' ('+pt.due+')':''),BLOCKED:'engelli: '+(pt.blockReason||'')}[pt.state]||''):'portal takibine taşınabilir')); }
+  else if(autoIn){ kind='auto'; head='Otomatik alındı yanıtı: işlem gerekmiyor'; why.push('Gönderdiğin başvuru alındı; insan yanıtı değil.','Takip tarihi gelene kadar bekle.'); }
+  else if(inn&&t.conv&&t.conv.state==='AWAITING_REPLY'){ kind='human'; head='İnsan yanıtı geldi: cevap hazırlanmalı'; why.push('Gelen mesaj cevap bekliyor; hazır cevabı incele ve kendin gönder (otomatik gönderilmez).'); }
+  else { kind='none'; head='Belirgin bir işlem önerisi yok'; why.push('Yazışma durumu sakin; takip tarihi geldiğinde hazırlanır.'); }
+  if(kind==='portal'||kind==='portal-done'){ if(!pt) btn.push(mk('Portal takibine taşı',function(){ careerDecide(t,'PORTAL',dead&&dead.portal||'',inn&&inn.id||'','Portal takibine taşındı.'); })); else if(pt.state!=='DONE'){ btn.push(mk('Portal görevi tamamlandı',function(){ careerDecide(t,'PORTAL_DONE','','','Portal tamamlandı.'); })); var dd=el('input',{type:'date','aria-label':'Ertele'}); btn.push(dd,mk('Ertele',function(){ if(!dd.value){ toast('Tarih seç.'); return; } careerDecide(t,'PORTAL_DEFER',dd.value,'','Ertelendi.'); })); btn.push(mk('Engelli',function(){ careerDecide(t,'PORTAL_BLOCK','manuel_engel','','Engelli olarak işaretlendi.'); })); } if(dead&&dead.portal) btn.push(el('a',{class:'btn',href:dead.portal,target:'_blank',rel:'noopener'},['Portalı aç ↗'])); }
+  if(t.id&&inn&&!(t.conv&&t.conv.acked)) btn.push(afAck(t,inn)); /* Okundu: never closes the portal task */
+  if(kind!=='portal'&&kind!=='human'){ var d2=el('input',{type:'date','aria-label':'Takip tarihi'}); btn.push(d2,mk('Takip tarihi belirle',function(){ if(!d2.value){ toast('Tarih seç.'); return; } careerDecide(t,'FOLLOWUP_DATE',d2.value,'','Takip tarihi kaydedildi.'); })); }
+  if(kind!=='portal'&&kind!=='portal-done'&&kind!=='human'&&a.group&&/^(overdue|due)$/.test(a.group)) btn.push(mk('İşlem gerekmiyor',function(){ careerDecide(t,'NO_ACTION','',inn&&inn.id||'','İşlem gerekmiyor olarak kaydedildi.'); }));
+  if(kind==='human'&&t.reply&&t.reply.messageId) btn.push(el('span',{class:'sm',text:'Hazır cevap aşağıda: incele ve gönder.'}));
+  return el('div',{class:'evx','data-career-rec':kind,role:'group','aria-label':'Öneri ve eylemler'},[el('b',{text:head}),el('ul',{class:'sm'},why.map(function(x){ return el('li',{text:x}); })),el('div',{class:'afb'},btn)]);
+}
+function careerTimeline(t){
+  var a=careerAct(t)||{}, ev=[], ms=t.messages||[];
+  ms.forEach(function(m){ ev.push({at:m.at,kind:m.dir==='OUT'?'Gönderilen e-posta':(/automatic|otomatik/i.test(m.subject||'')?'Otomatik yanıt':'Gelen e-posta'),text:[m.subject,(m.files||[]).length?'ek: '+(m.files||[]).map(function(f){ return f.name+(f.bytes?' ('+f.bytes+' bayt)':''); }).join(', '):''].filter(Boolean).join(' · '),m:m}); });
+  if(a.sentProof&&a.sentProof.day) ev.push({at:a.sentProof.day,kind:'PCC gönderimi (Gmail doğrulandı)',text:a.sentProof.messageId||''});
+  if(a.portalTask) ev.push({at:'',kind:'Portal görevi',text:(a.portalTask.state||'')+(a.portalTask.url?' · '+a.portalTask.url:'')});
+  if(a.followUp) ev.push({at:a.followUp,kind:'Takip tarihi',text:a.followUpBy==='OWNER'?'sahip belirledi':'tracker'});
+  if(t.conv&&t.conv.acked) ev.push({at:'',kind:'Sahip kararı',text:'Okundu / işlem gerekmiyor'});
+  ev.sort(function(x,y){ return (Date.parse(x.at)||9e15)-(Date.parse(y.at)||9e15); });
+  var fam=(t.family&&t.family.threads)||[];
+  return el('details',{class:'evd','data-career-timeline':'1',open:'open'},[el('summary',null,[el('b',{text:'Başvuru ve e-posta zaman çizelgesi'}),el('span',{class:'sm',text:ev.length+' olay'+(fam.length>1?' · '+fam.length+' bağlı yazışma (farklı iş parçacığı kimlikleri doğrulanmış bağlantıyla birleştirildi)':'')})]),el('ol',{class:'sm',style:'margin:8px 0 0 16px'},ev.map(function(e){ var li=el('li',null,[el('b',{text:e.kind}),el('span',{text:' · '+(evAt(e.at)||e.at||'tarih kayıtlı değil')+(e.text?' · '+e.text:'')})]); if(e.m&&e.m.body){ var d=el('details',{class:'evd'},[el('summary',{text:'Orijinal mesajı göster'}),evMsg(e.m,t)]); li.appendChild(d); } return li; }))]);
+}
 /** A. Original mail and conversation. o: t thread, first (no earlier mail expected), own {label,msg} mail known from another record, links [[label,url]], facts, follow */
 function evMail(o){
   var t=o.t, ms=t.messages||[], inn=t.incoming, outs=ms.filter(function(x){ return x.dir==='OUT'; }), main=inn||outs[outs.length-1], k=[], me=o.me||'Gönderdiğin e-posta', sy=t.sync||{}, oth=t.other||[], links=(o.links||[]).filter(function(l){ return afMailUrl(l[1]); });
@@ -4059,6 +4091,7 @@ function evMail(o){
     if(t.id&&(o.auto||(inn&&t.conv&&t.conv.state==='AWAITING_REPLY')||(t.conv&&t.conv.notice))&&!(t.conv&&t.conv.acked)) k.push(el('div',{class:'afb'},[afAck(t,inn)]));
     if(t.conv&&t.conv.acked) k.push(el('div',{class:'sm',role:'status',text:'İşlem gerekmiyor olarak işaretlendi. Yeni bir mesaj gelirse yeniden açılır.'}));
     (t.dead||[]).forEach(function(d){ k.push(el('div',{class:'evx',role:'note'},[el('b',{text:'Bu e-posta adresi artık kullanılmıyor: '+d.email}),el('div',{class:'sm',text:d.portal?'Doğrulanmış alternatif (portal):':'Portal bilgisi mesajda yok; e-posta ile takip gönderilmez.'}),d.portal?evLk(d.portal,d.portal+' ↗','lk'):null])); });
+    k.push(careerRec(t),careerTimeline(t));
     var ansOut=t.conv&&t.conv.state==='ANSWERED'?outs[outs.length-1]:null, rest=ms.filter(function(x){ return x!==main&&x.id!==main.id; }).reverse();
     if(rest.length) k.push(el('h3',{class:'evn',text:'Önceki yazışmalar ('+rest.length+')'}),el('div',null,rest.map(function(x){ return evFold(x,t,me,(o.follow&&x===outs[0])||(ansOut&&x===ansOut)); })));
   } else if(!oth.length){ k.push(o.first&&!t.err?evGap('Daha önce gelen mesaj yok','Bu kayıt ilk e-posta; cevaplanacak bir mesaj bulunmuyor.'):evGap('Özgün e-posta PCC\'de yok',t.err?'Mesaj okunamadı: '+t.err:sy.reason||t.collectionNote||'Bu yazışmanın metni henüz aktarılmadı.')); if(!(o.first&&!t.err)&&!t.err&&t.backfill) k.push(el('p',{class:'sm',role:'status',text:{OK:'Posta kutusu otomatik okundu; bu yazışmada yeni mesaj bulunamadı.',EXECUTOR_UPDATE_NEEDED:'Otomatik okuma için posta kutusu bağlantısının güncellenmesi gerekiyor.',EXECUTOR_NOT_CONFIGURED:'Posta kutusu bağlantısı kurulu değil.'}[t.backfill.state]||'Posta kutusu şu an okunamadı; bir sonraki açılışta yeniden denenir.'})); }
@@ -5795,7 +5828,7 @@ var vSettingsUx=vSettings; vSettings=function(v,d){ vSettingsUx(v,d); v.insertBe
 var UX_PLAIN=(!location.hash||location.hash==='#')&&!location.search, uxStarted=false;
 var renderUx=render; render=function(){ uxApply(); renderUx.apply(null,arguments);
   if(!uxStarted&&state.data&&state.data.user){ uxStarted=true; var s=uxPrefs().start; if(UX_PLAIN&&s&&state.view==='Daily Briefing') setTimeout(function(){ if(state.view==='Daily Briefing') go(s); },0); } };
-window.__pcc={bPkgState:bPkgState,toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
+window.__pcc={careerRec:careerRec,careerTimeline:careerTimeline,careerBuckets:careerBuckets,pwaRead:PWA_READ,bPkgState:bPkgState,toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
 })();
 </script>
 </body>

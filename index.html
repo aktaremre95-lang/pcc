@@ -4624,11 +4624,11 @@ bOutreach=function(root,d){
 };
 /* V80 commercial panel: read-only status, prepared messages with reasons, per-message owner approval. Sends nothing; the Settings keys are written by the owner in the sheet. */
 PWA_READ.api_getBdsCommercial=1;
-var CM_RS={RECIPIENT_CONSENT_UNCONFIRMED:'Alıcı rızası doğrulanmadı',OWNER_POLICY_NOT_APPROVED:'Otomatik politika onaylı değil',POSTAL_ADDRESS_NOT_VERIFIED:'Posta adresi beyanı yok',NO_PERSONALIZATION_EVIDENCE:'Kişiselleştirme kanıtı yok',DAILY_CAP:'Günlük sınır doldu',LINK_DESTINATION_INVALID:'Bağlantı hedefi geçersiz',ALREADY_CONTACTED:'Daha önce iletişim kuruldu',DUPLICATE_RECORD:'Yinelenen kayıt',EVIDENCE_MAY_BE_STALE:'Kanıt eski olabilir',JURISDICTION_NEEDS_REVIEW:'ABD dışı: elle inceleme'};
+var CM_RS={RECIPIENT_CONSENT_UNCONFIRMED:'Alıcı rızası doğrulanmadı',INVITATION_SCOPE_UNVERIFIED:'Yayımlanmış davet doğrulanmadı (adres, EMAIL kanalı, alıcı, kapsam)',OWNER_POLICY_NOT_APPROVED:'Otomatik politika onaylı değil',POSTAL_ADDRESS_NOT_VERIFIED:'Posta adresi beyanı yok',NO_PERSONALIZATION_EVIDENCE:'Kişiselleştirme kanıtı yok',DAILY_CAP:'Günlük sınır doldu',LINK_DESTINATION_INVALID:'Bağlantı hedefi geçersiz',ALREADY_CONTACTED:'Daha önce iletişim kuruldu',DUPLICATE_RECORD:'Yinelenen kayıt',EVIDENCE_MAY_BE_STALE:'Kanıt eski olabilir',JURISDICTION_NEEDS_REVIEW:'ABD dışı: elle inceleme'};
 function cmReason(c){ return CM_RS[c]||c; }
 function cmPanel(){
   var C=state.comm=state.comm||{}, box=el('section',{class:'afc','data-comm':'1',style:'margin-top:16px','aria-label':'Ticari gönderim'});
-  var again=function(){ C.d=null; C.err=''; if(state.view===BDS_V&&ui.bt==='out') render(); };
+  var again=function(){ C.d=null; C.err=''; if(state.view===BDS_V&&ui.bt==='out'){ var y=window.scrollY, open=[].map.call(document.querySelectorAll('[data-comm] details[open] summary'),function(s){ return s.textContent; }); render(); window.scrollTo(0,y); setTimeout(function(){ window.scrollTo(0,y); [].forEach.call(document.querySelectorAll('[data-comm] details'),function(d2){ var s=d2.querySelector('summary'); if(s&&open.indexOf(s.textContent)>=0) d2.open=true; }); window.scrollTo(0,y); },60); } };
   if(!C.d&&!C.err&&!C.busy){ C.busy=true; call('api_getBdsCommercial').then(function(x){ C.d=x&&x.ok?x:null; C.err=x&&x.ok?'':(x&&x.error)||'Okunamadı'; },function(e){ C.err=e.message||'Okunamadı'; }).then(function(){ C.busy=false; if(state.view===BDS_V&&ui.bt==='out'&&!ui.afEdit) render(); }); }
   box.appendChild(el('h3',{text:'Ticari gönderim'}));
   if(C.err){ box.appendChild(el('div',{class:'sm',text:'Durum okunamadı: '+C.err+'. Sayılar bilinmiyor.'})); return box; }
@@ -4640,18 +4640,18 @@ function cmPanel(){
   box.appendChild(el('div',{class:'sm',text:'Ayarlar (bds_commercial_mode, bds_commercial_cap, bds_address_declaration) yalnız sahip tarafından tabloda değiştirilir.'}));
   if(!d.messages.length) box.appendChild(el('div',{class:'sm',style:'margin-top:8px',text:'Hazırlanmış ticari mesaj yok.'}));
   d.messages.forEach(function(m){
-    var k=[el('div',{class:'evh'},[tg(m.decision,m.decision==='BLOCK'?'bad':m.decision==='MANUAL'?'warn':''),tg('Rıza: '+m.consentBasis,m.consentBasis==='UNCONFIRMED'?'warn':''),tg(m.owner==='APPROVED'?'Sahip onayladı':m.owner==='REJECTED'?'Reddedildi':'Onay bekliyor','')]),
+    var k=[el('div',{class:'evh'},[tg(m.decision,m.decision==='BLOCK'?'bad':m.decision==='MANUAL'?'warn':''),tg('Rıza: '+m.consentBasis,m.consentBasis==='UNCONFIRMED'?'warn':''),tg(m.owner==='APPROVED'?'Sahip onayladı':m.owner==='REJECTED'?'Reddedildi':m.auto?'Otomatik (kabul sonrası politika)':m.approvable?'Onay bekliyor':'Onaya uygun değil','')]),
       evKv([['Kurum',m.institution],['Alıcı',m.to||'Doğrulanmadı'],['Konu',m.subject||'Kayıtlı değil'],['Kanıt',m.evidenceFact?m.evidenceFact+(m.evidenceUrl?' · '+m.evidenceUrl:''):'Yok'],['Takip sayısı',String(m.followups)],['Gerekçeler',m.reasons.length?m.reasons.map(cmReason).join(', '):'—']])];
     if(m.body) k.push(evText(m.body)); else k.push(evGap('E-posta metni PCC\'de yok',''));
     if(!m.sendable) k.push(el('div',{class:'sm',text:'Gönderilemez: '+m.blockedWhy}));
     var act=function(dec,lbl,pri){ return el('button',{type:'button',class:'btn'+(pri?' primary':''),'data-comm-act':dec,onclick:function(){ if(dec==='APPROVED'&&!window.confirm('Bu ticari mesaj için gönderim onayı kaydedilsin? Onay göndermez.')) return; call('api_bdsCommercialApprove',{id:m.id,decision:dec}).then(function(x){ toast(x&&x.ok?'Kaydedildi.':(x&&x.error)||'Kaydedilemedi',x&&x.ok?'':'err'); again(); },function(e){ toast(e.message,'err'); }); }},[lbl]); };
-    var b=[]; if(m.owner!=='REJECTED'){ b.push(m.owner==='APPROVED'?act('NONE','Onayı geri al'):act('APPROVED','Gönderime onayla',true)); b.push(el('button',{type:'button',class:'btn','data-comm-act':'REJECT',onclick:function(){ if(!window.confirm('Reddedilen e-posta PCC\'den bir daha gönderilemez. Reddedilsin mi?')) return; call('api_bdsReject',{id:m.id,messageId:'FIRST-'+m.id}).then(function(x){ toast(x&&x.ok?'Reddedildi.':(x&&x.error)||'Reddedilemedi',x&&x.ok?'':'err'); again(); },function(e){ toast(e.message,'err'); }); }},['Reddet'])); }
+    var b=[]; if(m.owner!=='REJECTED'){ if(m.owner==='APPROVED') b.push(act('NONE','Onayı geri al')); else if(m.approvable) b.push(act('APPROVED','Gönderime onayla',true)); else k.push(el('div',{class:'sm',text:m.decision==='BLOCK'?'Engelli: onay düğmesi yok. Önce gerekçeler giderilmeli.':'Onaylanamaz: '+m.reasons.filter(function(c){ return c!=='OWNER_POLICY_NOT_APPROVED'&&c!=='DAILY_CAP'; }).map(cmReason).join(', ')})); b.push(el('button',{type:'button',class:'btn','data-comm-act':'REJECT',onclick:function(){ if(!window.confirm('Reddedilen e-posta PCC\'den bir daha gönderilemez. Reddedilsin mi?')) return; call('api_bdsReject',{id:m.id,messageId:'FIRST-'+m.id}).then(function(x){ toast(x&&x.ok?'Reddedildi.':(x&&x.error)||'Reddedilemedi',x&&x.ok?'':'err'); again(); },function(e){ toast(e.message,'err'); }); }},['Reddet'])); }
     k.push(el('div',{class:'afb'},b)); box.appendChild(el('details',{class:'afc',style:'margin-top:8px'},[el('summary',{text:m.institution+' · '+m.decision+(m.sendable?' · gönderime hazır':'')}),el('div',null,k)]));
   });
   return box;
 }
 var bOutreachV80=bOutreach;
-bOutreach=function(root,d){ root.appendChild(cmPanel()); bOutreachV80(root,d); };
+bOutreach=function(root,d){ bOutreachV80(root,d); var sel=root.querySelector('[data-ot][aria-selected="true"]'); if(sel&&sel.getAttribute('data-ot')==='drafts'){ var p=cmPanel(), ref=root.querySelector('.afsplit'); if(ref) root.insertBefore(p,ref); else root.appendChild(p); } };
 /* Home: a waiting reply is one tap away from its conversation. */
 var vHomeAf3=vHome;
 vHome=function(v,d){

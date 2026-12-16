@@ -4303,11 +4303,11 @@ function afBrand(pl,cls){
   else b.textContent='•'; return b;
 }
 /* ---- publication read model: one group per story/package, one state per platform ---- */
-var BST={pub:['Yayınlandı','ok'],pubu:['Yayınlandı · saat doğrulanmadı','ok'],sched:['Planlandı',''],wait:['Zamanlama doğrulanıyor','warn'],late:['Saati geçti · yayın doğrulanmadı','warn'],fail:['Başarısız','err'],appr:['Onaylandı · zamanlama bekliyor',''],cand:['Onay bekliyor','warn'],slot:['Onaylanmadı · saati geçti','warn'],rev:['Revizyon istendi','warn'],prep:['Hazırlanıyor',''],idea:['Plan adayı',''],unk:['Durum belirsiz','warn']};
-var BDONE={pub:1,pubu:1}, BCAND={idea:1,prep:1,cand:1,slot:1,rev:1,appr:1};
+var BST={rec:['Başarısız · sonraki sürümde tamamlandı','mute'],pub:['Yayınlandı','ok'],pubu:['Yayınlandı · saat doğrulanmadı','ok'],sched:['Planlandı',''],wait:['Zamanlama doğrulanıyor','warn'],late:['Saati geçti · yayın doğrulanmadı','warn'],fail:['Başarısız','err'],appr:['Onaylandı · zamanlama bekliyor',''],cand:['Onay bekliyor','warn'],slot:['Onaylanmadı · saati geçti','warn'],rev:['Revizyon istendi','warn'],prep:['Hazırlanıyor',''],idea:['Plan adayı',''],unk:['Durum belirsiz','warn']};
+var BDONE={pub:1,pubu:1,rec:1}, BCAND={idea:1,prep:1,cand:1,slot:1,rev:1,appr:1};
 function bPkgState(c,q,now){
   var e=((c.exec||{}).platforms||{})[q.platform]||{}, t=Date.parse(q.scheduled_for), past=!isNaN(t)&&t<now;
-  if(e.state==='PUBLISHED') return 'pub'; if(e.state==='FAILED'&&!(c.stage==='PUBLISHED'&&c.published_at&&!(c.exec||{}).unverifiedStatus)) return 'fail'; /* a later verified publication receipt supersedes an earlier failed attempt; the failure stays in history */
+  if(e.state==='PUBLISHED') return 'pub'; if(e.state==='FAILED'&&e.recovered_by) return 'rec'; /* V82: a verified newer version published/scheduled this platform: the old failure stays in history, never a warning */ if(e.state==='FAILED'&&!(c.stage==='PUBLISHED'&&c.published_at&&!(c.exec||{}).unverifiedStatus)) return 'fail'; /* a later verified publication receipt supersedes an earlier failed attempt; the failure stays in history */
   if(c.stage==='PUBLISHED'&&!(c.exec||{}).unverifiedStatus) return c.published_at?'pub':'pubu';
   if(e.state==='VERIFIED') return past?'late':'sched'; if(e.state==='INTENT'||e.state==='RESULT'||(c.exec||{}).unverifiedStatus) return past?'late':'wait';
   if(c.stage==='SCHEDULED') return past?'late':'sched'; if(c.stage==='APPROVED') return past?'late':'appr';
@@ -4317,7 +4317,7 @@ function bPkgState(c,q,now){
 function bRisks(p,now){ var up=[], miss=[], wait=[]; now=now||Date.now(); var W=((p||{}).bds||{}).watch||{}, AL=W.alerts||[], gcrit=AL.some(function(a){ return !a.id&&a.severity==='crit'; });
   var done={}; ((p||{}).content||[]).forEach(function(c){ if(c.stage!=='PUBLISHED'||!c.published_at||!isPost(c)) return; var j=protoJob(c); ((c.pkg&&c.pkg.platforms)||[]).forEach(function(q){ done[j+'|'+q.platform]=1; }); if(c.platform) String(c.platform).split(/[,;]\s*/).forEach(function(n){ done[j+'|'+n]=1; }); }); /* a PUBLISHED receipt with a real publish time for the same story and platform is verified evidence: an older approved/scheduled record of that story is never 'missed' */
   ((p||{}).content||[]).forEach(function(c){ if(!isPost(c)||!c.pkg||c.superseded_by||['APPROVED','SCHEDULED','PUBLISHED'].indexOf(c.stage)<0||(c.stage==='PUBLISHED'&&!(c.exec||{}).unverifiedStatus)) return;
-    var E=(c.exec||{}).platforms||{}, jb=protoJob(c), bad=c.pkg.platforms.filter(function(q){ var e=E[q.platform]||{}; return e.state!=='PUBLISHED'&&!done[jb+'|'+q.platform]&&!(e.state==='VERIFIED'&&e.external_id&&Date.parse(q.scheduled_for)>now); }), pick=function(L,f){ var q=bad.filter(function(x){ return f(Date.parse(x.scheduled_for)); }); if(q.length) L.push({c:c,ms:Math.min.apply(null,q.map(function(x){ return Date.parse(x.scheduled_for); })),plats:q.map(function(x){ return x.platform; })}); };
+    var E=(c.exec||{}).platforms||{}, jb=protoJob(c), bad=c.pkg.platforms.filter(function(q){ var e=E[q.platform]||{}; return e.state!=='PUBLISHED'&&!e.recovered_by&&!done[jb+'|'+q.platform]&&!(e.state==='VERIFIED'&&e.external_id&&Date.parse(q.scheduled_for)>now); }), pick=function(L,f){ var q=bad.filter(function(x){ return f(Date.parse(x.scheduled_for)); }); if(q.length) L.push({c:c,ms:Math.min.apply(null,q.map(function(x){ return Date.parse(x.scheduled_for); })),plats:q.map(function(x){ return x.platform; })}); };
     /* authoritative: PCC's approval deadline and watchdog alerts decide critical vs. waiting; without them (old data) the 72 h rule stays critical, nothing is hidden */
     var X=c.exec||{}, known=!!X.deadline, crit=!known||X.deadlinePassed||gcrit||AL.some(function(a){ return a.id===c.id&&a.severity==='crit'; });
     pick(crit?up:wait,function(t){ return t>now&&t-now<=72*3600000; }); pick(miss,function(t){ return t<=now; }); });
@@ -5111,7 +5111,7 @@ function piBdsActions(d,p,c){
   var first=function(x){ return x.kind==='missed'||x.kind==='late'?0:1; };
   return out.sort(function(a,b){ return a.tier-b.tier||first(a)-first(b); });
 }
-var PI_STATE_ORDER=['fail','late','wait','appr','sched','cand','slot','prep','rev','idea','pub','pubu','unk'];
+var PI_STATE_ORDER=['fail','late','wait','appr','sched','cand','slot','prep','rev','idea','pub','pubu','rec','unk'];
 function bOverview(root,d,p,B){
   var ok=p.state!=='NONE'&&p.state!=='UNAVAILABLE', go_=function(t){ return function(){ ui.bt=t; ui.bsel=''; render(); window.scrollTo(0,0); }; };
   root.setAttribute('data-overview','bds');

@@ -2383,6 +2383,7 @@ function bdsCapacityCard(d){
     mk.push(capRow('Bekleyen onaylar onaylanırsa',rsv==null?'bilinmiyor':String(Q.used+rsv+pm)+' / '+Q.limit+' ('+pm+' bekleyen slot)'+(Q.used+rsv+pm>Q.limit?' · LİMİTİ AŞAR':''),null,null));
     mk.push(capRow('Kota sıfırlanması',monthEnd(Q.month)+' (takvim ayı modeli, belgelenmiş)',null,null)); }
   else mk.push(capRow('Aylık kota','kaynak yok: kabul edilmiş QUOTA kaydı bulunamadı',null,null));
+  var ms=PS.metricool; if(ms&&!ms.error){ var mf=ms.fields||{}, ma=evAge(ms.at,24*3600000); mk.push(capRow('Sağlayıcı okuması'+(mf.month?' ('+mf.month+')':''),(mf.used!=null&&mf.limit!=null?mf.used+' / '+mf.limit+' kullanıldı':'kullanım yok')+(mf.remaining!=null?' · kalan '+mf.remaining:'')+(mf.published!=null?' · '+mf.published+' yayınlandı':'')+(mf.pending!=null?' + '+mf.pending+' bekliyor':''),ms.source,ma)); if(mf.renews) mk.push(capRow('Yenilenme',String(mf.renews),ms.source,ma)); }
   mk.push(capRow('Abonelik planı','kaynak yok: PCC plan adını okumaz; yalnızca QUOTA kaydındaki limit görünür',null,null));
   kids.push(el('div',{class:'bq'},[el('div',{class:'grow'},mk)]));
   /* Buffer */

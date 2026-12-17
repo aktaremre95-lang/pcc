@@ -4125,7 +4125,7 @@ function afSendOpen(a,q,r){
   var retry=function(){ afSendOpen(a,q,r); }, safe=function(x){ clearInterval(tick); try{ show(x||{}); }catch(err){ afSendBlocked(host,'Önizleme görüntülenemedi ('+(err&&err.message||err)+'). Sayfayı yenileyip yeniden dene; hiçbir şey gönderilmedi.',retry); } }; /* a rendering error must never leave the status at waiting */
   (function(){ var c=(state.pre||{})[afPreKey(q)]; return c&&c.x&&c.x.exp>Date.now()+5000?Promise.resolve(c.x):c&&!c.x?c.p:call('api_previewSend',q); })().then(function(x){ pf.verifyMs=Math.round(performance.now()-t0); if(cur()) safe(x); },function(e){ pf.verifyMs=Math.round(performance.now()-t0); if(cur()){ clearInterval(tick); safe({error:e.message}); } });
   function show(x){
-    if(!x.ok){ afSendBlocked(host,afSendErr(x.error),retry); return; } /* the message stays on screen: only the status changes, sending stays off */
+    if(!x.ok){ afSendBlocked(host,afSendErr(x.error),retry); if(x.error==='REAUTH') host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn','data-reauth':'1',onclick:function(){ signedOut('Göndermek için Google ile yeniden giriş yapın.'); }},['Google ile yeniden giriş yap'])])); return; } /* the message stays on screen: only the status changes, sending stays off */
     host.textContent='';
     var m=x.message, kb=function(n){ return n?(n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB'):''; };
     var CVS={APPROVED_CV:' · baytlar onaylı CV ile aynı (SHA-256)',NOT_APPROVED:' · onaylı CV ile AYNI DEĞİL; gönderilemez',UNREAD:' · henüz doğrulanmadı'}, fst=x.files||[], files=(m.files||[]).map(function(f,i){ var st=fst[i]&&fst[i].state; return f.name+(f.bytes?' · '+kb(f.bytes):'')+(st?CVS[st]||'':(f.sha256?' · özet '+f.sha256.slice(0,8)+' (onaylı CV ile karşılaştırılmadı)':' · henüz doğrulanmadı')); });
@@ -4955,7 +4955,7 @@ function b2h(a){ return Array.prototype.map.call(a,function(x){ return (x<16?'0'
 var callPlain=call;
 call=function(fn){
   var args=Array.prototype.slice.call(arguments,1), used=state.session;
-  var re=function(x){ if(x&&x.ok===false&&x.error==='REAUTH'){ signedOut('Bu hassas işlem için Google ile yeniden giriş yapın.'); throw new Error('AUTH'); } return x; };
+  var re=function(x){ if(x&&x.ok===false&&x.error==='REAUTH'&&fn!=='api_previewSend'){ /* a preview only reads: it explains on the record instead of ending the session */ signedOut('Bu hassas işlem için Google ile yeniden giriş yapın.'); throw new Error('AUTH'); } return x; };
   if(PUBLIC[fn]||!DEV.on) return callPlain.apply(null,arguments).then(re);
   return transport(fn,[state.session].concat(args)).then(function(x){ if(x&&x.ok===false&&x.error==='AUTH') throw new Error('AUTH'); return re(x); }).catch(function(e){ if(!state.session) throw e;
     if(String(e&&e.message).indexOf('AUTH')===-1) throw e;

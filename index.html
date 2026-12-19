@@ -5177,6 +5177,13 @@ function ciVerdict(it,verdict,reason){ var F=state.ci; if(it.pend) return Promis
   return call('api_careerFeedback',it.id,verdict,reason||'').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); it.pend=0; if(verdict==='PREP') it.cmd={status:'New',kind:it.reason==='portal'?'PREP':'DRAFT'};
     toast(verdict==='UNDO'?'Geri alındı.':verdict==='PREP'?(r.duplicate?'Bu istek zaten kuyrukta.':(it.reason==='portal'?'Portal hazırlığı sıraya alındı.':'Taslak komutu sıraya alındı; hazır olunca Kariyer > Hazır başvurular\'da.')):verdict==='INTERESTED'?'İşlemde olarak işaretlendi.':verdict==='LATER'?'Sonraya bırakıldı.':'İlgisiz kaydedildi; sistem öğreniyor.','ok'); render(); }
   ).catch(function(e){ it.pend=0; it.verdict=prev.v; it.reason=prev.r; it.prepAt=prev.p; it.cmd=prev.c; it.err=(e&&e.message)||'Kaydedilemedi'; toast('Kaydedilemedi: '+it.err+' — ilan geri getirildi, tekrar dene.','err'); render(); }); }
+var CI_AI_KEYS=[['Profil uyumu',/^profil/i],['Mesleki yeterlilik',/^(mesleki|yeterlilik)/i],['Rütbe & gemi tipi',/^(rütbe|rutbe)/i],['Maaş & rotasyon',/^(maaş|maas)/i],['Bölge',/^b[öo]lge/i],['Kariyer potansiyeli',/^(kariyer|recruiter)/i],['Eksik bilgi / risk',/^(eksik|risk)/i],['Önerilen aksiyon',/^(öneri(len)? aksiyon|aksiyon)/i],['Önerilen mail niyeti',/^(öneri(len)? mail|mail|niyet)/i]];
+function ciAiParse(t){ var parts=String(t||'').split(/\s*(?:^|[\s.;])(?:[1-9]\s*[).:-]\s*)?(?=(?:Profil|Mesleki|Yeterlilik|Rütbe|Maaş|Bölge|Kariyer|Recruiter|Eksik|Risk|Öneri|Aksiyon|Mail|Niyet)[^:]{0,22}:)/i).filter(Boolean), out=[]; parts.forEach(function(p){ var m=/^([^:]{2,30}):\s*([\s\S]*)$/.exec(p.trim()); if(!m) return; for(var i=0;i<CI_AI_KEYS.length;i++) if(CI_AI_KEYS[i][1].test(m[1].trim())){ out.push([CI_AI_KEYS[i][0],m[2].trim().replace(/\s*[1-9]\s*$/,'').replace(/[.;]\s*$/,'')]); return; } }); return out.length>=3?out:null; }
+function ciAiPanel(it){ var real=!!it.aiNote, rows=real?ciAiParse(it.aiNote):null, box=el('div',{style:'margin:10px 0;padding:12px;border:1px solid '+(real?'var(--accent)':'var(--border)')+';background:var(--surface);border-radius:12px'});
+  box.appendChild(el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px'},[el('b',{text:real?'AI değerlendirmesi':'Yedek değerlendirme (AI değil — profil kuralları)'}),pill(real?'Toplama anında yazıldı':'Kural tabanlı','info')]));
+  if(rows){ var g=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px'}); rows.forEach(function(r){ g.appendChild(el('div',{style:'padding:6px 8px;border-radius:8px;background:var(--bg)'},[el('div',{class:'muted',style:'font-size:12px',text:r[0]}),el('div',{text:r[1]})])); }); box.appendChild(g); }
+  else box.appendChild(el('p',{style:'margin:0',text:real?it.aiNote:ciAssess(it)}));
+  return box; }
 function ciCard(it,F){
   var t=CI_TIER[it.tier]||CI_TIER.D, u=F.ui=F.ui||{}, open=u.open!==it.id+'-closed', kids=[], body=it.text||'', st=ciStatus(it);
   kids.push(el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'},[pill(t[0],t[1]),el('strong',{text:it.title||'(başlıksız ilan)'}),el('span',{class:'muted',text:[it.publisher,it.platform,it.location].filter(Boolean).join(' · ')})]));
@@ -5185,7 +5192,7 @@ function ciCard(it,F){
   if(it.hard) kids.push(el('p',{class:'muted',text:'Kesin uyumsuzluk: '+it.hard}));
   if(it.unknowns.length) kids.push(el('p',{class:'muted',text:'Doğrulanacak: '+it.unknowns.join(' · ')}));
   var meta=[it.salary&&('Maaş: '+it.salary),it.rotation&&('Rotasyon: '+it.rotation),it.joinDate&&('Katılım: '+it.joinDate)].filter(Boolean); if(meta.length) kids.push(el('p',{text:meta.join('  ·  ')}));
-  kids.push(el('div',{style:'margin:8px 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--surface);border-radius:8px'},[el('b',{text:it.aiNote?'AI değerlendirmesi':'Değerlendirme (yedek: profil kuralları)'}),el('p',{style:'margin:4px 0 0',text:it.aiNote||ciAssess(it)})]));
+  kids.push(ciAiPanel(it));
   if(it.summary) kids.push(el('p',{class:'muted',text:'Toplayıcı özeti: '+it.summary.slice(0,500)}));
   if(open){ var cmp=it.evStatus==='COMPLETE', src=body||it.excerpt||'', lab=cmp?'Özgün ilan metni':(src?'Gerçek alıntı (tam metin yok)':'İlan metni yok');
     kids.push(el('p',{class:'muted',style:'margin:6px 0 2px',text:lab+' · Tam metin: '+(cmp?'var':'yok')+(!cmp&&it.evReason?' — '+it.evReason:(!cmp&&!src?' — toplayıcı henüz kaydetmedi':''))}));

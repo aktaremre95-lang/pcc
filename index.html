@@ -917,6 +917,41 @@ button.mo-si.go{background:transparent;border-top:0;border-right:0;border-bottom
 .af.afcareer .afr.on{background:#123647;border-color:#81dbec}
 .af.afcareer .btn.primary,.af.afcareer .btn.primary:hover{background:#138da7!important;background-image:none!important;border-color:#21b6cd!important;color:#fff!important;box-shadow:none!important}
 .af.afcareer .afwidebtn{justify-content:center;text-align:center}.af.afcareer .affacts>div{border-color:transparent}
+/* UI Phase 1: simplified Home + Kariyer sections (tokens only) */
+.hx{display:grid;gap:var(--space-lg);min-width:0}
+.hx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-md)}
+.hx-c{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:var(--space-md);min-width:0;display:flex;flex-direction:column;gap:var(--space-sm)}
+.hx-h{display:flex;align-items:center;gap:var(--space-md);background:none;border:0;color:var(--text);text-align:left;cursor:pointer;min-height:44px;padding:0;width:100%;font:inherit}
+.hx-h .g,.hx-r .g{flex:1;min-width:0;display:flex;flex-direction:column}
+.hx .sm{color:var(--muted);font-size:var(--font-meta)}
+.hx-n{font-size:24px;font-weight:700;color:var(--accent)}
+.hx-hd{display:flex;align-items:center;gap:var(--space-md)}
+.hx .ico2{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(121,170,255,.12);color:var(--accent);flex:none}
+.hx .ico2 svg{width:20px;height:20px}
+.hx-l{display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.hx-r{display:flex;gap:var(--space-sm);align-items:center;justify-content:space-between;min-height:44px;padding:6px 2px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);text-align:left;font:inherit;cursor:pointer;width:100%}
+.hx-r b,.hx-r .sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.hx-r .pill{flex:none}
+.hx-r.old{opacity:.6}
+.hx-e{color:var(--muted);font-size:var(--font-meta);padding:6px 2px}
+.hx-m{align-self:flex-start;background:none;border:0;color:var(--accent);min-height:44px;cursor:pointer;font:inherit;padding:0}
+.hx-bds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-md)}
+.hx-s{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:var(--space-md);border:1px solid var(--border);border-radius:var(--radius-control);background:var(--bg);color:var(--text);text-align:left;cursor:pointer;font:inherit;min-width:0}
+.hx-s b{font-size:var(--font-section-title);overflow-wrap:anywhere}
+.hx-s.warn b{color:var(--warning)}.hx-s.err b{color:var(--danger)}
+.hx-seg{display:flex;gap:var(--space-sm);margin:0 0 var(--space-md);overflow-x:auto}
+.hx-t{min-height:44px;padding:0 var(--space-lg);border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;white-space:nowrap}
+.hx-t.on{border-color:var(--accent);color:var(--accent);background:rgba(121,170,255,.12)}
+.hx-b{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--border);font-size:var(--font-meta)}
+.hx .pi-mod{min-width:0}
+@media(max-width:760px){.hx-g,.hx-bds{grid-template-columns:minmax(0,1fr)}}
+/* V120 candidate: sade Kariyer çalışma alanı */
+.cws{min-width:0}.cws .cwsub{margin:-4px 0 12px;gap:6px;flex-wrap:wrap}.cws .cwsub button,.cifilt button{font-size:12px;padding:4px 12px}
+.cwk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.cwov h3{font-size:17px}.cwk1{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;color:inherit;font:inherit}.cwk1 .num{font-size:28px;font-weight:700}
+.cwg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}.cwbr{margin-bottom:16px}.cwul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.cwul li{display:flex;gap:8px;align-items:center;min-width:0}
+.cwrow{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--border)}.cwrow span{min-width:0;overflow-wrap:anywhere}
+.cirow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.cirow strong{overflow-wrap:anywhere}.cifilt{flex-wrap:wrap}
+@media(max-width:820px){.cwk{grid-template-columns:repeat(2,minmax(0,1fr))}.cwg{grid-template-columns:1fr}.cws,.cws *,.cwov,.cwov *{min-width:0}.cwsmain{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.cirow strong{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -4541,7 +4576,7 @@ header=function(){
   if(state.view===CAREER_V){
     var f=ui.af||{}, a=ui.aft==='opps'&&f.id?careerAll(d).filter(function(x){ return x.id===f.id; })[0]:null;
     if(a){ var P=afParts(a); h.textContent=P.company+' — '+P.role; s.textContent=[P.project,P.client,P.req?'İlan no: '+P.req:''].filter(Boolean).join(' · ')||statLab(a.status); }
-    else { h.textContent='Kariyer · Aksiyon merkezi'; s.textContent='Gerçek mesaj, önerilen aksiyon ve hazırlanmış cevap'; }
+    else { h.textContent='Kariyer'; s.textContent='İlanlar, başvurular ve yanıtlar'; }
   }
   var w=document.querySelector('#hchips .when>div'); if(w&&w.firstChild) w.firstChild.textContent=now[0].replace(/ \d{4}$/,'')+' · Bali';
   Array.prototype.forEach.call(document.querySelectorAll('#hchips .auto'),function(n){ n.remove(); });
@@ -5166,7 +5201,7 @@ function flStatus(r){ var t={NOT_SET_UP:'Uçuş sekmesi henüz kurulmadı.',NONE
 var CI_V='Career Inbox', CI_TABS=[['yeni','Yeni'],['sonra','Sonra'],['ilgisiz','İlgisiz'],['kisitli','Kısıtlı'],['no','Uygun değil'],['islemde','İşlemde']], CI_TIER={A:['Çok uygun','ok'],B:['Uygun','info'],C:['Olabilir','warn'],D:['Düşük','mute'],RESTRICTED:['Kısıtlı · iletişim yok','err'],NO:['Uygun değil','mute']}, CI_WHY=[['PAY','Maaş'],['ROTATION','Rotasyon'],['REGION','Bölge'],['RANK','Rütbe'],['VESSEL','Gemi tipi'],['COMPANY','Firma'],['OTHER','Diğer']],
   CI_TPL=[['application','Doğrudan başvuru','İlgileniyorum, bu pozisyon için başvurmak istiyorum.'],['application_urgent','Doğrudan başvuru · acil','Güncel ve acil mobilizasyon fırsatı.'],['info','Bilgi talebi','Uygunluk şartları ve eksik bilgileri sor; başvuru yapma.'],['recruiter','Recruiter ile kontak','Tanış, profilini tanıt, gelecekteki fırsatlar.'],['upgrade','Üst pozisyon talebi','Chief Officer / SDPO seviyesinde pozisyon sor.'],['terms','Maaş ve rotasyon görüşmesi','Maaş, rotasyon, kontrat koşulları.'],['custom','Özel talimat','Kendi istediğin yaklaşımı yaz.'],['portal','Portal hazırlığı (mail değil)','Portal başvurusu için bağlantı, gereklilikler, metinler hazırlanır.']];
 VIEW_LABEL[CI_V]='İlan kutusu'; PRIMARY.splice(1,0,CI_V); NAV_ICON[CI_V]='case'; HEAD[CI_V]=['case','İlanlar profiline göre sıralanır; kararın sistemi öğretir'];
-function ciLoad(force){ var F=state.ci=state.ci||{}; if(F.busy||(F.loaded&&!force)) return; F.busy=true; F.err=''; if(!F.data){ try{ var cc=JSON.parse(localStorage.getItem('pcc_ci_cache')||'null'); if(cc&&cc.items){ F.data=cc; F.stale=true; if(state.view===CI_V) render(); } }catch(e0){} } call('api_getCareerInbox').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'İlanlar okunamadı'); F.data=r; F.loaded=true; F.stale=false; try{ localStorage.setItem('pcc_ci_cache',JSON.stringify({items:r.items,counts:r.counts,total:r.total,at:r.at,ok:true})); }catch(e1){} }).catch(function(e){ F.err='İlanlar okunamadı: '+e.message; }).then(function(){ F.busy=false; if(state.view===CI_V) render(); }); }
+function ciLoad(force){ var F=state.ci=state.ci||{}; if(F.busy||(F.loaded&&!force)) return; F.busy=true; F.err=''; if(!F.data){ try{ var cc=JSON.parse(localStorage.getItem('pcc_ci_cache')||'null'); if(cc&&cc.items){ F.data=cc; F.stale=true; if((state.view===CI_V||(state.view===CAREER_V&&(ui.aft==='inbox'||ui.aft==='overview')))) render(); } }catch(e0){} } call('api_getCareerInbox').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'İlanlar okunamadı'); F.data=r; F.loaded=true; F.stale=false; try{ localStorage.setItem('pcc_ci_cache',JSON.stringify({items:r.items,counts:r.counts,total:r.total,at:r.at,ok:true})); }catch(e1){} }).catch(function(e){ F.err='İlanlar okunamadı: '+e.message; }).then(function(){ F.busy=false; if((state.view===CI_V||(state.view===CAREER_V&&(ui.aft==='inbox'||ui.aft==='overview')))) render(); }); }
 function ciTab(it){ if(it.verdict==='INTERESTED'||it.verdict==='PREP') return 'islemde'; if(it.verdict==='LATER') return 'sonra'; if(it.verdict==='NOT_INTERESTED') return 'ilgisiz'; if(it.tier==='RESTRICTED') return 'kisitli'; if(it.tier==='NO') return 'no'; return 'yeni'; }
 function ciTplName(c){ var t=CI_TPL.filter(function(x){return x[0]===c;})[0]; return t?t[1]:''; }
 function ciStatus(it){ var c=it.cmd, st=c&&c.status||''; if(it.pend) return ['Kaydediliyor…','info']; if(it.err) return ['Hata: '+it.err,'err']; if(it.verdict!=='PREP') return null; var g=it.stage; if(g&&g.code&&!/^Saving$/.test(st)){ var tx=g.label+(g.why?' — '+g.why:'')+(g.alt?' · Alternatif: '+g.alt:''); return [tx,({ok:'ok',warn:'warn',err:'err',info:'info'}[g.kind]||'info')]; } if(/^Saving$/.test(st)) return ['Kaydediliyor…','info']; if(/^(New|Queued)$/i.test(st)||!st) return ['Sıraya alındı','info']; if(/in progress/i.test(st)) return ['Hazırlanıyor','warn']; if(/done/i.test(st)) return [(it.reason==='portal'?'Portal hazırlığı hazır':'Hazır — Kariyer > Hazır başvurular'),'ok']; if(/fail|error|cancel/i.test(st)) return ['Hata: '+(c.result||st),'err']; return [st,'info']; }
@@ -6462,11 +6497,12 @@ var closeDrawerUx=closeDrawer; closeDrawer=function(){ document.body.classList.r
   function finance(d){ var f=d.financeBrief||{}; return [strip([['trend','Finans brifingi',f.state==='OK'?'Güncel':f.state==='PARTIAL'?'Kısmi':(f.state||'yok'),f.state==='OK'?'ok':'warn'],['clock','Güncelleme',f.asOf?dshort(f.asOf):'—','n'],['alert','Kur çevrimi','yapılmaz','n']])]; }
   var B={'Daily Briefing':home,'DPO & Cruise Recruitment':career,'Pimo & Bright Discovery Studio':bds,'Economy & Markets':finance};
   function decorate(){ var v=$('view'), d=state.data, f=B[state.view]; document.body.setAttribute('data-mo',MO_V[state.view]?state.view.split(' ')[0].toLowerCase():'other');
+    if(state.view==='Daily Briefing'||state.view==='DPO & Cruise Recruitment') f=null; /* UI Phase 1: Home has its own simplified composition */
     var h=location.hash||''; if(f&&!(h===''||h==='#'||h==='#home'||h==='#career'||h==='#career/tracker'||h==='#studio'||h==='#studio/ozet'||h==='#finance'||h==='#finance/sum')) f=null;
     if(!f&&v){ var o=v.querySelector('.mo-dash'); if(o) o.remove(); }
     if(!v||!d||!f) return; var key=state.view+'|'+(state.loadedAt||''), cur=v.firstElementChild;
     cur=v.querySelector('.mo-dash'); if(cur){ if(cur.getAttribute('data-k')===key) return; cur.remove(); }
-    var kids; try{ kids=f(d); }catch(e){ return; } var box=el('div',{class:'mo-dash','data-k':key},kids), g4=state.view==='Daily Briefing'?v.querySelector(':scope>.af>section.g4'):null; if(g4) g4.parentNode.insertBefore(box,g4.nextSibling); else v.insertBefore(box,v.firstChild); }
+    var kids; try{ kids=f(d); }catch(e){ return; } var box=el('div',{class:'mo-dash','data-k':key},kids), g4=state.view==='Daily Briefing'?v.querySelector(':scope>.af>section.g4'):null; if(g4) g4.parentNode.insertBefore(box,g4.nextSibling); else { var sg=v.firstChild&&v.firstChild.classList&&v.firstChild.classList.contains('hx-seg')?v.firstChild.nextSibling:v.firstChild; v.insertBefore(box,sg); } }
   var obs=new MutationObserver(function(){ obs.disconnect(); decorate(); obs.observe($('view'),{childList:true}); });
   if($('view')){ obs.observe($('view'),{childList:true}); decorate(); } window.addEventListener('hashchange',function(){ obs.disconnect(); decorate(); obs.observe($('view'),{childList:true}); });
 })();
@@ -6509,7 +6545,122 @@ var vSettingsUx=vSettings; vSettings=function(v,d){ vSettingsUx(v,d); v.insertBe
 var UX_PLAIN=(!location.hash||location.hash==='#')&&!location.search, uxStarted=false;
 var renderUx=render; render=function(){ uxApply(); renderUx.apply(null,arguments);
   if(!uxStarted&&state.data&&state.data.user){ uxStarted=true; var s=uxPrefs().start; if(UX_PLAIN&&s&&state.view==='Daily Briefing') setTimeout(function(){ if(state.view==='Daily Briefing') go(s); },0); } };
-window.__pcc={cmPanel:cmPanel,careerRec:careerRec,careerTimeline:careerTimeline,careerBuckets:careerBuckets,pwaRead:PWA_READ,bPkgState:bPkgState,toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
+/* ===== V120 candidate: sadeleştirilmiş Kariyer çalışma alanı (yalnız önyüz; backend, okuma modeli, gönderim akışı değişmez) =====
+   Ana menü: Genel Bakış · İlan Kutusu · Başvurular · Yanıtlar · Arşiv. Takip ve portal ayrı ana menü değil; alt filtre.
+   Ortak okuma modeli: window.__pcc.careerBrief(d) (VNEXT Core / Günlük özet aynı sayıları kullanır; yeni istek, zamanlayıcı veya AI yok). */
+var CWS_SEC={tracker:'overview',profile:'overview',overview:'overview',inbox:'inbox',opps:'inbox',drafts:'apps',portal:'apps',answered:'apps',replies:'replies',follow:'replies',history:'history'},
+  CWS_MAIN=[['overview','Genel Bakış','overview'],['inbox','İlan Kutusu','inbox'],['apps','Başvurular','drafts'],['replies','Yanıtlar','replies'],['history','Arşiv','history']],
+  CWS_SUB={apps:[['drafts','Hazır taslaklar'],['portal','Portal'],['answered','Gönderilenler']],replies:[['replies','Yanıtlar'],['auto','Otomatik / teşekkür'],['follow','Takipler']]},
+  CWS_AUTO=/otomatik yan|auto(matic)?[ -]?(reply|response)|thank you for (your )?(application|applying|interest|cv)|başvurunuz için teşekkür|we have received your|has been received/i, CWS_MODE='';
+AF_TABS.overview='Genel Bakış'; AF_TABS.inbox='İlan Kutusu';
+if(typeof CI_V!=='undefined'){ var cwsIx=PRIMARY.indexOf(CI_V); if(cwsIx>=0) PRIMARY.splice(cwsIx,1); }
+function cwsIsAuto(a){ if(a.status==='AUTO_REPLY') return true; var th=(state.thr||{})[a.id]||{}, inc=th.incoming||{}; return CWS_AUTO.test([a.note,a.why,inc.subject].join(' ')); }
+var afListsCws=afLists;
+afLists=function(d){ var L=afListsCws(d); if(CWS_MODE) L=Object.assign({},L,{replies:L.replies.filter(function(a){ return CWS_MODE==='auto'?cwsIsAuto(a):!cwsIsAuto(a); })}); return L; };
+/* one read-model for Overview, Daily Briefing and VNEXT Core; null = not loaded (never shown as 0) */
+function careerBrief(d){
+  var L=afListsCws(d), rep=L.replies.filter(function(a){ return !cwsIsAuto(a); }), F=state.ci||{}, items=F.data&&F.data.items, loaded=!!d.dpo;
+  var fresh=items?items.filter(function(it){ return ciTab(it)==='yeni'&&it.tier!=='D'; }):null, act=[];
+  if(loaded){ if(L.drafts.length) act.push({k:'apps',n:L.drafts.length,t:'Hazır başvuruyu gözden geçir ve gönder'}); if(rep.length) act.push({k:'replies',n:rep.length,t:'Recruiter yanıtına dön'}); if((L.portal||[]).length) act.push({k:'portal',n:L.portal.length,t:'Portal görevini tamamla'}); if((L.follow||[]).length) act.push({k:'follow',n:L.follow.length,t:'Vadesi gelen takibi yap'}); }
+  if(fresh&&fresh.length) act.push({k:'inbox',n:fresh.length,t:'Yeni ilanlara karar ver'});
+  return {newListings:fresh?fresh.length:null,newReplies:loaded?rep.length:null,autoReplies:loaded?L.replies.length-rep.length:null,ready:loaded?L.drafts.length:null,portal:loaded?(L.portal||[]).length:null,follow:loaded?(L.follow||[]).length:null,sent:loaded?(L.answered||[]).length:null,needsAction:act,lists:L,replies:rep};
+}
+function cwsGo(sec,sub){ ui.rsub=sub==='auto'?'auto':'real'; if(sec==='overview'||sec==='inbox'){ ui.cwsLegacy=false; ui.af={tab:sec,id:''}; ui.aft=sec; AFN=true; go(CAREER_V); AFN=false; window.scrollTo(0,0); } else openAF(sub==='auto'?'replies':sub||CWS_MAIN.filter(function(m){ return m[0]===sec; })[0][2],''); }
+afTabs=function(d,tab){
+  var sec=CWS_SEC[tab]||'apps', B=careerBrief(d), n={apps:B.ready===null?null:B.ready+B.portal,replies:B.newReplies,inbox:B.newListings}, cur=(tab==='replies'&&ui.rsub==='auto')?'auto':tab;
+  var main=el('div',{class:'aft cwsmain',role:'tablist','aria-label':'Kariyer'},CWS_MAIN.map(function(m){ var c=n[m[0]]; return el('button',{type:'button',role:'tab','data-af':m[2],'aria-selected':m[0]===sec?'true':'false',onclick:function(){ cwsGo(m[0]); }},[m[1]+(c?' '+c:'')]); }));
+  var sub=CWS_SUB[sec]; if(!sub) return el('div',{class:'cws'},[main]);
+  var cnt={drafts:B.ready,portal:B.portal,answered:B.sent,replies:B.newReplies,auto:B.autoReplies,follow:B.follow};
+  var row=el('div',{class:'aft cwsub',role:'tablist','aria-label':'Filtre'},sub.map(function(s){ var c=cnt[s[0]], tb=el('button',{type:'button',role:'tab','data-af':s[0],'aria-selected':s[0]===cur?'true':'false',onclick:function(){ cwsGo(sec,s[0]==='auto'?'auto':s[0]==='replies'?'replies':s[0]); }},[s[1]+(c?' '+c:'')]); return AF_DROP[s[0]]?afDrop(tb,AF_DROP[s[0]]):tb; }));
+  return el('div',{class:'cws'},[main,row]);
+};
+function cwsKpi(label,n,sub,tone,fn){ return el('button',{type:'button',class:'afc cwk1',onclick:fn},[el('div',{class:'num',text:n===null?'—':String(n)}),el('div',{text:label}),el('div',{class:'sm',text:n===null?'okunamadı':sub}),tone&&n?tg(tone,'warn'):null]); }
+function cwsOverview(d){
+  var B=careerBrief(d), L=B.lists, root=el('div',{class:'cwov'}), at=function(a){ return afParts(a).title; };
+  root.appendChild(el('section',{class:'cwk'},[cwsKpi('Yeni ilan',B.newListings,'karar bekliyor','',function(){ cwsGo('inbox'); }),cwsKpi('Hazır başvuru',B.ready,'gönderim onayı bekliyor',B.ready?'Onay bekliyor':'',function(){ cwsGo('apps'); }),cwsKpi('Yeni yanıt',B.newReplies,'recruiter yanıtı','',function(){ cwsGo('replies'); }),cwsKpi('Portal görevi',B.portal,'resmî sitede yapılacak','',function(){ cwsGo('apps','portal'); })]));
+  var br=[['case','Yeni ilan',B.newListings===null?'İlan kutusu yükleniyor':B.newListings+' ilan karar bekliyor'],['mail','Recruiter yanıtı',B.newReplies===null?'okunamadı':B.newReplies+' yanıt'+(B.autoReplies?' ('+B.autoReplies+' otomatik/teşekkür ayrı)':'')],['send','Hazır başvuru',B.ready===null?'okunamadı':B.ready+' taslak onayını bekliyor'],['doc','Portal',B.portal===null?'okunamadı':B.portal+' bekleyen portal görevi']];
+  root.appendChild(el('section',{class:'afc cwbr'},[el('h3',{text:'Günlük özet'}),el('div',{class:'cwg'},[el('ul',{class:'cwul'},br.map(function(r){ return el('li',null,[ic(r[0]),el('span',null,[el('b',{text:r[1]+': '}),r[2]])]); })),el('div',null,[el('b',{text:'Müdahale gerektirenler'}),B.needsAction.length?el('ul',{class:'cwul'},B.needsAction.map(function(x){ return el('li',null,[el('button',{type:'button',class:'btn sm',onclick:function(){ cwsGo(x.k==='portal'||x.k==='follow'?(x.k==='portal'?'apps':'replies'):x.k,x.k==='portal'||x.k==='follow'?x.k:undefined); }},[x.t+' ('+x.n+')'])]); })):el('p',{class:'sm',text:d.dpo?'Şu an müdahale gerektiren işlem yok.':'Takip tablosu okunamadı.'})])])]));
+  var list=function(title,arr,sec,sub,empty,right){ return el('section',{class:'afc'},[el('div',{class:'afhd'},[el('h3',{text:title+(arr&&arr.length?' · '+arr.length:'')}),el('button',{type:'button',class:'btn sm',onclick:function(){ cwsGo(sec,sub); }},['Tümü →'])]),arr&&arr.length?el('ul',{class:'cwul'},arr.slice(0,5).map(function(a){ return el('li',null,[el('button',{type:'button',class:'cwrow',onclick:function(){ openAF(sub||CWS_MAIN.filter(function(m){ return m[0]===sec; })[0][2],a.id); }},[el('span',{text:at(a)}),right?el('span',{class:'sm',text:right(a)}):null])]); })):el('p',{class:'sm',text:d.dpo?empty:'Takip tablosu okunamadı.'})]); };
+  root.appendChild(el('div',{class:'cwg'},[list('Hazır başvurular',L.drafts,'apps','drafts','Hazır taslak yok.'),list('Yanıtlar',B.replies,'replies','replies','Yeni recruiter yanıtı yok.')]));
+  root.appendChild(el('p',{class:'sm'},[el('button',{type:'button',class:'btn sm',onclick:function(){ ui.cwsLegacy=true; ui.aft='tracker'; ui.af={tab:'tracker',id:''}; AFN=true; go(CAREER_V); AFN=false; }},['Ayrıntılı takip tablosu (eski görünüm)'])]));
+  return root;
+}
+var vCareerCws=vCareer;
+vCareer=function(v,d){
+  var t=ui.aft, sec=CWS_SEC[t]||'apps';
+  if(t==='opps'&&ui.af&&ui.af.tab==='opps'&&ui.af.id) sec='apps'; /* opportunity record: existing detail view */
+  if(sec==='overview'&&ui.cwsLegacy){ ui.aft='tracker'; return vCareerCws(v,d); }
+  if(sec==='overview'||sec==='inbox'){ ui.aft=sec; if(typeof ciLoad==='function') ciLoad(); var root=el('div',{class:'af afcareer cws'}); root.appendChild(afTabs(d,sec)); v.appendChild(root); if(sec==='overview') root.appendChild(cwsOverview(d)); else { vCareerInbox(v,d); var f=document.querySelector('#careerinbox .aft'); if(f) f.classList.add('cifilt'); } return; }
+  CWS_MODE=t==='replies'?(ui.rsub==='auto'?'auto':'real'):''; try{ return vCareerCws(v,d); } finally{ CWS_MODE=''; }
+};
+/* İlan Kutusu: kompakt satır, seçilince tam kart (özgün metin, kaynak, AI değerlendirmesi, başvuru seçenekleri) */
+/* fallback for listings without an AI note (the function was removed earlier but still referenced: the card threw) */
+function ciAssess(it){ var p=[]; if(it.reasons&&it.reasons.length) p.push('Profil kuralları: '+it.reasons.join(', ')+'.'); if(it.hard) p.push('Kesin uyumsuzluk: '+it.hard+'.'); if(it.unknowns&&it.unknowns.length) p.push('Doğrulanacak: '+it.unknowns.join(', ')+'.'); return p.join(' ')||'Profil kuralları bu ilan için ek bilgi üretmedi.'; }
+var ciCardCws=ciCard;
+ciCard=function(it,F){
+  var u=F.ui=F.ui||{}, t=CI_TIER[it.tier]||CI_TIER.D;
+  if(u.sel===it.id) return el('div',{class:'cwsel'},[el('div',{class:'afb',style:'margin-bottom:6px'},[el('button',{type:'button',class:'btn sm',onclick:function(){ u.sel=null; u.pick=null; u.why=null; render(); }},['‹ Listeye dön'])]),ciCardCws(it,F)]);
+  var st=ciStatus(it), op=function(k){ return function(){ u.sel=it.id; u.pick=k==='pick'?it.id:null; u.why=k==='why'?it.id:null; u.open=undefined; render(); }; };
+  return el('section',{class:'card cirowc',style:'margin-bottom:8px'},[el('div',{class:'cirow'},[pill(t[0],t[1]),el('strong',{text:it.title||'(başlıksız ilan)'}),el('span',{class:'muted',text:[it.publisher,it.location].filter(Boolean).join(' · ')}),it.at?el('span',{class:'muted sm',text:natAgo(it.at)}):null,st?el('span',{class:'sm',text:st[0]}):null]),el('div',{class:'afb',style:'margin-top:6px;gap:6px;display:flex;flex-wrap:wrap'},[el('button',{type:'button',class:'btn sm',onclick:op()},['Aç']),it.verdict||it.tier==='RESTRICTED'?null:el('button',{type:'button',class:'btn sm primary',onclick:op('pick')},['İlgili']),it.verdict||it.tier==='RESTRICTED'?null:el('button',{type:'button',class:'btn sm',onclick:op('why')},['İlgisiz'])])]);
+};
+var cwsGoBase=go; go=function(m){ if(typeof CI_V!=='undefined'&&m===CI_V){ ui.aft='inbox'; ui.af={tab:'inbox',id:''}; m=CAREER_V; } return cwsGoBase(m); };
+
+/* ===== UI Phase 1 (presentation only): simpler Home, İlan kutusu inside Kariyer. No new request type, no write. ===== */
+function hxCi(){ var F=state.ci=state.ci||{}; if(F.data&&Array.isArray(F.data.items)) return F.data; try{ var c=JSON.parse(localStorage.getItem('pcc_ci_cache')||'null'); return c&&Array.isArray(c.items)?c:null; }catch(e){ return null; } }
+function hxNewCi(){ var c=hxCi(); return c?c.items.filter(function(it){ return ciTab(it)==='yeni'&&it.tier!=='D'; }):null; }
+function hxDays(iso){ var t=Date.parse(iso); return isNaN(t)?null:Math.floor((Date.now()-t)/864e5); }
+function hxWhen(iso){ var n=hxDays(iso); return n===null?'':n<1?(agoTr(iso)||'bugün'):n+' gün önce'; }
+function hxRow(title,sub,tag,tone,fn,old,attrs){ var b=el('button',{type:'button',class:'hx-r'+(old?' old':''),onclick:fn},[el('span',{class:'g'},[el('b',{text:title}),sub?el('span',{class:'sm',text:sub}):null]),tag?el('span',{class:'pill '+(tone||'mute'),text:tag}):null]); Object.keys(attrs||{}).forEach(function(k){ b.setAttribute(k,attrs[k]); }); return b; }
+function hxCard(icon,title,n,sub,rows,fn,empty,key){ return el('section',{class:'hx-c','aria-label':title,'data-hx':key||''},[el('button',{type:'button',class:'hx-h',onclick:fn,'aria-label':title+': '+n},[el('span',{class:'ico2','aria-hidden':'true'},[ic(icon)]),el('span',{class:'g'},[el('b',{text:title}),el('span',{class:'sm',text:sub})]),el('span',{class:'hx-n',text:String(n)})]),rows.length?el('div',{class:'hx-l'},rows):el('div',{class:'hx-e',text:empty}),n>rows.length&&typeof n==='number'?el('button',{type:'button',class:'hx-m',onclick:fn},['Tümünü gör ('+n+')']):null]); }
+function hxOpenCi(it){ var F=state.ci=state.ci||{}; F.ui=F.ui||{}; F.ui.tab=ciTab(it); go(CI_V); }
+function hxCareer(d){
+  var dpo=!!d.dpo, seen={}, uniq=function(l){ return l.filter(function(a){ if(seen[a.id]) return false; seen[a.id]=1; return true; }); }, cards=[];
+  var ci=hxNewCi(), F=state.ci=state.ci||{};
+  var ciRows=(ci||[]).slice(0,3).map(function(it){ var t=CI_TIER[it.tier]||CI_TIER.D, old=hxDays(it.at)>=3; return hxRow(it.title||'(başlıksız ilan)',[it.publisher,it.location,hxWhen(it.at)].filter(Boolean).join(' · '),old?'Önceki':t[0],old?'mute':t[1],function(){ hxOpenCi(it); },old,{'data-ci':it.id}); });
+  cards.push(hxCard('case','Yeni ilanlar',ci?ci.length:'—',ci?'İlan kutusu · profiline göre sıralı'+(F.loaded?'':' · son yükleme'):'İlan kutusu açılınca yüklenir',ciRows,function(){ cwsGo('inbox'); },ci?'Yeni ilan yok.':'Veri henüz yüklenmedi.','ilan'));
+  if(!dpo){ ['Hazır başvurular','Recruiter yanıtları','Portal görevleri'].forEach(function(t){ cards.push(hxCard('doc',t,'—','Takip tablosu okunamadı',[],function(){ go(CAREER_V); },'Veri okunamadı; yok anlamına gelmez.')); }); return cards; }
+  var B=careerBrief(d), L=B.lists, rep=uniq(B.replies), prep=uniq(L.drafts), por=uniq(L.portal||[]), go2=function(sec,sub){ return function(){ cwsGo(sec,sub); }; };
+  var vf=function(a){ return a.status==='NEEDS_VERIFICATION'?['Doğrulanmadı','warn']:null; };
+  cards.push(hxCard('doc','Hazır başvurular',prep.length,'Gmail taslağı · gönderilmedi, onayın gerekir',prep.slice(0,3).map(function(a){ var p=afParts(a), v=vf(a); return hxRow(p.title,[(a.draft&&a.draft.to)||'',hxWhen(a.updated)].filter(Boolean).join(' · '),v?v[0]:'Onay bekliyor',v?v[1]:'warn',function(){ openAF('drafts',a.id); },false,{'data-aid':a.id}); }),go2('apps','drafts'),'Hazır başvuru yok.','hazir'));
+  cards.push(hxCard('mail','Recruiter yanıtları',rep.length,'Gelen yanıtlar (otomatik yanıtlar hariç)',rep.slice(0,3).map(function(a){ var p=afParts(a), v=vf(a), w=afWho(a,d); return hxRow(p.title,[w,hxWhen(a.updated)].filter(Boolean).join(' · '),v?v[0]:'Yanıt var',v?v[1]:'info',function(){ openAF('replies',a.id); },false,{'data-aid':a.id}); }),go2('replies','replies'),'Bekleyen yanıt yok.','yanit'));
+  cards.push(hxCard('send','Portal görevleri',por.length,'Bekleyen portal başvuru görevleri',por.slice(0,3).map(function(a){ var p=afParts(a), v=vf(a), old=hxDays(a.updated)>=14; return hxRow(p.title,[(a.portalTask&&a.portalTask.title)||statLab(a.status),hxWhen(a.updated)].filter(Boolean).join(' · '),v?v[0]:old?'Önceki':'Görev',v?v[1]:old?'mute':'info',function(){ openAF('portal',a.id); },old,{'data-aid':a.id}); }),go2('apps','portal'),'Bekleyen portal görevi yok.','portal'));
+  return cards;
+}
+function hxBds(d){
+  var p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', B=bdsState(d), R=ok?bRisks(p):{up:[],miss:[]}, o=d.outreach||{}, oo=o.state&&o.state!=='NONE'&&o.state!=='UNAVAILABLE', t=o.today||{}, F=p.freshness||{}, risk=R.up.length+R.miss.length;
+  var st=function(title,val,sub,tone,fn){ return el('button',{type:'button',class:'hx-s'+(tone?' '+tone:''),onclick:fn},[el('span',{class:'sm',text:title}),el('b',{text:val}),el('span',{class:'sm',text:sub})]); };
+  var gb=function(tab){ return function(){ ui.bt=tab; go(BDS_V); }; };
+  return el('section',{class:'hx-c','aria-label':'Bright Discovery Studio'},[el('div',{class:'hx-hd'},[el('span',{class:'ico2','aria-hidden':'true'},[ic('film')]),el('b',{text:'Bright Discovery Studio'})]),el('div',{class:'hx-bds'},[
+    st('İçerik onayı',ok?String(B.total):'—',ok?(B.total?'karar bekliyor':'bekleyen karar yok'):'veri okunamadı',ok&&B.total?'warn':'',gb('ozet')),
+    st('Yayın',ok?(F.nextScheduled?fmtTs(F.nextScheduled):'planlı yok'):'—',ok?(risk?risk+' yayın risk altında':'sıradaki yayın'):'veri okunamadı',risk?'warn':'',gb('plan')),
+    st('Outreach · bugün',oo?(t.sent||0)+' / '+(t.planned||0):'—',oo?'gönderilen / planlı':'veri okunamadı',oo&&((t.failed||0)+(t.bounced||0))?'err':'',gb('out'))])]);
+}
+var vHomeP1=vHome;
+vHome=function(v,d){
+  var tmp=el('div'); vHomeP1(tmp,d); /* old chain still runs for its loaders (news, finance, conversations) */
+  var root=el('div',{class:'af hx'}), S=briefingStatus(d,Date.now()), b=S.cur||S.last, x=derived(d);
+  if(d.partial) root.appendChild(el('div',{class:'hx-e',role:'status',text:'Veriler yükleniyor… tam veri gelince sayılar güncellenir.'}));
+  var hc=[]; try{ hc=hxCareer(d); }catch(e){ hc=[el('div',{class:'hx-e',text:'Kariyer özeti okunamadı.'})]; }
+  root.appendChild(el('h2',{class:'afs',text:'Kariyer'})); root.appendChild(el('div',{class:'hx-g'},hc));
+  var dec=Array.prototype.slice.call(tmp.querySelectorAll('.prio2 li')).filter(function(li){ return li.textContent.indexOf('Kariyer · ')<0; }).concat(Array.prototype.slice.call(tmp.querySelectorAll('section.prio li')).filter(function(li){ return /uygulanmayı bekliyor/.test(li.textContent); })).slice(0,5);
+  root.appendChild(el('h2',{class:'afs',text:'Karar bekleyenler'})); root.appendChild(el('section',{class:'prio2','aria-label':'Günün öncelikleri'},[dec.length?el('ol',{class:'afl hx-dec'},dec):el('div',{class:'hx-e',text:d.dpo?'Şu an karar bekleyen bir iş yok.':'Takip tablosu okunamadığı için liste eksik olabilir.'})]));
+  root.appendChild(el('h2',{class:'afs',text:'İçerik ve Outreach'})); try{ root.appendChild(hxBds(d)); }catch(e){ root.appendChild(el('div',{class:'hx-e',text:'İçerik özeti okunamadı.'})); }
+  var mods=Array.prototype.slice.call(tmp.querySelectorAll('.pi-mod')).filter(function(n){ var k=n.getAttribute('data-mod'); return k==='finance'||k==='news'; });
+  root.appendChild(el('h2',{class:'afs',text:'Finans, haberler ve uçuş'})); root.appendChild(el('div',{class:'hx-g'},mods.concat([el('section',{class:'hx-c','aria-label':'Uçuş radarı'},[(state.fl&&state.fl.loaded)?homeFlightLine():hxRow('Uçuş radarı','Uçuş verisi radar açılınca okunur',null,null,function(){ go(FL_V); })])])));
+  if(b){ var det=el('details',{class:'afold hx-brief'},[el('summary',{text:S.cur?'Günlük brifing metni':'Önceki brifing ('+briefDay(b)+') — bugüne ait değil'})]);
+    det.addEventListener('toggle',function(){ if(det.open&&det.childNodes.length===1) sentences(b.summary||'').forEach(function(t){ det.appendChild(el('p',{class:'sent',text:t})); });
+      var pr=(S.cur&&b.priorities)||[]; if(pr.length){ var raw=[]; det.appendChild(el('section',{class:'prio','aria-label':'Brifing öncelikleri'},[el('h3',{text:'Brifing öncelikleri'}),el('ol',null,pr.map(function(t){ return el('li',{text:homeText(t,d,raw)}); }))])); if(raw.length) det.appendChild(el('details',{class:'aud rawids'},[el('summary',{text:'Teknik ayrıntılar ('+raw.length+')'})].concat(raw.map(function(t){ return el('div',{style:'overflow-wrap:anywhere',text:t}); })))); } }); root.appendChild(det); }
+  else if(S.state!=='PENDING'&&S.state!=='UNAVAILABLE') root.appendChild(el('div',{class:'hx-e',text:'Operasyonel brifing henüz yayınlanmadı.'}));
+  root.appendChild(el('button',{type:'button',class:'ops-home',onclick:function(){ go(OPS_V); }},[el('i',{class:'ops-orb','aria-hidden':'true'}),el('span',{},[el('b',{text:'Operasyon Evreni'}),el('small',{text:'Departmanlar, istasyonlar ve çalışma kanıtı'})]),el('span',{class:'ops-go',text:'Aç →'})]));
+  v.appendChild(root);
+};
+/* technical counters and verification live under System Health, not on Home */
+var vHealthP1=vHealth;
+vHealth=function(v,d){ vHealthP1(v,d); var S=briefingStatus(d,Date.now()); v.appendChild(el('h2',{class:'afs',text:'Operasyon ve brifing doğrulaması'}));
+  var nw=d.partial?0:piAlerts(d).length; v.appendChild(el('div',{class:'afstack'},[afRow('alert','Operasyonel uyarılar · '+(d.partial?'yükleniyor':nw?nw+' açık':'yok'),nw?'Sorun, etki ve sonraki adımı aç':'Yüklenen veride açık uyarı yok',piAlertsOpen,{'data-home':'alerts'}),piHealthCard(d)]));
+  v.appendChild(briefingCard(d,S)); v.appendChild(careerSummary(d,S)); };
+var rtParseP1=rtParse; rtParse=function(h){ var p=String(h||'').replace(/^#/,'').split('/'); if(p[0]==='career'&&p[1]==='ilanlar') return {v:CI_V}; return rtParseP1(h); };
+window.__pcc={careerBrief:careerBrief,cmPanel:cmPanel,careerRec:careerRec,careerTimeline:careerTimeline,careerBuckets:careerBuckets,pwaRead:PWA_READ,bPkgState:bPkgState,toast:function(m,k){ toast(m,k); },rc:typeof RC_T!=='undefined'?RC_T:null,rcStats:typeof RC!=='undefined'?RC.stats:null,go:go,state:state,ui:ui,regionOptions:regionOptions,regionMatch:regionMatch,nf:NF,bStage:bStage,bScrub:bScrub,bRisks:bRisks,media:MEDIA,thumbEl:thumbEl,rcInfo:rcInfo,nextConsumerRun:nextConsumerRun,bdsPkgDiff:bdsPkgDiff};
 })();
 </script>
 </body>

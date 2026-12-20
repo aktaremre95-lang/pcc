@@ -4090,7 +4090,7 @@ function afAudit(d){
 }
 /* one standard action bar on every record */
 function afBarred(a){ return !!(a&&a.queue&&a.queue!=='sending'); }
-function afActBar(a){ return el('div',{class:'afb','data-decide':'1'},[afReviewNow(a),afAckNow(a),afDefer(a),afRejectDraft(a),afReject(a),afMove(a),afUndoNow(a)]); }
+function afActBar(a){ return el('div',{class:'afb','data-decide':'1'},[afAckNow(a),afDefer(a),afRejectDraft(a),afReject(a),afMove(a),afUndoNow(a)] /* one review/rewrite entry: the AI assistant block (duplicate 'Kalite incelemesi' button removed) */); }
 /* Claude tasks: queued in the Command Queue, run by the local worker, answer read back from the queue. Never a send. */
 var AF_TASK={REVIEW:'Kalite incelemesi',ASSIST:'Asistan',PREP:'Portal hazırlığı',DRAFT:'Taslak hazırlığı'}, AF_TS={New:'Kuyrukta','In progress':'Claude çalışıyor',Done:'Hazır',Failed:'Yapılamadı','Awaiting approval':'Onayın bekleniyor',Cancelled:'İptal'};
 function afTaskLoad(id,force){
@@ -6757,7 +6757,7 @@ afMail=function(a,d,kind){
     var hist=!!((t.messages||[]).length||(t.source&&t.source.app&&t.source.app.first)||(t.contactHistory&&t.contactHistory.person&&t.contactHistory.person.actions.length)), tone=(kind==='draft'||kind==='new'?cwsTone(t.reply.body,hist):cwsTone(t.reply.body,true)).concat(cwsLint(t.reply.body,/\.(pdf|docx?)\b/i.test(JSON.stringify(t.reply.attachments||''))));
     if(tone.length) ms.insertBefore(el('div',{class:'evx',role:'note','data-tone':'1'},[el('b',{text:'Ayrı mail denetimi için işaretlendi'}),el('div',{class:'sm',text:tone.join(' · ')+'. Doğrulanmış önceki iletişim kanıtı '+(hist?'var':'yok')+'. Metin otomatik değiştirilmedi.'})]),aft||null);
     if(s&&(s.state==='MISSING'||s.differs)) ms.insertBefore(el('div',{class:'evx',role:'alert','data-drift':'1'},[el('b',{text:s.state==='MISSING'?'Gmail\'de bu taslak artık yok':'Gmail taslağı PCC\'deki kayıtla farklı'+(s.diff&&s.diff.length?' ('+s.diff.map(function(k){ return {body:'metin/imza',to:'alıcı',cc:'CC',subject:'konu',attachments:'ekler'}[k]||k; }).join(', ')+')':'')}),el('div',{class:'sm',text:'Gönderim sunucuda Gmail ile yeniden doğrulanır; fark varsa güvenli biçimde durur. Gmail sürümünü incele, gerekirse Düzenle ile eşitle.'}),s.state!=='MISSING'?el('details',{class:'evd'},[el('summary',{text:'Gmail\'deki sürümü göster'}),evKv([['Alıcı',s.to],['CC',s.cc],['Konu',s.subject]]),el('pre',{class:'cwpre',text:s.body})]):null]),aft||null);
-    var wrap=ms.querySelector('.afact'); if(wrap&&ms.parentNode){ var tk=box.querySelector('[data-tasks]'); if(tk){ wrap.appendChild(el('button',{type:'button',class:'btn','data-ai-open':'1',onclick:function(){ tk.open=true; if(tk.scrollIntoView) tk.scrollIntoView({block:'center'}); }},['AI ile yeniden yaz'])); } }
+    /* the shortcut 'AI ile yeniden yaz' next to Gönder/Düzenle is gone: the assistant block below is the single rewrite entry */
   }
   return box;
 };

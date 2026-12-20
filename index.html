@@ -6627,7 +6627,7 @@ function hxCareer(d){
   return cards;
 }
 function bdsPipe(d){ var b=((d||{}).pimo||{}).bds||{}, pl=b.pipeline; return pl&&!pl.error&&pl.items?pl:null; }
-function bdsQuotaText(pl){ if(!pl) return ''; var m=pl.quota.Metricool, f=pl.quota.Buffer; var a=m.limit!=null?('Metricool '+m.used+'/'+m.limit+(m.stale?' (eski kayıt)':'')+(m.fits?'':' · plan sığmıyor ('+m.needed+' Metricool yayını gerekli)')):'Metricool kotası doğrulanmadı'; return a+' · Buffer kanal limiti doğrulanmadı'; }
+function bdsQuotaText(pl){ if(!pl) return ''; var m=pl.quota.Metricool, rt=pl.quota.routing||{}, b=pl.quota.Buffer||{}; var parts=[]; if(rt.Buffer) parts.push('Buffer '+rt.Buffer+' yayın (kapasite doğrulanmadı)'); if(rt.YouTubeManual) parts.push('YouTube Studio manuel '+rt.YouTubeManual); parts.push(rt.Metricool?('Metricool '+rt.Metricool+' yayın'+(m.limit!=null?(' · kota '+m.used+'/'+m.limit+(m.stale?' (eski kayıt)':'')+(m.fits?'':' · sığmıyor')):' · kota doğrulanmadı')):'Metricool 0'); return parts.join(' · '); }
 function hxBds(d){
   var p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', B=bdsState(d), R=ok?bRisks(p):{up:[],miss:[]}, o=d.outreach||{}, oo=o.state&&o.state!=='NONE'&&o.state!=='UNAVAILABLE', t=o.today||{}, F=p.freshness||{}, risk=R.up.length+R.miss.length, PL=bdsPipe(d);
   var st=function(title,val,sub,tone,fn){ return el('button',{type:'button',class:'hx-s'+(tone?' '+tone:''),onclick:fn},[el('span',{class:'sm',text:title}),el('b',{text:val}),el('span',{class:'sm',text:sub})]); };
@@ -6635,7 +6635,7 @@ function hxBds(d){
   return el('section',{class:'hx-c','aria-label':'Bright Discovery Studio'},[el('div',{class:'hx-hd'},[el('span',{class:'ico2','aria-hidden':'true'},[ic('film')]),el('b',{text:'Bright Discovery Studio'})]),el('div',{class:'hx-bds'},[
     st('İçerik onayı',ok?String(B.total+(PL?PL.decisions:0)):'—',ok?((B.total+(PL?PL.decisions:0))?(PL&&PL.decisions?('haftalık plan onayı bekliyor'+(B.total?' · '+B.total+' içerik onayı':'')):'karar bekliyor'):'bekleyen karar yok'):'veri okunamadı',ok&&(B.total+(PL?PL.decisions:0))?'warn':'',gb('ozet')),
     st('Yayın',ok?(F.nextScheduled?fmtTs(F.nextScheduled):'planlı yok'):'—',ok?(risk?risk+' yayın risk altında':'sıradaki yayın'):'veri okunamadı',risk?'warn':'',gb('plan')),
-    st('Outreach · bugün',oo?(t.sent||0)+' / '+(t.planned||0):'—',oo?'gönderilen / planlı':'veri okunamadı',oo&&((t.failed||0)+(t.bounced||0))?'err':'',gb('out'))].concat(PL?[el('div',{class:'hx-e',role:'status',text:'Kota: '+bdsQuotaText(PL)+(PL.derivedBlocks?' · '+PL.derivedBlocks+' içerik üretim engelinde (kredi yetkisi yok; karar kaydı değil, görsel/G1/G2 başlamadı)':'')+(PL.youtubeManual?' · '+PL.youtubeManual+' YouTube görevi elle (otomatik yayın değil, G2 onayından sonra)':'')})]:[]))]);
+    st('Outreach · bugün',oo?(t.sent||0)+' / '+(t.planned||0):'—',oo?'gönderilen / planlı':'veri okunamadı',oo&&((t.failed||0)+(t.bounced||0))?'err':'',gb('out'))].concat(PL?[el('div',{class:'hx-e',role:'status',text:'Kota: '+bdsQuotaText(PL)+(PL.derivedBlocks?' · '+PL.derivedBlocks+' içerik üretim engelinde (kredi yetkisi yok; karar kaydı değil, görsel/G1/G2 başlamadı)':'')+(PL.youtubeManual?' · YouTube görevleri elle (otomatik yayın değil, G2 onayından sonra)':'')})]:[]))]);
 }
 var vHomeP1=vHome;
 vHome=function(v,d){

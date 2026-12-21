@@ -2935,11 +2935,7 @@ function openReview(list,idx){
     rev.onclick=function(){ var t=note.value.trim(); if(!t){ toast('Önce revizyon notunu yazın.'); return; } rev.disabled=true; call('api_submitCommand',{text:'[CAREER-REVISE] '+a.id+' | taslak revizyonu iste: '+t,module:'DPO & Cruise Recruitment',agent:'Claude',priority:'P2',requestId:uuid()}).then(function(r){ if(!r.ok) throw new Error(r.error); toast('Revizyon isteği Komut Kuyruğu\'na alındı ('+r.id+'). Hiçbir e-posta gönderilmedi.'); }).catch(function(e){ toast('Alınamadı: '+e.message); rev.disabled=false; }); };
     var out=[el('div',{class:'inline'},[prev,skip,next]),el('div',{class:'inline'},[note,rev])];
     var dr=rv&&rv.draft;
-    if(rv&&rv.send&&dr&&dr.sendable){
-      var cf=el('input',{type:'text',placeholder:'GÖNDER yazın','aria-label':'Gönderim onayı',autocomplete:'off'}), go_=el('button',{class:'btn primary',type:'button'},['Onayla ve gönder']);
-      go_.onclick=function(){ if(cf.value.trim()!=='GÖNDER'){ toast('Bu taslağı göndermek için GÖNDER yazın.'); return; } go_.disabled=true; call('api_sendReviewedDraft',a.id,{confirm:'GÖNDER',draftId:dr.draftId,revision:dr.revision,recipient:dr.to[0]}).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Gönderilemedi'); toast('Gönderildi ve sağlayıcıda doğrulandı ('+r.messageId+').'+(r.reconcile&&r.reconcile.queued?' Tracker mutabakatı kuyruğa alındı.':'')); closeDrawer(); return load(); }).catch(function(e){ toast(e.message); go_.disabled=false; }); };
-      out.push(el('div',{class:'inline'},[el('span',{class:'m',text:'Yalnızca bu taslak, yukarıda gösterilen haliyle gönderilir.'}),cf,go_]));
-    } else out.push(el('div',{class:'m',text:rv&&rv.available?(dr&&!dr.sendable?'Doğrulama kontrolleri geçmediği için gönderim kapalı.':'Gönderim yetkisi etkin değil; yalnızca inceleme.'):'Gönderim kullanılamıyor.'}));
+    out.push(el('div',{class:'m',text:rv&&rv.available?(dr&&!dr.sendable?'Doğrulama kontrolleri geçmediği için gönderim kapalı.':'Gönderim bu ekrandan yapılmaz; yalnızca inceleme.'):'Gönderim kullanılamıyor.'}));
     return el('div',{class:'rvbar'},out);
   }
   call('api_getDraftReview',a.id).then(function(r){

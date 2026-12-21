@@ -4172,7 +4172,7 @@ function afPre(q){
   var P=state.pre=state.pre||{}, k=afPreKey(q), c=P[k];
   if(c&&(!c.x||c.x.exp>Date.now()+5000)) return c;
   c=P[k]={x:null}; var s={}; Object.keys(q).forEach(function(n){ s[n]=q[n]; });
-  c.p=call('api_previewSend',s).then(function(x){ if(x&&x.ok&&x.sending&&x.token) c.x=x; else delete P[k]; return x; },function(e){ delete P[k]; throw e; });
+  c.p=call('api_previewSend',s).then(function(x){ if(x&&x.ok&&x.sending&&x.token) c.x=x; else if(x&&x.ok&&x.reauth&&!x.token){ x.exp=Date.now()+60000; c.x=x; } else delete P[k]; return x; },function(e){ delete P[k]; throw e; });
   return c;
 }
 /** One tap is allowed only when the verified message is exactly what the card shows; any difference opens the preview instead. */
@@ -4214,6 +4214,8 @@ function afSendBtn(a,kind,r,why,on,account){
 }
 function afSendMount(host){ if(!afOnRec(host)) return; var b=afSendOpen.btn, card=b&&b.isConnected?(b.closest('.afc')||b.parentNode):null, old=document.querySelector('.afsinline'); if(old&&old!==host) old.remove();
   if(card){ host.classList.add('afsinline'); card.appendChild(host); if(host.scrollIntoView) try{ host.scrollIntoView({block:'nearest'}); }catch(e){} } else { host.classList.add('afsinline'); openDrawer2('Gönderim','',host); } }
+/* A stale-sign-in preview (reauth): the verified message stays, the only action is the Google sign-in; never an enabled Gönder. */
+function afReauthFoot(x){ return el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Göndermek için Google ile yeniden giriş gerekli.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary','data-reauth':'1',onclick:function(){ signedOut('Göndermek için Google ile yeniden giriş yapın.'); }},['Google ile yeniden giriş yap'])])]); }
 function afSendErr(e){ return e==='REAUTH'?'Güvenlik için yeniden giriş yapman gerekiyor.':/bad request/i.test(e||'')||/Unknown function|not found/i.test(e||'')?'Gönderim servisi henüz kurulmadı.':e||'Bilinmeyen hata'; }
 function afSendDone(a,x,host,q,away){
   if(x.state==='SENT_UNVERIFIED'&&!x.auto){ var AU=afSendDone.au=afSendDone.au||{}; if(!AU[q.messageId]){ AU[q.messageId]=1; setTimeout(function(){ call('api_sendStatus',q).then(function(y){ if(y&&y.ok&&y.state==='SENT_VERIFIED'){ y.auto=1; afSendDone(a,y,host,q,away); load(true); } },function(){}); },4000); } } /* a lost reply is re-checked once, read-only, never re-sent */
@@ -4260,6 +4262,7 @@ function afSendOpen(a,q,r){
     (m.files||[]).forEach(function(f,i){ if(f.src) host.appendChild(afFileRow(q.id,f.src,{name:f.name,bytes:f.bytes},f.sha256||(fst[i]&&fst[i].sha256),q.kind==='outreach')); }); /* the real attachments of the message about to be sent */
     ((x.review&&x.review.warn)||[]).forEach(function(w){ host.appendChild(el('div',{class:'evx',role:'note','data-review':'1'},[el('b',{text:'Kontrol et: '+w})])); });
     host.appendChild(el('div',{class:'sm',style:'margin-top:16px',text:'Gönderilecek metin'+(ed!==null?' (düzenlediğin hali)':'')})); host.appendChild(el('div',{id:'afsendbody',style:'white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px',text:m.body}));
+    if(x.reauth&&!x.token){ host.appendChild(afReauthFoot(x)); return; }
     if(!x.sending||!x.token){ host.appendChild(el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Gönderim kapalı. Bu yalnızca önizleme.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary',disabled:'disabled'},['Gönder'])])])); return; }
     var b=el('button',{type:'button',class:'btn primary','data-send-btn':'1'},['Gönder']), used=false, cf=q.kind==='outreach'?el('input',{type:'text',placeholder:'GÖNDER yazın','aria-label':'Gönderim onayı',autocomplete:'off'}):null; /* BDS: every mail also needs the typed word */
     b.onclick=function(){ /* this click = authorisation for exactly the message shown above (token + digest + expiry bind it server-side) */

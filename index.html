@@ -5128,14 +5128,14 @@ function devNewKey(){ return crypto.subtle.generateKey({name:'ECDSA',namedCurve:
 function devRefresh(){
   if(DEV.busy) return DEV.busy;
   var run=function(){ return devLoad().then(function(o){
-    if(!o||!o.secret) throw new Error('none'); var rid=b2h(crypto.getRandomValues(new Uint8Array(16)));
+    if(!o||!o.secret) throw new Error('none'); var rid=(o.pend&&o.pend.rid&&Date.now()-o.pend.at<55000)?o.pend.rid:b2h(crypto.getRandomValues(new Uint8Array(16))); /* same request id after a reload inside the server's 60 s answer-lost window; older = fresh id (replay rule unchanged) */ o.pend={rid:rid,at:(o.pend&&o.pend.rid===rid)?o.pend.at:Date.now()};
     var refused=function(){ return devForget().then(function(){ throw new Error('refused'); }); };
     /* Every attempt signs a fresh single-use server challenge; the request id stays, so a lost answer can be recovered. */
     var send=function(left){ var again=function(){ if(!left) throw new Error('retry'); return send(left-1); };
       return transport('api_deviceChallenge',[o.id]).then(function(c){ if(c&&c.error==='AUTH') return refused(); if(!c||!c.ok||!c.challenge) throw new Error('retry');
         return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},o.key,new TextEncoder().encode('pcc-device-v2|'+o.id+'|'+o.secret+'|'+c.challenge+'|'+rid)).then(function(sig){
           return transport('api_refreshDevice',[{id:o.id,secret:o.secret,challenge:c.challenge,rid:rid,sig:b64u(sig)}]).then(function(r){ return r&&r.error==='RETRY'?again():r; },function(e){ if(!left) throw e; return send(left-1); }); }); }); };
-    return send(1).then(function(r){ if(!r||!r.ok) return refused(); o.secret=r.secret; o.expires=r.expires; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); if(r.user&&String(r.user).toLowerCase()===String(fetchStore('pcc_acct')||'').toLowerCase()) store('pcc_acct_ses',r.session); return r; }); }); }); };
+    return devSave(o).catch(function(){}).then(function(){ return send(1); }).then(function(r){ if(!r||!r.ok) return refused(); o.secret=r.secret; o.expires=r.expires; delete o.pend; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); if(r.user&&String(r.user).toLowerCase()===String(fetchStore('pcc_acct')||'').toLowerCase()) store('pcc_acct_ses',r.session); return r; }); }); }); };
   var was=state.session, p=navigator.locks&&navigator.locks.request?navigator.locks.request('pcc-device',function(){ var s=fetchStore('pcc_session'); if(s&&was&&s!==was){ state.session=s; return {ok:true,session:s}; } return run(); }):run();
   DEV.busy=p.then(function(r){ DEV.busy=null; return r; },function(e){ DEV.busy=null; throw e; }); return DEV.busy;
 }
@@ -5152,7 +5152,7 @@ call=function(fn){
   });
 };
 /* Sign-in screen: offered only when the server says the feature is on. */
-var devOffer=function(on){ var a=$('signin'); if(!a||!on||$('remember')||!window.indexedDB||!(window.crypto&&crypto.subtle)) return; var c=el('input',{type:'checkbox',id:'remember'}); c.addEventListener('change',function(){ try{ sessionStorage.setItem('pcc_remember',c.checked?'1':''); }catch(e){} }); try{ sessionStorage.removeItem('pcc_remember'); }catch(e){} a.parentNode.insertBefore(el('label',{class:'remember',for:'remember'},[c,'Bu cihazı 30 gün hatırla (yalnızca size ait cihazlarda)']),a); };
+var devOffer=function(on){ var a=$('signin'); if(!a||!on||$('remember')||!window.indexedDB||!(window.crypto&&crypto.subtle)) return; var c=el('input',{type:'checkbox',id:'remember'}), pref=''; try{ pref=localStorage.getItem('pcc_remember_pref')||''; }catch(e){} /* the owner's own earlier choice on THIS browser (audit 5-21 Dec: 7 devices for 72 logins = the box was left empty at most sign-ins); still visible and changeable, never set for a first-time browser */ c.addEventListener('change',function(){ try{ sessionStorage.setItem('pcc_remember',c.checked?'1':''); localStorage.setItem('pcc_remember_pref',c.checked?'1':'0'); }catch(e){} }); try{ sessionStorage.removeItem('pcc_remember'); if(pref==='1'){ c.checked=true; sessionStorage.setItem('pcc_remember','1'); } }catch(e){} a.parentNode.insertBefore(el('label',{class:'remember',for:'remember'},[c,'Bu cihazı 30 gün hatırla (yalnızca size ait cihazlarda)']),a); };
 var transportAf=transport;
 transport=function(fn,args){
   if(fn!=='api_login') return transportAf(fn,args).then(function(r){ if(fn==='api_beginLogin'&&r&&r.ok) devOffer(!!r.remember); return r; });

@@ -4025,7 +4025,7 @@ function afLists(d){
 function afCounts(d){
   var L=afLists(d), A=careerAll(d).filter(function(a){ return !a.gone; });
   var open=function(a){ return a.queue!=='history'&&a.queue!=='sending'&&!a.restricted; };
-  var prepared=afOnePerThread(A.filter(function(a){ return open(a)&&(afIsDraft(a)||afPrep(a)); }));
+  var prepared=afOnePerThread(A.filter(function(a){ return open(a)&&(afIsDraft(a)||afPrep(a))&&!afProc(a); }));
   return {lists:L,prepared:prepared,replies:L.replies.length,portal:(L.portal||[]).length,follow:(L.follow||[]).length,opps:L.opps.length,
     verify:L.opps.filter(function(a){ return a.sourceState?a.sourceState==='UNVERIFIED':!a.sourceVerified; }).length,
     eligibility:L.opps.filter(function(a){ return a.eligibility==='UNKNOWN'; }).length};
@@ -4099,7 +4099,34 @@ function afTaskLoad(id,force){
   call('api_getCareerTasks',id).then(function(r){ if(T[id]!==n) return; if(!r||!r.ok){ n.err=(r&&r.error)||'Okunamadı'; } else n.list=r.tasks||[]; var h=document.querySelector('[data-tasks="'+id+'"] .aftl'); if(h) afTaskFill(h,id); (function(w){ n.waiters=[]; w.forEach(function(f){ try{ f(); }catch(e0){} }); })(n.waiters||[]); },function(e){ n.err=e.message; (function(w){ n.waiters=[]; w.forEach(function(f){ try{ f(); }catch(e0){} }); })(n.waiters||[]); });
   return n;
 }
-function afTaskSend(a,kind,note){ return call('api_careerAsk',a.id,kind,note||'').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(afParts(a).company+': '+AF_TASK[kind]+(r.duplicate?' zaten kuyrukta.':' kuyruğa alındı.'),'ok'); afTaskLoad(a.id,true); }); }
+/* A prep/revision command that the server accepted moves the card from the active list to "İşlemde" at once (same state source: careerConv.ask + this optimistic entry); a failed one stays there with the error and a retry. */
+function afAskInfo(a){
+  var c=(state.data||{}).careerConv, k=c&&c.ask&&c.ask[a.id], t=((state.tsk||{})[a.id]||{}).list, n=t&&t[0]&&/^(DRAFT|ASSIST)$/.test(t[0].kind)?{id:t[0].id,k:t[0].kind,st:t[0].status,at:t[0].at,rw:t[0].result,nt:t[0].note}:null, e=k&&/^(DRAFT|ASSIST)$/.test(k.k)?k:null, o=(ui.asking||{})[a.id];
+  if(n&&(!e||String(n.id)>String(e.id))) e=n;
+  if(o&&(Date.now()-o.t>6e5||(e&&e.id&&e.id!==o.pre))){ delete ui.asking[a.id]; o=null; }
+  if(o) return {open:1,k:o.k,nt:o.nt};
+  if(!e||(ui.askX&&ui.askX[a.id]===e.id)) return null;
+  var ms=Date.parse(String(e.at||'').replace(' ','T')+'+08:00'), age=isNaN(ms)?0:Date.now()-ms;
+  if(/^(New|In progress)$/i.test(e.st)) return age>36e5?null:{open:1,k:e.k,st:e.st,nt:e.nt};
+  if(/fail|error/i.test(e.st)) return age>864e5?null:{fail:1,k:e.k,err:String(e.rw||''),nt:e.nt,id:e.id};
+  return null;
+}
+function afProc(a){ return !!afAskInfo(a); }
+/* open items are re-read every 25 s (one in-flight task read per id, existing api_getCareerTasks); when one finishes the page data is refreshed once so the card returns with its new revision */
+function afProcPoll(list){ ui.procT=ui.procT||{}; list.forEach(function(a){ var i=afAskInfo(a)||{}; if(!i.open||ui.procT[a.id]) return; ui.procT[a.id]=setTimeout(function(){ delete ui.procT[a.id]; if(state.view!==CAREER_V) return; var tl=afTaskLoad(a.id,true); (tl.waiters=tl.waiters||[]).push(function(){ var j=afAskInfo(a); if(!j||!j.open){ delete (ui.asking||{})[a.id]; load(true); } else render(); }); },25000); }); }
+function afProcBlock(list){
+  if(!list||!list.length) return null; afProcPoll(list);
+  return el('section',{class:'afc','data-processing':'1','aria-label':'İşlemde'},[el('h3',{text:'İşlemde · '+list.length}),el('div',{class:'sm',text:'Hazırlanıyor veya güncelleniyor; bitince Hazır taslaklar listesine döner. Hata olursa burada kalır.'})].concat(list.map(function(a){ var i=afAskInfo(a)||{}, p=afParts(a), fn=function(){ ui.af={tab:'drafts',id:a.id}; openAF('drafts',a.id); };
+    return el('div',{class:'afb',style:'align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px','data-proc':a.id},[el('b',{text:p.company||p.title}),i.fail?tg('Hata','err'):tg(i.k==='ASSIST'||/YENİDEN|REVİZE/i.test(i.nt||'')?'Revize ediliyor':'Hazırlanıyor',i.st==='In progress'?'warn':''),
+      i.fail?el('span',{class:'sm',role:'alert',text:(i.err||'İşlem tamamlanamadı').slice(0,200)}):null,
+      i.fail?el('button',{type:'button',class:'btn primary','data-proc-retry':'1',onclick:function(){ var b=this; b.disabled=true; afTaskSend(a,i.k,i.nt||'Tekrar deneme').catch(function(e){ b.disabled=false; toast(e.message,'err'); }); }},['Tekrar dene']):null,
+      i.fail?el('button',{type:'button',class:'btn',onclick:function(){ (ui.askX=ui.askX||{})[a.id]=i.id; render(); }},['Kapat']):null,
+      el('button',{type:'button',class:'btn',onclick:fn},['Aç'])]); })));
+}
+function afTaskSend(a,kind,note){ var mail=kind==='DRAFT'||kind==='ASSIST', nx=mail&&state.view===CAREER_V&&ui.aft==='drafts'&&ui.af&&ui.af.id===a.id?afNextId(a.id):null;
+  return call('api_careerAsk',a.id,kind,note||'').then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Kaydedilemedi'); toast(afParts(a).company+': '+AF_TASK[kind]+(r.duplicate?' zaten kuyrukta.':' kuyruğa alındı.'),'ok');
+    if(mail){ var cv=(state.data||{}).careerConv, kk=cv&&cv.ask&&cv.ask[a.id], tt=((state.tsk||{})[a.id]||{}).list; (ui.asking=ui.asking||{})[a.id]={t:Date.now(),k:kind,nt:note||'',pre:[kk&&kk.id||'',tt&&tt[0]&&tt[0].id||''].sort().pop()}; if(ui.askX) delete ui.askX[a.id]; if(nx!==null&&ui.af&&ui.af.id===a.id) openAF('drafts',nx); else if(state.view===CAREER_V) render(); }
+    afTaskLoad(a.id,true); }); }
 function afTaskFill(host,id){
   var c=(state.tsk||{})[id]||{}; host.textContent='';
   if(c.err){ host.appendChild(el('p',{class:'sm',role:'alert',text:'Görevler okunamadı: '+c.err})); return; }
@@ -4199,7 +4226,7 @@ function afSendGo(a,q,x,host,confirm){
 function afRevBadge(a,r){ var rev=Number(r&&r.revision)||1, c=(state.tsk||{})[a.id], list=c&&c.list||[], now=Date.now(), open=list.filter(function(x){ return (x.kind==='DRAFT'||x.kind==='ASSIST')&&/^(New|In progress)$/.test(x.status)&&/YENİDEN YAZ|REVİZE|REWRITE/i.test(x.note||'')&&now-(Date.parse(x.at)||0)<2700000; })[0],
     nf=list.filter(function(x){ return (x.kind==='DRAFT'||x.kind==='ASSIST')&&x.status==='Done'&&/Subject:/i.test(x.result||''); })[0], /* the NEWEST finished mail task only (list is newest first) */ ap=list.filter(function(x){ return x.status==='Done'&&x.auto==='APPLIED'; })[0];
   if(open) return tg('Revize ediliyor · Gmail taslağı güncellenecek','warn');
-  if(nf&&/^REFUSED:/.test(nf.auto||'')){ var cd=String(nf.auto).slice(8); return tg('Revizyon uygulanamadı · '+(AF_REV_WHY[cd]||cd),'err'); }
+  if(nf&&/^REFUSED:/.test(nf.auto||'')){ var cd=String(nf.auto).slice(8); if(cd==='NO_CHANGE') return tg('Revizyon: metin zaten aynıydı, taslak değişmedi','n'); return tg('Revizyon uygulanamadı · '+(AF_REV_WHY[cd]||cd),'err'); }
   if(rev>=2) return tg('Revize edildi · v'+rev+(ap&&ap.doneAt?' · '+evAt(ap.doneAt):'')+' · yeni inceleme gerekli','');
   return tg('Yeni taslak · v1 · incelenmedi','ok'); }
 function afSendBtn(a,kind,r,why,on,account){ if(kind==='career'&&r&&r.messageId&&r.origin!=='TEMPLATE'){ var tl=afTaskLoad(a.id); if(!tl.list&&!tl.err&&!tl.badgeW){ tl.badgeW=1; (tl.waiters=tl.waiters||[]).push(function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); } var bt=afSendBtn0(a,kind,r,why,on,account); return bt?el('span',{class:'afb',style:'margin:0','data-rev-badge':'1'},[afRevBadge(a,r),bt]):bt; } return afSendBtn0(a,kind,r,why,on,account); }
@@ -4551,6 +4578,7 @@ vCareer=function(v,d){
     Object.keys(by).forEach(function(k){ root.appendChild(el('h3',{class:'evn',text:k+' · '+by[k].length})); root.appendChild(el('div',null,plist('af_closed_'+k,by[k],function(a){ return el('div',{style:'margin-bottom:12px'},[afRow('ship',afParts(a).title,k+(a.lastContact?' · Son temas '+afDay(a.lastContact):''),function(){ openAF('opps',a.id); },{'data-aid':a.id})]); },'',10))); });
     root.appendChild(el('div',null,plist('af_hist',d.dpo.apps.rows,function(r){ return el('section',{class:'afc',style:'margin-bottom:12px'},[el('h3',{text:afClean(r.company)+' — '+afClean(r.role)}),el('div',{class:'sm',text:[statLab(r.status),r.last?'Son temas '+(fmtNat(r.last)||r.last):'',r.signal||''].filter(Boolean).join(' · ')})]); },'Başvuru geçmişi yok.',10))); return; }
   var K={portal:['portal','Portal başvuruları','Başvuru resmî sitede yapılır','Bekleyen portal görevi yok.'],replies:['reply','Gelen yanıtlar','İşlem bekleyenler önce','Şu anda yanıt bekleyen recruiter mesajı yok.'],drafts:['draft','Hazır mesajlar','Gönderilmeyi bekliyor','Doğrulanmış Gmail taslağı yok.'],follow:['follow','Vadesi gelen takipler','Öncelikli olanlar önce','Vadesi gelen takip yok.'],answered:['answered','Yanıtlanan yazışmalar','Cevap gerekmiyor; yeni mesaj gelirse Yanıtlar\'a döner','Yanıtlanmış yazışma yok.']}[tab]; if(tab==='drafts'&&ui.hold) K=['draft','Doğrulama bekleyen taslaklar','Mail hazır, kaynak doğrulaması bekleniyor · okunur ve düzenlenir','Doğrulama bekleyen taslak yok.']; else if(tab==='drafts') K[2]='Gmail taslağı hazır · gönderimde sunucu kapıları çalışır'; var list=L[tab];
+  if(tab==='drafts'&&!ui.hold){ var pb=afProcBlock(L.processing); if(pb) root.appendChild(pb); }
   if(sel&&list.indexOf(sel)<0) list=[sel].concat(list);
   if(tab==='portal'){ if(sel){ v.appendChild(afOpp(sel,d)); root.parentNode&&v.insertBefore(root,v.lastChild); return; } if(list.length){ root.appendChild(el('div',null,plist('af_portal',list,function(a){ return afDrag(el('div',{style:'margin-bottom:12px'},[afRow('ship',afParts(a).title,afNext(a,d)+' · '+afPub(a),function(){ openAF('portal',a.id); },{'data-aid':a.id}),afMove(a)]),a); },'',10))); return; } }
   if(!list.length){ root.appendChild(el('section',{class:'afc'},[el('h3',{text:K[1]}),el('div',{class:'sm',text:K[3]})])); return; }
@@ -6589,7 +6617,7 @@ var afListsCws=afLists;
 afLists=function(d){ var L=cwsSplit(afListsCws(d)); if(ui.hold) L=Object.assign({},L,{drafts:L.hold}); if(CWS_MODE) L=Object.assign({},L,{replies:L.replies.filter(function(a){ return CWS_MODE==='auto'?cwsIsAuto(a):!cwsIsAuto(a); })}); return L; };
 /* one read-model for Overview, Daily Briefing and VNEXT Core; null = not loaded (never shown as 0) */
 /* CAR-AUD-009: a prepared record the Sender would refuse (tracker status) is never a ready application */
-function cwsSplit(L){ var all=L.drafts||[]; return Object.assign({},L,{drafts:all,hold:all.filter(function(a){ return !!a.sendBlock; })}); }
+function cwsSplit(L){ var all0=L.drafts||[], all=all0.filter(function(a){ return !afProc(a); }); return Object.assign({},L,{drafts:all,processing:all0.filter(afProc),hold:all.filter(function(a){ return !!a.sendBlock; })}); }
 function careerBrief(d){
   var L=cwsSplit(afListsCws(d)), rep=L.replies.filter(function(a){ return !cwsIsAuto(a); }), F=state.ci||{}, items=F.data&&F.data.items, loaded=!!d.dpo;
   var fresh=items?items.filter(function(it){ return ciTab(it)==='yeni'&&it.tier!=='D'; }):null, act=[];

@@ -4203,7 +4203,7 @@ function afSendBtn(a,kind,r,why,on,account){
   var live=function(){ var e=ui.afEdit&&ui.afEdit.id===a.id&&ui.afEdit.text.trim()!==String(r.body||'').trim()?ui.afEdit.text:null, z={kind:kind,id:a.id,messageId:r.messageId}; if(e!==null) z.body=e; return z; };
   var b=el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){
     var z=live(), c=(state.pre||{})[afPreKey(z)], x=c&&c.x; afSendOpen.btn=this;
-    if(kind!=='career'||!x||x.exp<=Date.now()+5000||!afSame(x.message,r,z.body!=null?z.body:r.body,account)){ afSendOpen(a,q,r); return; }
+    if(kind!=='career'||!x||x.exp<=Date.now()+5000||!afSame(x.message,r,z.body!=null?z.body:r.body,account)||(x.review&&x.review.warn&&x.review.warn.length)){ afSendOpen(a,q,r); return; } /* a warning is read in the preview, never skipped by one tap */
     if(state.sendTried&&state.sendTried[r.messageId]) return;
     this.disabled=true; this.textContent='Gönderiliyor…'; afSendOpen.seq=(afSendOpen.seq||0)+1;
     var host=el('div',{class:'af afcareer',id:'afsend','data-for':a.id,'data-kind':z.kind},[el('div',{class:'sm',role:'status',text:'Gönderiliyor… Sonuç burada ve bildirimde görünür; beklemeden devam edebilirsin.'})]); afSendMount(host); afSendGo(a,z,x,host);

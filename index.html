@@ -4212,20 +4212,38 @@ function afSame(m,r,body,account){
 /** The single send call. The token binds it to the verified message; the server re-checks everything before Gmail. */
 /** Ready to send only when PCC read the Gmail draft back (a Career Messages row with a draft id); a prepared text without it is not ready. */
 function afDraftOk(a){ var c=(((state.data||{}).careerConv||{}).map||{})[a.id]; return c?Number(c.drafts)>0:!!a.draft; }
+/* ---- ONE authoritative send state: state.sends[messageId]={id,st:'sending'|'sent'|'unverified'|'failed',err,x}. The card tag, the record controls, the preview guard, the receipt and the counters all read/follow it; no other callback decides. ---- */
+function afSendSt(mid){ return ((state.sends||{})[mid]||{}).st||''; }
+function afSendPanelsOff(id){ var dr=document.getElementById('drawer'); if(dr&&dr.querySelector('#afsend')) closeDrawer(); [].forEach.call(document.querySelectorAll('#afsend'),function(n){ if(!id||n.getAttribute('data-for')===id) n.remove(); }); }
 function afSendGo(a,q,x,host,confirm){
-  (state.sendTried=state.sendTried||{})[q.messageId]=1; var tc=performance.now(), at=location.hash;
+  var S=state.sends=state.sends||{}, mid=q.messageId; if(S[mid]&&(S[mid].st==='sending'||S[mid].st==='sent')) return; /* one click = one send */
+  (state.sendTried=state.sendTried||{})[mid]=1; var tc=performance.now();
   var s={}; Object.keys(q).forEach(function(k){ s[k]=q[k]; }); s.digest=x.digest; s.exp=x.exp; s.token=x.token; if(confirm) s.confirm=confirm;
   delete (state.pre||{})[afPreKey(q)];
-  var gone=q.kind==='career'?[].slice.call(document.querySelectorAll('.afstack > button.afc[data-aid="'+String(a.id).replace(/["\\]/g,'')+'"]')):[]; gone.forEach(function(n){ n.hidden=true; });
-  var held=q.kind==='career'?afRecords(a.id).filter(function(v){ return v.queue; }).map(function(v){ var o=[v,v.queue]; v.queue='sending'; return o; }):[], bar=function(){ var t=document.querySelector('#view .af .aft'); if(t&&held.length) t.replaceWith(afTabs(state.data,ui.aft)); }; bar();
-  var nxNow=q.kind==='career'&&afOnRec(host)?afNextId(a.id):'', moved=false;
-  var SF=state.sendFail=state.sendFail||{}; delete SF[q.messageId];
-  var done=function(y){ if(y.state!=='SENT_VERIFIED'&&y.state!=='SENT_UNVERIFIED'){ gone.forEach(function(n){ n.hidden=false; }); held.forEach(function(o){ o[0].queue=o[1]; }); bar(); SF[q.messageId]=String(y.error||'Gönderim tamamlanmadı').slice(0,160); if(moved) render(); } /* failed before the mail call: the card comes back with the reason and a retry (the normal Gönder button), nothing was sent */
-    if(moved&&y.state!=='SENT_VERIFIED') toast(afParts(a).company+': gönderim tamamlanmadı; kayıt listede duruyor.'); afSendDone(a,y,host,q,location.hash!==at&&!host.isConnected); };
-  if(host.closest&&host.closest('#drawer')) closeDrawer(); /* the send panel never blocks the screen while the server works */
-  if(nxNow){ moved=true; setTimeout(function(){ openAF(ui.aft,nxNow); },0); } /* the next record opens at the click; the result arrives as a named notice */
-  call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; y.clientMs=Math.round(performance.now()-tc); if((!y.state&&!y.ok)||y.state==='FAILED') delete state.sendTried[q.messageId]; if(y.state==='SENT_VERIFIED'){ ui.afEdit=null; try{ localStorage.removeItem('pcc-afd:'+a.id+':'+q.messageId); }catch(e){} } done(y); },function(){ done({state:'SENT_UNVERIFIED'}); });
+  var career=q.kind==='career', onRec=career&&(afOnRec(host)||(ui.af&&ui.af.id===a.id)), nx=onRec?afNextId(a.id):''; /* the next card is chosen BEFORE this record leaves its list (it used to be chosen after, found nothing, and the screen stayed on the sent record) */
+  var edit=ui.afEdit&&ui.afEdit.id===a.id?ui.afEdit:null; if(edit) ui.afEdit=null; /* the text is being sent: no "unsaved change" prompt when the next card opens */
+  S[mid]={id:a.id,st:'sending',at:Date.now()}; afSendPanelsOff(a.id);
+  var gone=career?[].slice.call(document.querySelectorAll('.afstack > button.afc[data-aid="'+String(a.id).replace(/["\\]/g,'')+'"]')):[]; gone.forEach(function(n){ n.hidden=true; });
+  var held=career?afRecords(a.id).filter(function(v,i,l){ return v.queue&&l.indexOf(v)===i; }).map(function(v){ var o=[v,v.queue]; v.queue='sending'; return o; }):[], bar=function(){ var t=document.querySelector('#view .af .aft'); if(t&&held.length) t.replaceWith(afTabs(state.data,ui.aft)); }; bar();
+  if(onRec) setTimeout(function(){ openAF(ui.aft,nx); },0); /* panel closed, card gone, next card open at its top (openAF scrolls to the record head); with no next card the list shows */
+  var restore=function(){ gone.forEach(function(n){ n.hidden=false; }); held.forEach(function(o){ o[0].queue=o[1]; }); bar(); if(edit&&!ui.afEdit) ui.afEdit=edit; delete state.sendTried[mid]; };
+  call('api_sendApproved',s).then(function(y){ y=y||{state:'SENT_UNVERIFIED'}; y.clientMs=Math.round(performance.now()-tc); afSendSettle(a,q,y,restore); },function(){ afSendSettle(a,q,{state:'SENT_UNVERIFIED'},restore); });
 }
+/** The ONLY place a send result changes anything. Idempotent: the same state twice does nothing twice (no second toast, no second patch). Never mounts a panel. */
+function afSendSettle(a,q,y,restore){
+  var S=state.sends=state.sends||{}, mid=q.messageId, e=S[mid]||(S[mid]={id:a.id}), prev=e.st, ok=y.state==='SENT_VERIFIED', un=y.state==='SENT_UNVERIFIED', st=ok?'sent':un?'unverified':'failed';
+  if(prev==='sent'&&st!=='sent') return; /* a verified send is final */
+  if(prev===st&&st!=='failed') return;
+  e.st=st; e.x=y; e.err=st==='failed'?String(y.error||'Gönderim tamamlanmadı').slice(0,160):'';
+  var co=q.kind==='career'?afParts(a).company+': ':'';
+  if(st==='failed'){ if(restore) restore(); delete state.sendTried[mid]; toast(co+'gönderilmedi — '+e.err+' Kart listede, tekrar deneyebilirsin.','err'); render(); return; }
+  toast(co+(ok?'Gönderildi — Gmail doğrulandı':'Gönderim doğrulanamadı; tekrar gönderilmez, sonuç kontrol ediliyor'),ok?'ok':'warn');
+  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; rcDrop('api_getCareerThread',a.id);
+  var at=y.sentAt?new Date(y.sentAt):null; if(ok) state.receipt={name:afParts(a).company,node:afReceiptBody(y,at)};
+  opDone(function(d){ ((d.dpo||{}).actions||[]).forEach(function(v){ if(v&&v.id===a.id){ delete v.draft; if(ok) v.status='SENT'; } }); (d.careerActions||d.actions||[]).forEach(function(v){ if(v&&v.action_id===a.id&&ok){ v.conv=v.conv||{}; v.conv.state='ANSWERED'; } }); if(ok) afSentPatch(d,a.id,at||new Date()); });
+  if(un&&!e.rechk){ e.rechk=1; setTimeout(function(){ call('api_sendStatus',q).then(function(z){ if(z&&z.ok&&z.state==='SENT_VERIFIED'){ z.auto=1; afSendSettle(a,q,z); } },function(){}); },4000); } /* a lost reply is re-checked once, read-only, never re-sent */
+}
+function afReceiptBody(x,at){ var el_=x.elapsedMs!=null?x.elapsedMs:x.clientMs, link=afMailUrl(x.link||''); return el('div',{role:'status','data-send-result':x.state||'NONE'},[el('p',{class:'sm',text:'Mesaj Gmail\'in Gönderilmiş klasöründe doğrulandı; yazışma ve sayaçlar güncellendi. '+(at?at.toLocaleString('tr-TR',{timeZone:'Asia/Makassar'})+' (Bali)':'')+(el_!=null?' · tıklamadan Gmail kabulüne '+(el_/1000).toFixed(1).replace('.',',')+' sn':'')+(x.reconciled&&x.reconciled.tracker&&!/^(WRITTEN|ALREADY)$/.test(x.reconciled.tracker)?' · Takip tablosu güncellenemedi ('+x.reconciled.tracker+')':'')}),link?el('div',{class:'afb'},[el('a',{class:'btn',href:link,target:'_blank',rel:'noopener'},['Gmail\'de aç'])]):null,x.messageId?el('div',{class:'sm',text:'Gmail mesaj kimliği: '+x.messageId}):null]); }
 /** Revision state of a prepared mail, from the record itself: Yeni taslak v1 / Revize ediliyor / Revize edildi vN / Revizyon uygulanamadı. Text carries the state; colour only supports it. */
 function afRevBadge(a,r){ var rev=Number(r&&r.revision)||1, c=(state.tsk||{})[a.id], list=c&&c.list||[], now=Date.now(), open=list.filter(function(x){ return (x.kind==='DRAFT'||x.kind==='ASSIST')&&/^(New|In progress)$/.test(x.status)&&/YENİDEN YAZ|REVİZE|REWRITE/i.test(x.note||'')&&now-(Date.parse(x.at)||0)<2700000; })[0],
     nf=list.filter(function(x){ return (x.kind==='DRAFT'||x.kind==='ASSIST')&&x.status==='Done'&&/Subject:/i.test(x.result||''); })[0], /* the NEWEST finished mail task only (list is newest first) */ ap=list.filter(function(x){ return x.status==='Done'&&x.auto==='APPLIED'; })[0];
@@ -4234,12 +4252,13 @@ function afRevBadge(a,r){ var rev=Number(r&&r.revision)||1, c=(state.tsk||{})[a.
   if(rev>=2) return tg('Revize edildi · v'+rev+(ap&&ap.doneAt?' · '+evAt(ap.doneAt):'')+' · yeni inceleme gerekli','');
   return tg('Yeni taslak · v1 · incelenmedi','ok'); }
 function afSendBtn(a,kind,r,why,on,account){ if(kind==='career'&&r&&r.messageId&&r.origin!=='TEMPLATE'){ var tl=afTaskLoad(a.id); if(!tl.list&&!tl.err&&!tl.badgeW){ tl.badgeW=1; (tl.waiters=tl.waiters||[]).push(function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); } var bt=afSendBtn0(a,kind,r,why,on,account); return bt?el('span',{class:'afb',style:'margin:0','data-rev-badge':'1'},[afRevBadge(a,r),bt]):bt; } return afSendBtn0(a,kind,r,why,on,account); }
-function afSendBtn0(a,kind,r,why,on,account){ var b=afSendBtn1(a,kind,r,why,on,account), f=(state.sendFail||{})[r&&r.messageId]; if(!b||!f) return b; return el('span',{class:'afb',style:'margin:0','data-send-fail':'1'},[tg('Gönderilemedi · '+f+' · gönderilmedi','err'),b]); }
+function afSendBtn0(a,kind,r,why,on,account){ var b=afSendBtn1(a,kind,r,why,on,account), e=(state.sends||{})[r&&r.messageId], f=e&&e.st==='failed'?e.err:''; if(!b||!f) return b; return el('span',{class:'afb',style:'margin:0','data-send-fail':'1'},[tg('Gönderilemedi · '+f+' · gönderilmedi','err'),b]); }
 function afSendBtn1(a,kind,r,why,on,account){
   if(!r.messageId||r.origin==='TEMPLATE') return null; /* a suggestion text is not a prepared message: no approval control */
   var x=AF_EXEC[r.execution], q={kind:kind,id:a.id,messageId:r.messageId};
   if(r.execution==='FAILED') return el('span',{class:'afb',style:'margin:0'},[tg(x[0],x[1]),el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){ afSendOpen.btn=this; afSendOpen(a,q,r); }},['Yeniden incele'])]); /* the server allows it only if the sender has no record of the failed attempt */
-  if(x||state.sendTried&&state.sendTried[r.messageId]) return el('span',{class:'afb',style:'margin:0'},[tg((x||AF_EXEC.CLAIMED)[0],(x||AF_EXEC.CLAIMED)[1]),/^(SENT_VERIFIED|FAILED)$/.test(r.execution)?null:el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Sonucu kontrol et'])]);
+  var ss=afSendSt(r.messageId), sy=ss==='sent'?AF_EXEC.SENT_VERIFIED:ss==='sending'?AF_EXEC.CLAIMED:ss==='unverified'||ss==='checking'?AF_EXEC.SENT_UNVERIFIED:null; /* the one send state wins over the stale server row */
+  if(sy||x||state.sendTried&&state.sendTried[r.messageId]) return el('span',{class:'afb',style:'margin:0'},[tg((sy||x||AF_EXEC.CLAIMED)[0],(sy||x||AF_EXEC.CLAIMED)[1]),ss==='sent'||/^(SENT_VERIFIED|FAILED)$/.test(sy?'SENT_VERIFIED':r.execution)&&!sy?null:el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Sonucu kontrol et'])]);
   var live=function(){ var e=ui.afEdit&&ui.afEdit.id===a.id&&ui.afEdit.text.trim()!==String(r.body||'').trim()?ui.afEdit.text:null, z={kind:kind,id:a.id,messageId:r.messageId}; if(e!==null) z.body=e; return z; };
   var b=el('button',{type:'button',class:on?'btn primary':'btn',onclick:function(){
     var z=live(), c=(state.pre||{})[afPreKey(z)], x=c&&c.x; afSendOpen.btn=this;
@@ -4261,23 +4280,6 @@ function afRevState(a,body){ var c=(state.tsk||{})[a.id]; if(!c||(!c.list&&!c.er
 function afRevFill(slot,a,body){ slot.textContent=''; var s=afRevState(a,body); if(s.k==='loading'){ var c=(state.tsk=state.tsk||{})[a.id]||(state.tsk[a.id]={list:null}); (c.waiters=c.waiters||[]).push(function(){ if(slot.isConnected) afRevFill(slot,a,body); }); return; } if(s.k==='error'){ slot.appendChild(el('div',{class:'evx',role:'note','data-rev-state':'error'},[el('b',{text:'AI revizyon durumu okunamadı; gönderim engellenmez. Gönderilecek metin Gmail taslağındaki metindir.'})])); return; } if(s.k==='pending'){ var au=String(s.x.auto||''), why=AF_REV_WHY, man=' Elle uygulamak için Claude yardımcısında “Metni taslağa al”, sonra “Kabul et”.', msg='Uygulanmamış AI revizyonu var ('+evAt(s.x.doneAt||s.x.at)+'). Aşağıdaki metin Gmail taslağındaki MEVCUT metindir; revizyon bu mailde yok. '; if(au==='WAITING') msg+='Revizyon taslağa otomatik uygulanır (birkaç dakika sürebilir).'; else if(/^REFUSED:/.test(au)){ var cd=au.slice(8); msg+='Otomatik uygulanamadı: '+(why[cd]||cd)+'.'+man; } else if(au==='SUPERSEDED') msg+='Daha yeni bir istek var; bu sonuç uygulanmayacak.'; else msg+='Otomatik uygulama bu sonuç için kapalı.'+man; slot.appendChild(el('div',{class:'evx',role:'alert','data-rev-pending':'1','data-rev-auto':au},[el('b',{text:msg})])); } }
 function afReauthFoot(x){ return el('div',{class:'afsfoot'},[el('p',{class:'sm',text:x.why||'Göndermek için Google ile yeniden giriş gerekli.'}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn primary','data-reauth':'1',onclick:function(){ signedOut('Göndermek için Google ile yeniden giriş yapın.'); }},['Google ile yeniden giriş yap'])])]); }
 function afSendErr(e){ return e==='REAUTH'?'Güvenlik için yeniden giriş yapman gerekiyor.':/bad request/i.test(e||'')||/Unknown function|not found/i.test(e||'')?'Gönderim servisi henüz kurulmadı.':e||'Bilinmeyen hata'; }
-function afSendDone(a,x,host,q,away){
-  if(x.state==='SENT_UNVERIFIED'&&!x.auto){ var AU=afSendDone.au=afSendDone.au||{}; if(!AU[q.messageId]){ AU[q.messageId]=1; setTimeout(function(){ call('api_sendStatus',q).then(function(y){ if(y&&y.ok&&y.state==='SENT_VERIFIED'){ y.auto=1; afSendDone(a,y,host,q,away); load(true); } },function(){}); },4000); } } /* a lost reply is re-checked once, read-only, never re-sent */
-  var ok=x.state==='SENT_VERIFIED', un=x.state==='SENT_UNVERIFIED'; host.textContent='';
-  var at=x.sentAt?new Date(x.sentAt):null, el_=x.elapsedMs!=null?x.elapsedMs:x.clientMs, link=afMailUrl(x.link||'');
-  host.appendChild(el('div',{role:'status','data-send-result':x.state||'NONE'},[el('h3',{text:ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı':'Gönderilemedi'}),
-    el('p',{text:ok?'Mesaj Gmail\'in Gönderilmiş klasöründe doğrulandı; yazışma ve sayaçlar güncellendi.'+(x.reconciled&&x.reconciled.tracker&&!/^(WRITTEN|ALREADY)$/.test(x.reconciled.tracker)?' Takip tablosu güncellenemedi ('+x.reconciled.tracker+').':''):un?'Mesaj gitmiş olabilir. Yeniden gönderilmez; önce aynı gönderim Gmail\'de kontrol edilir.':afSendErr(x.error)}),
-    ok?el('dl',{class:'affs'},[['Gönderim saati',at?at.toLocaleString('tr-TR',{timeZone:'Asia/Makassar'})+' (Bali)':'Kaydedildi'],['Tıklamadan Gmail kabulüne',el_!=null?(el_/1000).toFixed(1).replace('.',',')+' sn':'—']].map(function(f){ return el('div',null,[el('dt',{class:'sm',text:f[0]}),el('dd',{text:f[1]})]); })):null,
-    ok&&link?el('div',{class:'afb'},[el('a',{class:'btn',href:link,target:'_blank',rel:'noopener'},['Gmail\'de aç'])]):null,
-    ok&&x.messageId?el('details',{class:'evd evtech'},[el('summary',null,[el('b',{text:'Teknik ayrıntılar'})]),el('div',{class:'sm',text:'Gmail mesaj kimliği: '+x.messageId+(x.reconciled&&x.reconciled.closed&&x.reconciled.closed.length?' · kapatılan komut: '+x.reconciled.closed.join(', '):'')})]):null]));
-  if(un) host.appendChild(el('div',{class:'afb'},[el('button',{type:'button',class:'btn',onclick:function(){ afSendCheck(a,q); }},['Gmail\'de kontrol et'])]));
-  toast((q.kind==='career'?afParts(a).company+': ':'')+(ok?'Gönderildi — Gmail doğrulandı':un?'Gönderim doğrulanamadı; tekrar gönderilmez':'Gönderilemedi'),ok?'ok':un?'warn':'err');
-  var nx=ok&&!away&&q.kind==='career'&&afOnRec(host)?afNextId(a.id):'';
-  if(state.thr) delete state.thr[a.id]; if(state.othr) delete state.othr[a.id]; rcDrop('api_getCareerThread',a.id); opDone(function(d){ if(ok||un) ((d.dpo||{}).actions||[]).forEach(function(v){ if(v&&v.id===a.id){ delete v.draft; if(ok) v.status='SENT'; } }); (d.careerActions||d.actions||[]).forEach(function(v){ if(v&&v.action_id===a.id&&ok){ v.conv=v.conv||{}; v.conv.state='ANSWERED'; } }); if(ok) afSentPatch(d,a.id,at||new Date()); });
-  if(ok&&away) return; /* the owner moved on: the toast and the counters are enough */
-  if(nx){ state.receipt={name:afParts(a).company,node:host}; host.classList.remove('afsinline'); host.removeAttribute('id'); openAF(ui.aft,nx); return; }
-  setTimeout(function(){ if(!host.isConnected) afSendMount(host); },0); setTimeout(function(){ if(!host.isConnected) afSendMount(host); },400); /* the record view is rebuilt after a send: the result must stay on screen */
-}
 /** A Gmail-verified send leaves every actionable list and counter at once; a later follow-up date already set by the owner stays. Same rule as the server overlay. */
 function afSentPatch(d,id,at){
   var day=new Date(at.getTime()+288e5).toISOString().slice(0,10), next=new Date(at.getTime()+288e5+14*864e5).toISOString().slice(0,10);
@@ -4286,10 +4288,11 @@ function afSentPatch(d,id,at){
   if(d.dpo&&d.dpo.counts){ var bg={}, bs={}; (d.dpo.actions||[]).forEach(function(v){ bg[v.group]=(bg[v.group]||0)+1; bs[v.status]=(bs[v.status]||0)+1; }); d.dpo.counts.byGroup=bg; d.dpo.counts.byStatus=bs; }
 }
 function afSendCheck(a,q){
-  var host=el('div',{class:'af afcareer',id:'afsend','data-for':a.id,'data-kind':q.kind},[el('div',{class:'sm',role:'status',text:'Gönderilmiş klasörü kontrol ediliyor…'})]); afSendMount(host);
-  call('api_sendStatus',q).then(function(x){ afSendDone(a,x&&x.ok?x:{state:x&&/^Gönderim kaydı yok/.test(x.error||'')?'NONE':'SENT_UNVERIFIED',error:(x||{}).error},host,q); },function(){ afSendDone(a,{state:'SENT_UNVERIFIED'},host,q); });
+  toast('Gönderilmiş klasörü kontrol ediliyor…','ok');
+  call('api_sendStatus',q).then(function(x){ var y=x&&x.ok?x:{state:x&&/^Gönderim kaydı yok/.test(x.error||'')?'NONE':'SENT_UNVERIFIED',error:(x||{}).error}; if(y.state==='NONE'){ toast('Gönderim kaydı yok; hiçbir şey gönderilmedi.','warn'); return; } var e=(state.sends||{})[q.messageId]; if(e&&e.st==='unverified') e.st='checking'; afSendSettle(a,q,y); },function(){ toast('Kontrol edilemedi; tekrar gönderilmez.','warn'); });
 }
 function afSendOpen(a,q,r){
+  var ss0=afSendSt(q.messageId); if(ss0==='sent'||ss0==='sending'){ toast(ss0==='sent'?'Bu mesaj zaten gönderildi.':'Bu mesaj gönderiliyor.'); return; } /* a completed send is never previewed again */
   if(q.kind==='career') afTaskLoad(a.id); /* the notice for an unapplied AI revision reads this cache */
   var ed=ui.afEdit&&ui.afEdit.id===a.id&&ui.afEdit.text.trim()!==String(r.body||'').trim()?ui.afEdit.text:null; if(ed!==null) q.body=ed;
   var host=el('div',{class:'af afcareer',id:'afsend','data-for':a.id,'data-kind':q.kind}), seq=afSendOpen.seq=(afSendOpen.seq||0)+1, t0=performance.now(), pf=(state.perf=state.perf||{}).preview={};

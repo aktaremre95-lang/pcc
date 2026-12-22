@@ -1591,7 +1591,7 @@ function actionRow(a){
   if(a.status==='Open') btns.push(el('button',{class:'btn sm',type:'button',onclick:function(){ setStatus(a.action_id,'In progress'); }},['Start']));
   if(a.status==='Open'||a.status==='In progress'){ btns.push(el('button',{class:'btn sm',type:'button',onclick:function(){ setStatus(a.action_id,'Done'); }},['Done'])); btns.push(el('button',{class:'btn sm',type:'button',onclick:function(){ setStatus(a.action_id,'Cancelled'); }},['Cancel'])); }
   else btns.push(el('button',{class:'btn sm',type:'button',onclick:function(){ setStatus(a.action_id,'Open'); }},['Reopen']));
-  return el('div',{class:'row'},[pill(a.priority,prioTone(a.priority)),el('div',{class:'grow'},[el('div',{class:'t',text:a.title}),el('div',{class:'m',text:(a.due_date?'due '+a.due_date+' · ':'no due date · ')+a.status+(a.updated_at?' · updated '+ago(a.updated_at):'')})]),
+  return el('div',{class:'row'},[pill(a.priority,prioTone(a.priority)),el('div',{class:'grow'},[el('div',{class:'t',text:a.title}),el('div',{class:'m',text:(a.due_date?'due '+a.due_date+' · ':'no due date · ')+a.status+(a.status_raw?' (kayıtta: '+a.status_raw+')':'')+(a.updated_at?' · updated '+ago(a.updated_at):'')})]),
     el('div',{class:'end'},[over?pill('Overdue','err'):null].concat(btns))]);
 }
 function setStatus(id,st){
@@ -1699,13 +1699,16 @@ function vCommands(v,d){
   var by=q.byStatus||{};
   chips.appendChild(chip('','All',d.commands.length));
   if(x.attention.length) chips.appendChild(chip('_attn','Needs attention',x.attention.length));
-  CQ_STATUSES.forEach(function(st){ var n=d.commands.filter(function(c){return c.status===st}).length; if(n||st==='New') chips.appendChild(chip(st,st,n)); });
+  /* a settled row still says failed/waiting in the sheet, but nothing is left to do: it has its own filter and is never counted as open (same rule as derived()) */
+  var shut=function(c){ return !!c.settled&&(c.status==='Awaiting approval'||c.status==='Failed'); }, nShut=d.commands.filter(shut).length;
+  CQ_STATUSES.forEach(function(st){ var n=d.commands.filter(function(c){return c.status===st&&!shut(c)}).length; if(n||st==='New') chips.appendChild(chip(st,st,n)); });
   var extra=d.commands.filter(function(c){return CQ_STATUSES.indexOf(c.status)===-1}); if(extra.length) chips.appendChild(chip('_unk','Unknown status',extra.length));
+  if(nShut) chips.appendChild(chip('_shut','Karar gerektirmeyen',nShut));
   var info=el('details',{class:'aud',id:'intinfo'},[el('summary',{text:'Integration status, lifecycle rules and evidence definition'}),integrationsCard(d),lifeNote]);
   if(ui.intOpen) info.setAttribute('open',''); info.addEventListener('toggle',function(){ ui.intOpen=info.open; });
   v.appendChild(chips); v.appendChild(list); v.appendChild(info);
   function update(){
-    var m=d.commands.filter(function(c){ return !f.status||(f.status==='_attn'?x.attention.indexOf(c)!==-1:(f.status==='_unk'?CQ_STATUSES.indexOf(c.status)===-1:c.status===f.status)); });
+    var m=d.commands.filter(function(c){ return !f.status||(f.status==='_attn'?x.attention.indexOf(c)!==-1:(f.status==='_shut'?shut(c):f.status==='_unk'?CQ_STATUSES.indexOf(c.status)===-1:c.status===f.status&&!shut(c))); });
     list.textContent=''; list.appendChild(card('Command queue ('+m.length+' of latest '+d.commands.length+(q.total>d.commands.length?'; '+q.total+' in sheet':'')+')',m.length?m.map(cmdRow):[el('div',{class:'empty',text:'No commands in this filter. Use the command bar below.'})]));
   }
   update();
@@ -5727,9 +5730,11 @@ function piSysData(){ return piSys.user===lc((state.data||{}).user||'')?piSys.da
 function piSysLoad(){
   var u=lc((state.data||{}).user||''); if(piSys.user!==u) piSys={user:u,t:0,busy:false,data:null};
   var S=piSys; if(S.busy||Date.now()-S.t<60000) return; S.busy=true;
-  var done=function(r){ S.busy=false; S.t=Date.now(); if(S!==piSys) return; if(!r||!r.ok||!Array.isArray(r.issues)){ piSysRefresh(); return; } S.data=r; setTimeout(piSysRefresh,0); piAlertButton(); var x=$('drawer'); if(x&&x.classList.contains('pi-drawer')) piAlertsOpen(); };
+  var done=function(r){ S.busy=false; S.t=Date.now(); if(S!==piSys) return; if(!r||!r.ok||!Array.isArray(r.issues)){ piSysRefresh(); var q=document.querySelector('.pi-drawer [data-sys="none"]'); if(q) q.textContent=piSysNote(); return; } S.data=r; setTimeout(piSysRefresh,0); piAlertButton(); var x=$('drawer'); if(x&&x.classList.contains('pi-drawer')) piAlertsOpen(); };
   call('api_getSystemIssues').then(done,function(){ done(null); });
 }
+/** What the panel says while the server list is not there: being read, or really not readable. */
+function piSysNote(){ return piSys.busy?'Sunucu sistem sorun listesi okunuyor… Şimdilik yalnız yüklenen veriden türetilen uyarılar gösteriliyor.':'Sunucu sistem sorun listesi bu oturumda okunamadı; yalnız yüklenen veriden türetilen uyarılar gösteriliyor.'; }
 function piSysAlert(i){
   var code=String(i.code||''), kind=code.split(':')[0], car=i.module==='Kariyer';
   return {key:'sys:'+code,component:code.split(':')[1]||kind,lastOk:i.lastSuccessAt,sev:i.severity==='CRITICAL'?'crit':i.severity==='INFO'?'info':'warn',module:i.module||'Sistem',at:i.detectedAt,life:PI_ALIFE[i.life]?i.life:'',title:PI_SYS[kind]||'Sistem sorunu',problem:i.evidence||'Ayrıntı kayıtlı değil',
@@ -5793,7 +5798,8 @@ function piAlerts(d){
 /** What needs nothing any more: resolved with evidence, or replaced by something newer. Never counted, never hidden. */
 function piPast(){ var S=piSysData(); return !S?[]:(S.issues||[]).filter(function(i){ return i.life==='HISTORY'; }).map(function(i){ return {code:i.code,life:'HISTORY',evidence:i.evidence,at:i.detectedAt}; }).concat(S.history||[]).filter(function(i){ return PI_ALIFE[i.life]; }); }
 function piAlertsOpen(){
-  var d=state.data; if(!d) return; var back=$('drawer')&&$('drawer').classList.contains('pi-drawer')?lastFocus:document.activeElement; closeDrawer(); lastFocus=back;
+  var d=state.data; if(!d) return; piSysLoad(); /* first: the note below must know that the list is being read */
+  var back=$('drawer')&&$('drawer').classList.contains('pi-drawer')?lastFocus:document.activeElement; closeDrawer(); lastFocus=back;
   var A=piAlerts(d), ack=piLoad('ack',{}), live={}; A.forEach(function(a){ live[a.key]=1; });
   var S=piSysData(), unread=S?S.unread||[]:[];
   /* a system issue counts as gone only when the server list was actually read, in full */
@@ -5813,12 +5819,11 @@ function piAlertsOpen(){
   cards=order.reduce(function(o,k){ return cardOf[k]?o.concat([el('h3',{class:'afs','data-life':k,text:PI_ALIFE[k]+' ('+cardOf[k].length+')'})],cardOf[k]):o; },[]);
   var past=piPast(), pastBox=['RESOLVED','HISTORY'].map(function(k){ var L=past.filter(function(i){ return i.life===k; }); return L.length?el('details',{class:'afold','data-life':k},[el('summary',{text:PI_ALIFE[k]+' ('+L.length+')'}),el('div',null,L.map(function(i){ return el('p',{class:'sm',style:'overflow-wrap:anywhere',text:(i.at?fmtNat(i.at)+' · ':'')+i.evidence}); }))]):null; }).filter(Boolean);
   var dr=el('aside',{class:'drawer pi-drawer af',id:'drawer',role:'dialog','aria-modal':'true','aria-label':'Uyarı merkezi'},[el('div',{class:'inline'},[el('h2',{style:'flex:1;margin:0',text:'Uyarı merkezi'}),close]),
-    el('p',{class:'sm',text:'Uyarılar canlı veriden türetilir. "Görüldü" yalnızca senin gördüğünü kaydeder; sorun veride sürdükçe açık kalır.'}),el('p',{class:'sm','data-sys':S?'read':'none',text:S?'Sunucu sistem sorunları okundu: '+fmtNat(S.checkedAt)+(unread.length?' · okunamayan kaynak var, liste eksik olabilir':''):'Sunucu sistem sorun listesi bu oturumda okunamadı; yalnız yüklenen veriden türetilen uyarılar gösteriliyor.'})].concat(cards.length?cards:[el('section',{class:'afc sm',text:d.partial?'Veri yükleniyor; uyarılar henüz hesaplanmadı.':'Yüklenen veride açık uyarı yok.'})],
+    el('p',{class:'sm',text:'Uyarılar canlı veriden türetilir. "Görüldü" yalnızca senin gördüğünü kaydeder; sorun veride sürdükçe açık kalır.'}),el('p',{class:'sm','data-sys':S?'read':'none',text:S?'Sunucu sistem sorunları okundu: '+fmtNat(S.checkedAt)+(unread.length?' · okunamayan kaynak var, liste eksik olabilir':''):piSysNote()})].concat(cards.length?cards:[el('section',{class:'afc sm',text:d.partial?'Veri yükleniyor; uyarılar henüz hesaplanmadı.':'Yüklenen veride açık uyarı yok.'})],
     pastBox,gone.length?[el('details',{class:'afold','data-gone':'1'},[el('summary',{text:'Görülen ve artık raporlanmayan ('+gone.length+')'}),el('div',null,gone.map(function(k){ return el('p',{class:'sm',text:(ack[k].title||k)+' · canlı veride artık yok (çözüm kanıtı ayrıca doğrulanmadı)'}); }).concat([el('button',{type:'button',class:'btn sm',onclick:function(){ var m=piLoad('ack',{}); gone.forEach(function(k){ delete m[k]; }); piSave('ack',m); piAlertsOpen(); }},['Listeyi temizle'])]))])]:[]));
   document.body.appendChild(bg); document.body.appendChild(dr); close.focus();
   openDrawer.key=function(e){ if(e.key==='Escape') closeDrawer(); }; document.addEventListener('keydown',openDrawer.key);
   if(typeof rtSoon==='function') rtSoon();
-  piSysLoad();
 }
 function piAlertButton(){
   var top=document.querySelector('.top'); if(!top) return; var b=$('pi-alerts');

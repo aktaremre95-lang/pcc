@@ -3453,7 +3453,7 @@ function workspace(vr,thumb){
 }
 function gateSteps(x){
   var c=x.c, drive=!!driveId(c.preview)&&revOk(c), approved=x.life==='approved', review=x.life==='ready'||x.life==='newver'||x.life==='queued', rev=x.life==='revwait'||x.life==='progress'||x.life==='blocked';
-  return steps([['Üretim','done','kayıt var'],['Drive teslimi',drive?'done':'now',drive?'bağlı':'doğrulanamadı'],['G1 inceleme',approved?'done':(review||rev?'now':''),approved?'onaylandı':rev?'revizyon':review?'bekliyor':'karar yok'],['Kredi yetkisi','lock','yetki yok'],['G2 yayın','lock','ayrı onay']]);
+  return steps([['Üretim','done','kayıt var'],['Drive teslimi',drive?'done':'now',drive?'bağlı':'doğrulanamadı'],['G1 inceleme',approved?'done':(review||rev?'now':''),approved?'onaylandı':rev?'revizyon':review?'bekliyor':'karar yok'],['Kredi yetkisi'].concat(bcStep((state.data||{}).pimo,c.id)),['G2 yayın','lock','ayrı onay']]);
 }
 function underRow(g){
   var x=g.v||g.t, c=x.c, t=g.t;
@@ -4917,6 +4917,8 @@ function bcItems(p){ var D=state.bcDone||{}; return (((p||{}).credit||{}).items|
 function bcName(x){ return protoTitle({title:x.title||x.id,id:x.id,story:x.job}); }
 /** What the approved prototype still waits for, in the words of its row under Onaylandı · üretim. */
 function bcWait(p,id){ var x=bcItems(p).filter(function(y){ return y.id===id; })[0]; return !x?'G1 onaylandı · üretim bekliyor · kredi yetkisi ayrı karardır':x.authority==='APPROVED'?'G1 onaylandı · kredi yetkisi verildi · üretim bekliyor':x.pending?'G1 onaylandı · kredi kararını bekliyor':x.status==='REJECTED'||x.status==='REVOKED'?'G1 onaylandı · kredi yetkisi yok':'G1 onaylandı · üretim bekliyor'; }
+/** The credit step of one version's production flow: state and words, always from the record. */
+function bcStep(p,id){ if(((p||{}).credit||{}).error) return ['now','okunamadı']; var x=bcItems(p).filter(function(y){ return y.id===id; })[0]; return !x?['lock','karar yok']:x.outside?['done','BDS oturumunda verildi']:x.authority==='APPROVED'?['done','en fazla '+bcNum(x.max_credits)+' kredi']:x.finished&&x.status==='APPROVED'?['done','üretim bitti']:x.status==='REVOKED'?['lock','geri alındı']:x.status==='REJECTED'?['lock','reddedildi']:x.pending?['now',x.status==='APPROVED'?'yeni karar gerekli':'karar bekliyor']:['lock','karar yok']; }
 function bcProv(p,k){ return (((p||{}).credit||{}).providers||{})[k]||k||''; }
 function bcNum(n){ return Number(n).toLocaleString('tr-TR'); }
 function bcSend(x,dec,btn,extra){

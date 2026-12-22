@@ -1207,7 +1207,7 @@ function nav(){
 }
 function openNav(open){ $('side').classList.toggle('open',open); $('navbg').hidden=!open; $('menu').setAttribute('aria-expanded',open?'true':'false'); }
 function go(m){
-  state.view=m; store('pcc_view',m); $('title').textContent=vlabel(m); openNav(false); closeDrawer(); nav(); render();
+  state.view=m; if(fetchStore('pcc_view')!==m) store('pcc_view',m); $('title').textContent=vlabel(m); openNav(false); closeDrawer(); nav(); render();
   if(!ui.cmdTouched && CMD_MODULES.indexOf(m)!==-1 && $('cmdmod')) $('cmdmod').value=m;
   window.scrollTo(0,0);
 }
@@ -3700,7 +3700,7 @@ vNews=function(v,d){
 if(typeof vAutomation==='function'){ var vAutomationBase=vAutomation;
 vAutomation=function(v,d){
   var x=derived(d), rc=d.careerRecovery||{state:'NONE',agents:[]}, open=0, ver=0;
-  (rc.agents||[]).forEach(function(a){ (a.records||[]).forEach(function(r){ if(r.status==='VERIFIED') ver++; else open++; }); });
+  (rc.agents||[]).forEach(function(a){ (a.records||[]).forEach(function(r){ if(r.status==='VERIFIED') ver++; else if(!r.past) open++; }); });
   var to=function(m){ return function(){ go(m); }; };
   v.appendChild(kpiRow([
     kx('gear','Sağlık uyarısı',x.bad.length+x.warn.length,'canlı kontrol',x.bad.length?'err':(x.warn.length?'warn':''),to('System Health')),
@@ -5279,13 +5279,16 @@ function ciCard(it,F){
   if(u.why===it.id) kids.push(el('div',{style:'margin-top:8px'},[el('p',{class:'muted',text:'Neden ilgilendirmiyor? (sistemin seni tanıması için)'}),el('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},CI_WHY.map(function(w){ return el('button',{type:'button',class:'btn',onclick:function(){ ciVerdict(it,'NOT_INTERESTED',w[0]); }},[w[1]]); }))]));
   return el('section',{class:'card',style:'margin-bottom:10px'},kids);
 }
+/* 'Yeni' says the same number as the overview and Home: the ones worth a decision, low matches named apart */
+function ciNew(l){ l=l||[]; var low=l.filter(function(x){ return x.tier==='D'; }).length; return (l.length-low)+(low?' + '+low+' düşük':''); }
 function vCareerInbox(v,d){
   var F=state.ci=state.ci||{}, u=F.ui=F.ui||{}, cur=CI_TABS.some(function(t){return t[0]===u.tab;})?u.tab:'yeni', root=el('div',{class:'af',id:'careerinbox'}); ciLoad();
   var items=(F.data&&F.data.items)||[], by={}; items.forEach(function(it){ var k=ciTab(it); (by[k]=by[k]||[]).push(it); });
-  root.appendChild(el('div',{class:'aft',role:'tablist','aria-label':'İlan kutusu'},CI_TABS.map(function(t){ return el('button',{type:'button',role:'tab','aria-selected':t[0]===cur?'true':'false',onclick:function(){ u.tab=t[0]; render(); window.scrollTo(0,0); }},[t[1]+' ('+(t[0]==='islemde'?(by.islemde||[]).filter(ciActive).length+' aktif / '+(by.islemde||[]).length:((by[t[0]]||[]).length))+')']); }).concat([el('button',{type:'button',class:'btn',onclick:function(){ ciLoad(true); render(); }},['Yenile'])])));
+  root.appendChild(el('div',{class:'aft',role:'tablist','aria-label':'İlan kutusu'},CI_TABS.map(function(t){ return el('button',{type:'button',role:'tab','aria-selected':t[0]===cur?'true':'false',onclick:function(){ u.tab=t[0]; render(); window.scrollTo(0,0); }},[t[1]+' ('+(t[0]==='islemde'?(by.islemde||[]).filter(ciActive).length+' aktif / '+(by.islemde||[]).length:(t[0]==='yeni'?ciNew(by.yeni):(by[t[0]]||[]).length))+')']); }).concat([el('button',{type:'button',class:'btn',onclick:function(){ ciLoad(true); render(); }},['Yenile'])])));
   if(F.err) root.appendChild(el('section',{class:'card'},[el('p',{text:F.err}),el('button',{type:'button',class:'btn',onclick:function(){ F.loaded=false; ciLoad(); render(); }},['Tekrar dene'])]));
-  else if(!F.loaded) root.appendChild(el('section',{class:'card'},[el('p',{text:'İlanlar yükleniyor…'})]));
-  else { var list=(by[cur]||[]); if(cur==='islemde') list=list.filter(ciActive).concat(list.filter(function(x){ return !ciActive(x); })); if(cur==='yeni'){ var main=list.filter(function(x){return x.tier!=='D';}), low=list.filter(function(x){return x.tier==='D';}); main.slice(0,60).forEach(function(it){ root.appendChild(ciCard(it,F)); }); if(!main.length) root.appendChild(el('section',{class:'card'},[el('p',{text:'Karar bekleyen uygun ilan yok.'})])); if(low.length){ root.appendChild(el('button',{type:'button',class:'btn',onclick:function(){ u.low=!u.low; render(); }},[(u.low?'Düşük öncelikliyi gizle':'Düşük öncelikli ('+low.length+') göster')])); if(u.low) low.slice(0,40).forEach(function(it){ root.appendChild(ciCard(it,F)); }); } } else { if(cur==='islemde') root.appendChild(el('p',{class:'muted',text:'Komut verdiğin ilanlar çalışma alanından (Yeni) çıkar; burada yalnız takip için durur.'})); list.slice(0,80).forEach(function(it){ root.appendChild(ciCard(it,F)); }); if(!list.length) root.appendChild(el('section',{class:'card'},[el('p',{text:'Bu listede ilan yok.'})])); } }
+  else if(!F.loaded&&!F.data) root.appendChild(el('section',{class:'card'},[el('p',{text:'İlanlar yükleniyor…'})]));
+  else { var list=(by[cur]||[]); if(cur==='islemde') list=list.filter(ciActive).concat(list.filter(function(x){ return !ciActive(x); })); if(cur==='yeni'){ var main=list.filter(function(x){return x.tier!=='D';}), low=list.filter(function(x){return x.tier==='D';}); main.slice(0,60).forEach(function(it){ root.appendChild(ciCard(it,F)); }); if(!main.length) root.appendChild(el('section',{class:'card'},[el('p',{text:'Karar bekleyen uygun ilan yok.'})])); if(low.length){ root.appendChild(el('button',{type:'button',class:'btn',onclick:function(){ u.low=!u.low; render(); }},[(u.low?'Düşük öncelikliyi gizle':'Düşük öncelikli ('+low.length+') göster')])); if(u.low) low.slice(0,40).forEach(function(it){ root.appendChild(ciCard(it,F)); }); } } else { if(cur==='islemde') root.appendChild(el('p',{class:'muted',text:'Komut verdiğin ilanlar çalışma alanından (Yeni) çıkar; burada yalnız takip için durur.'})); list.slice(0,80).forEach(function(it){ root.appendChild(ciCard(it,F)); }); if(!list.length) root.appendChild(el('section',{class:'card'},[el('p',{text:'Bu listede ilan yok.'})])); }
+    if(!F.loaded){ root.querySelectorAll('.card button').forEach(function(b){ b.disabled=true; }); root.insertBefore(el('p',{class:'muted','data-ci-stale':'1',text:'Kayıtlı liste gösteriliyor, güncelleniyor… Karar düğmeleri canlı liste gelince açılır.'}),root.children[1]||null); } } /* a decision taken on the saved copy could be covered by the older answer still on its way */
   v.appendChild(root);
 }
 function vFlights(v,d){

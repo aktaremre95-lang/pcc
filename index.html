@@ -3759,11 +3759,11 @@ function pwaOnline(){ if(!PWA.offline) return; PWA.offline=false; pwaBars(); }
 window.addEventListener('offline',function(){ PWA.offline=true; pwaBars(); });
 window.addEventListener('online',function(){ PWA.offline=false; pwaBars(); if(state.session&&!state.data) load(); pwaCheck(); });
 
-/* update prompt: never reloads by itself; waits while a write is pending or text has been typed */
+/* update prompt: never reloads by itself; waits while a write is pending or text has been typed. A field that keeps its own copy (mail editor: `_kept` = the text a reload brings back) does not block it. */
 function pwaSafe(){
   if(PWA.pending>0) return 'Bekleyen bir işlem var; bitince yenileyin.';
   var t=document.querySelectorAll('#view textarea:not([readonly]),.drawer textarea,#cmdtext');
-  for(var i=0;i<t.length;i++) if(String(t[i].value||'').trim()) return 'Yazdığın not var; önce gönder veya sil.';
+  for(var i=0;i<t.length;i++) if(String(t[i].value||'').trim()&&t[i]._kept!==t[i].value) return 'Yazdığın not var; önce gönder veya sil.';
   return '';
 }
 function pwaShowUpdate(){
@@ -3981,7 +3981,7 @@ function afEditable(a,text,r){
   /* The owner's own edit: saved on the device at once, then on the server (debounced). No command, no AI, no confirmation. */
   var mid=r&&r.messageId||'', lk='pcc-afd:'+a.id+':'+mid, loc=null; try{ loc=JSON.parse(localStorage.getItem(lk)||'null'); }catch(e){}
   var od=r&&r.ownerDraft, base=od&&od.rev||0, start=ui.afEdit&&ui.afEdit.id===a.id?ui.afEdit.text:loc&&loc.text!=null&&(!od||loc.at>=od.at)?loc.text:od&&od.body!=null?od.body:text;
-  var ta=el('textarea',{'aria-label':'Cevap metni'}); ta.value=start;
+  var ta=el('textarea',{'aria-label':'Cevap metni'}); ta.value=start; if(!(ui.afEdit&&ui.afEdit.id===a.id)||loc&&loc.text===start||start===String(od&&od.body!=null?od.body:text)) ta._kept=start;
   var ind=el('span',{class:'sm afsave',role:'status','aria-live':'polite'}), tm=null, n=0, saved=String(od&&od.body!=null?od.body:text);
   var mark=function(t,k){ ind.textContent=t; ind.className='sm afsave'+(k?' '+k:''); };
   function push(){ var v=ta.value, my=++n; if(!mid){ if(ui.afEdit&&ui.afEdit.id===a.id) ui.afEdit.saved=true; mark('Cihaza kaydedildi'); return; } /* no prepared row (suggestion text): the device copy is the saved copy */ mark('Kaydediliyor…');
@@ -3989,7 +3989,7 @@ function afEditable(a,text,r){
       if(x&&x.ok){ base=x.rev; saved=v; if(ui.afEdit&&ui.afEdit.id===a.id) ui.afEdit.saved=ta.value===v; mark('Kaydedildi'); }
       else if(x&&x.conflict){ base=x.draft&&x.draft.rev||base; mark('Başka cihazda değişti; bu cihazdaki metin korunuyor','warn'); }
       else mark('Kaydedilemedi; cihazda duruyor','err'); },function(){ if(my===n) mark('Kaydedilemedi; cihazda duruyor','err'); }); }
-  ta.oninput=function(){ var sv=document.querySelector('.afsinline'); if(sv){ sv.remove(); afSendOpen.seq=(afSendOpen.seq||0)+1; mark('Metin değişti: önceki gönderim doğrulaması geçersiz, yeniden doğrula','warn'); } ui.afEdit={id:a.id,text:ta.value,saved:false}; try{ localStorage.setItem(lk,JSON.stringify({text:ta.value,at:new Date().toISOString()})); }catch(e){} mark('Cihaza kaydedildi'); clearTimeout(tm); tm=setTimeout(push,1200); };
+  ta.oninput=function(){ var sv=document.querySelector('.afsinline'); if(sv){ sv.remove(); afSendOpen.seq=(afSendOpen.seq||0)+1; mark('Metin değişti: önceki gönderim doğrulaması geçersiz, yeniden doğrula','warn'); } ui.afEdit={id:a.id,text:ta.value,saved:false}; try{ localStorage.setItem(lk,JSON.stringify({text:ta.value,at:new Date().toISOString()})); ta._kept=ta.value; }catch(e){} mark('Cihaza kaydedildi'); clearTimeout(tm); tm=setTimeout(push,1200); };
   if(start!==String(text)&&!(ui.afEdit&&ui.afEdit.id===a.id)) ui.afEdit={id:a.id,text:start,saved:start===saved};
   return {ta:ta,btn:ind};
 }
@@ -6471,7 +6471,7 @@ render=function(){
   else v.style.minHeight='';
   Array.prototype.forEach.call(rows(),function(n){ var s=n.querySelector('[aria-selected=true]'); if(s&&(s.offsetLeft<n.scrollLeft||s.offsetLeft+s.offsetWidth>n.scrollLeft+n.clientWidth)) n.scrollLeft=Math.max(0,s.offsetLeft-12); });
 };
-(function(){ var st=document.createElement('style'); st.textContent='.afrcpt{margin-bottom:12px}#view .afhd{scroll-margin-top:72px}.aft{overflow-x:auto}.aft>button{flex:0 0 auto}@media (max-width:760px){#view .afact [data-one-click]:has(>button[data-ready]){position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 8px);z-index:55;display:flex;flex-direction:column;gap:6px}#view .afact button[data-ready]{width:100%;overflow-wrap:anywhere}#view .afact [data-one-click]:has(>button[data-ready]) [data-card-warn]:not(:empty){flex:0 1 auto!important;max-height:32vh;overflow:auto;background:var(--surface);border:1px solid var(--warning);border-radius:12px;padding:4px 10px}#view [data-card-warn] .evx{margin:4px 0;padding:0;border:0;background:none}body:has(#view .afact button[data-ready]):has(#view [data-card-warn]:not(:empty)) #view{padding-bottom:calc(80px + 32vh)!important}#view .afact button[data-ready]::after{content:" · " attr(data-to)}body:has(#view .afact button[data-ready]) #view{padding-bottom:80px}body:has(#view .afact button[data-ready]) .toasts{bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 72px)}}'; document.head.appendChild(st); })();
+(function(){ var st=document.createElement('style'); st.textContent='/* a floating notice never lies over the one-click Send, checked or not */body:has(#view .afact [data-one-click]) .pwabar,body:has(.afsinline) .pwabar{top:calc(env(safe-area-inset-top) + 8px);bottom:auto}.afrcpt{margin-bottom:12px}#view .afhd{scroll-margin-top:72px}.aft{overflow-x:auto}.aft>button{flex:0 0 auto}@media (max-width:760px){#view .afact [data-one-click]:has(>button[data-ready]){position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 8px);z-index:55;display:flex;flex-direction:column;gap:6px}#view .afact button[data-ready]{width:100%;overflow-wrap:anywhere}#view .afact [data-one-click]:has(>button[data-ready]) [data-card-warn]:not(:empty){flex:0 1 auto!important;max-height:32vh;overflow:auto;background:var(--surface);border:1px solid var(--warning);border-radius:12px;padding:4px 10px}#view [data-card-warn] .evx{margin:4px 0;padding:0;border:0;background:none}body:has(#view .afact button[data-ready]):has(#view [data-card-warn]:not(:empty)) #view{padding-bottom:calc(80px + 32vh)!important}#view .afact button[data-ready]::after{content:" · " attr(data-to)}body:has(#view .afact button[data-ready]) #view{padding-bottom:80px}body:has(#view .afact button[data-ready]) .toasts{bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 72px)}body:has(#view .afact button[data-ready]):has(#view [data-card-warn]:not(:empty)) .toasts{bottom:calc(var(--tbh,60px) + env(safe-area-inset-bottom) + 80px + 32vh)}}'; document.head.appendChild(st); })();
 PCCM.ok('41-mobile');
 </script>
 <script data-mod="42-reauth">

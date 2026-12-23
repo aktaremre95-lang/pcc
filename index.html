@@ -1321,12 +1321,16 @@ var CAREER_V='DPO & Cruise Recruitment', BDS_V='Pimo & Bright Discovery Studio',
 function safeHttps(u){ u=String(u||''); var q=/^https:\/\/mail\.google\.com[/:]/i.test(u)?u.replace(/([?&])authuser=(?:\d{1,2}|[A-Za-z0-9._+-]+(?:%40|@)[A-Za-z0-9.-]+)(?=[&#]|$)/i,'$1u='):u; /* Gmail's account selector is no credential (same rule as splitLinks_ on the server) */ return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/[^\s<>"']*)?$/i.test(u) && !/[?&#](?:[a-z_]*(?:token|secret|password|passwd|pwd|apikey|api_key|auth|signature|session|credential)[a-z_]*|key|sig|code)=/i.test(q); }
 /* What the owner typed survives a background redraw: a new field with the same key gets the text and the cursor back. In memory only; call the returned function once the text was accepted. */
 function keepText(n,key){
-  var T=ui.txt=ui.txt||{}, mark=function(){ ui.txtAt={k:key,c:n.selectionStart}; };
+  var T=ui.txt=ui.txt||{};
   if(T[key]&&!n.value) n.value=T[key];
-  n.addEventListener('input',function(){ if(n.value) T[key]=n.value; else delete T[key]; mark(); }); n.addEventListener('focus',mark);
+  n.addEventListener('input',function(){ if(n.value) T[key]=n.value; else delete T[key]; }); keepFocus(n,key);
+  return function(){ delete T[key]; n.value=''; };
+}
+/* A background redraw replaces the field the owner is typing in: the new field with the same key gets the cursor back before the next key press, so no key is lost. */
+function keepFocus(n,key){
+  var mark=function(){ ui.txtAt={k:key,c:n.selectionStart}; }; ['input','focus','keyup','mouseup'].forEach(function(e){ n.addEventListener(e,mark); });
   n.addEventListener('blur',function(){ setTimeout(function(){ if(n.isConnected&&ui.txtAt&&ui.txtAt.k===key) ui.txtAt=null; },0); });
   if(ui.txtAt&&ui.txtAt.k===key) Promise.resolve().then(function(){ /* before the next key press */ var at=ui.txtAt; if(!at||at.k!==key||!n.isConnected||document.activeElement!==document.body) return; n.focus({preventScroll:true}); try{ n.setSelectionRange(at.c,at.c); }catch(e){} });
-  return function(){ delete T[key]; n.value=''; };
 }
 function stateTone(s){ return {FRESH:'ok',OK:'ok',PARTIAL:'warn',STALE:'warn',NONE:'mute',UNAVAILABLE:'err'}[s]||'mute'; }
 function srcLinks(list){
@@ -4028,6 +4032,7 @@ function afEditable(a,text,r){
       else if(x&&x.conflict){ base=x.draft&&x.draft.rev||base; mark('Başka cihazda değişti; bu cihazdaki metin korunuyor','warn'); }
       else mark('Kaydedilemedi; cihazda duruyor','err'); },function(){ if(my===n) mark('Kaydedilemedi; cihazda duruyor','err'); }); }
   ta.oninput=function(){ var sv=document.querySelector('.afsinline'); if(sv){ sv.remove(); afSendOpen.seq=(afSendOpen.seq||0)+1; mark('Metin değişti: önceki gönderim doğrulaması geçersiz, yeniden doğrula','warn'); } ui.afEdit={id:a.id,text:ta.value,saved:false,tr:tr}; try{ localStorage.setItem(lk,JSON.stringify({text:ta.value,at:new Date().toISOString(),tr:tr})); ta._kept=ta.value; ui.afEdit.kept=true; }catch(e){} mark('Cihaza kaydedildi'); clearTimeout(tm); tm=setTimeout(push,1200); };
+  keepFocus(ta,'mail:'+a.id);
   if(start!==String(text)&&!(ui.afEdit&&ui.afEdit.id===a.id)) ui.afEdit={id:a.id,text:start,saved:start===saved,kept:true,tr:tr};
   var old=was&&was.text?el('details',{class:'evd','data-old-edit':'1'},[el('summary',{text:'Önceki düzenlemen duruyor (metnin eski sürümüne yapılmıştı; gönderilecek metinde yok)'}),el('div',{class:'evt',text:was.text}),el('div',{class:'afb'},[el('button',{type:'button',class:'btn sm',onclick:function(){ ta.value=was.text; ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); }},['Metin kutusuna al']),el('button',{type:'button',class:'btn sm',onclick:function(){ try{ localStorage.removeItem(lk+':old'); localStorage.setItem(lk+':off',JSON.stringify(was.text)); }catch(e){} old.remove(); }},['Sil'])])]):null;
   return {ta:ta,btn:ind,old:old};

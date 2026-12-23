@@ -618,6 +618,7 @@ button.afc:hover,button.afr:hover{border-color:#8CB7FF}
 .bt-covs{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}.bt-covs[hidden]{display:none}.bt-covs figure{margin:0;width:112px}.bt-covs figcaption{margin-top:6px;font-size:12px}
 .bt-perf .num{font-size:30px;line-height:34px;font-weight:700;margin:18px 0 4px}.bt-perf .afhd{flex-wrap:wrap}
 .bt-bars{display:grid;gap:12px}.bt-bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:13px}.bt-bar .tr{height:10px;background:#131D2B;border-radius:5px;overflow:hidden}.bt-bar i{display:block;height:100%;background:#8CB7FF;border-radius:5px}.bt-bar b{text-align:right}
+.cvs{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px 0;border-top:1px solid var(--border)}.cvs h5{margin:0;font-size:14px}.cvx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,calc(50% - 6px)),1fr));gap:14px 12px;align-items:end}.cvx:empty{display:none}.cvx figure{margin:0;min-width:0;width:100%}.cvb{width:100%;overflow:hidden;border-radius:6px;background:#070C14}.cvb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}.cvx figcaption{margin-top:6px;font-size:12px;line-height:1.4}.cvx figcaption b,.cvx figcaption span{display:block}.cvx figcaption span{color:var(--muted)}
 .bt-retry{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}.vbox.bfr{position:relative}
 @media (max-width:820px){
  .bt-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bt-3 .afc{padding:12px}.bt-3 .sm{display:none}
@@ -3460,7 +3461,7 @@ PCCM.ok('15-career-nvp');
 /* ---------- Bright Discovery Studio ---------- */
 /** Re-arranges the existing review card into player | information | decision. Nodes are moved, so every
     handler, gate and per-asset note stays exactly as protoCard built it. */
-function workspace(vr,thumb){
+function workspace(vr,thumb,c){
   var media=vr.children[0], info=vr.querySelector('.vinfo'), k=Array.prototype.slice.call(info.children);
   var title=k[0], pills=k[1], meta=k[2], xt=k[3], hist=k[k.length-1], decision=k.slice(4,-1);
   var mchips=el('div',{class:'mchips'},meta.textContent.split('  ·  ').map(function(t){ return el('span',{text:t}); }));
@@ -3473,8 +3474,8 @@ function workspace(vr,thumb){
   decision.forEach(function(n){ Array.prototype.forEach.call(n.querySelectorAll?n.querySelectorAll('button'):[],function(b){ var t=b.textContent; if(/onayla|uygula/i.test(t)){ b.classList.remove('primary'); b.classList.add('go'); b.insertBefore(ic('okc'),b.firstChild); } else if(/revizyon/i.test(t)){ b.classList.add('rev'); b.insertBefore(ic('sync'),b.firstChild); } else if(/reddet|iptal/i.test(t)){ b.classList.add('no'); b.insertBefore(ic('x'),b.firstChild); } }); });
   var links=Array.prototype.slice.call(media.querySelectorAll('a'));
   var quick=el('div',{class:'quickl'},[ext(METRICOOL,'Metricool takvimi')]);
-  var player=el('div',{class:'player'},Array.prototype.slice.call(media.childNodes));
-  var infoCol=el('div',{class:'info3 vinfo'},[title,pills,mchips,bar,body]);
+  var player=el('div',{class:'player'},(thumb?[el('div',{class:'m',text:'Orijinal kapak · tamamı'})]:[]).concat(Array.prototype.slice.call(media.childNodes)));
+  var infoCol=el('div',{class:'info3 vinfo'},[title,pills,mchips,thumb&&c?coverCrops((((c.pkg||{}).assets||[])[0]||{}).id||driveId(c.preview),protoVer(c.id)):null,bar,body]);
   var dec=el('div',{class:'decide'},[el('h5',{text:thumb?'Thumbnail kararı':'Video kararı · G1'})].concat(decision.length?decision:[el('div',{class:'note',text:'Bu sürüm için sizden karar beklenmiyor.'})],[quick]));
   vr.textContent=''; vr.appendChild(player); vr.appendChild(infoCol); vr.appendChild(dec); vr.classList.add('ws3'); if(thumb) vr.classList.add('isthumb');
 }
@@ -3500,7 +3501,7 @@ function reviewPackages(root,B){
   var find=function(x){ return x&&cards.filter(function(n){ return n.getAttribute('data-dec')===x.c.id; })[0]; };
   var pend=function(k){ return ['v','t'].some(function(s){ var x=jobs[k][s]; return x&&/^(ready|newver|queued)$/.test(x.life); }); }, first=keys.filter(pend), rest=keys.filter(function(k){ return !pend(k); }), head=function(t){ return el('h4',{class:'bsep',text:t}); }, pack=function(k){
     var g=jobs[k], items=[['v','Video',find(g.v),g.v],['t','Thumbnail',find(g.t),g.t]].filter(function(i){ return i[2]; });
-    items.forEach(function(i){ workspace(i[2],i[0]==='t'); i[2].setAttribute('data-asset',i[0]); });
+    items.forEach(function(i){ workspace(i[2],i[0]==='t',i[3].c); i[2].setAttribute('data-asset',i[0]); });
     ui.asset=ui.asset||{};
     var bar=el('div',{class:'assets'}), pick=function(a){ ui.asset[k]=a; items.forEach(function(i,n){ i[2].hidden=i[0]!==a; bar.children[n].setAttribute('aria-pressed',i[0]===a?'true':'false'); }); };
     items.forEach(function(i){ var x=i[3], L=LIFE[x.life]||['Durum kaydı',''], stale=i[0]==='t'&&g.v&&thumbStale(x.c,g.v.c);
@@ -3558,6 +3559,34 @@ var POSTLIFE={READY_FOR_REVIEW:['Onay bekliyor','warn'],APPROVED:['Onaylandı ·
 /** Never cropped: the frame has the artwork's own aspect ratio (R = width/height) and Drive letterboxes inside it. */
 function bdsFrame(id,title,R){ var box=el('div',{class:'vbox bfr',style:'aspect-ratio:'+R+';width:min(100%,calc(76vh*'+R+'))'}); box.appendChild(el('iframe',{src:'https://drive.google.com/file/d/'+id+'/preview',title:title,allow:'fullscreen',loading:'lazy'})); return box; }
 function bdsOpenFull(id){ return ext('https://drive.google.com/file/d/'+id+'/view','Tam boyut aç / yakınlaştır'); }
+/** How the public profiles really cut a cover. Every ratio was measured on the live profiles (docs/BDS-COVER-CROPS.md): BDS brand/cover-standard.json 2026-12-23.1, measured again here at 725-1920 px.
+    A surface nobody measured is named as not measured and never drawn. Display only: the approval stays bound to the file, never to a ratio. r = width/height, w = widest box in px. */
+var COVER_AT='2026-12-23', COVER_DAYS=90, COVER_SURF=[
+  {k:'ig-grid',p:'Instagram',t:'Profil ızgarası',r:0.75,w:236},
+  {k:'ig-reels',p:'Instagram',t:'Reels sekmesi',r:0.6424,w:236},
+  {k:'tiktok',p:'TikTok',t:'Profil',r:0.75,w:196},
+  {k:'yt-shorts',p:'YouTube',t:'Shorts sekmesi',r:0.6667,w:208},
+  {k:'fb-wide',p:'Facebook',t:'Reels sekmesi · geniş pencere',r:0.58,w:162},
+  {k:'fb-narrow',p:'Facebook',t:'Reels sekmesi · dar pencere',r:0.8357,w:234}];
+/** Share of the cover (R = its own width/height) that a centred "cover" box of ratio r hides on each of the two cut sides. */
+function coverCut(R,r){ if(!(R>0&&r>0)) return null; var v=r>=R, f=(1-(v?R/r:r/R))/2*100; return {side:v?'v':'h',pct:Math.round(f*10)/10}; }
+function coverCutText(R,r){ var x=coverCut(R,r); return !x?'':x.pct<0.5?'Neredeyse tamamı görünür':(x.side==='v'?'Üstten ve alttan':'Soldan ve sağdan')+' %'+String(x.pct).replace('.',',')+' görünmez'; }
+function coverCrops(id,ver){ if(!/^[A-Za-z0-9_-]{10,}$/.test(id||'')) return null;
+  return soft('kapak',function(){
+    var srcs=['https://drive.google.com/thumbnail?id='+id+'&sz=w640','https://lh3.googleusercontent.com/d/'+id+'=w640'], old=(Date.now()-Date.parse(COVER_AT))/864e5>COVER_DAYS;
+    var st=el('div',{class:'m',role:'status'}), grid=el('div',{class:'cvx'});
+    var draw=function(src,R){ st.textContent=''; grid.textContent=''; COVER_SURF.forEach(function(s){
+      grid.appendChild(el('figure',{'data-crop':s.k,style:'max-width:'+s.w+'px'},[el('div',{class:'cvb',style:'aspect-ratio:'+s.r},[el('img',{src:src,alt:s.p+' '+s.t+': kapağın görünen kısmı',referrerpolicy:'no-referrer'})]),el('figcaption',null,[el('b',{text:s.p}),el('span',{text:s.t}),el('span',{text:coverCutText(R,s.r)})])])); }); };
+    var get=function(n){ var i=new Image(); i.referrerPolicy='no-referrer'; st.textContent='Profil görünümü yükleniyor…';
+      i.onload=function(){ draw(srcs[n],i.naturalWidth/i.naturalHeight); };
+      i.onerror=function(){ if(n+1<srcs.length) return get(n+1); st.textContent='Profil görünümü yüklenemedi; kırpılmış hâli görülmedi. '; var b=el('button',{class:'btn sm',type:'button',text:'Yeniden dene'}); b.onclick=function(){ get(0); }; st.appendChild(b); };
+      i.src=srcs[n]; };
+    get(0);
+    return el('section',{class:'cvs','data-cover-crops':id,'aria-label':'Kapağın profil görünümü'},[el('h5',{text:'Profilde böyle görünür'+(ver?' · kapak v'+ver:'')}),
+      el('div',{class:'m',text:'Aynı dosyanın, canlı profillerde ölçülen kutulara göre ortadan kırpılmış hâli. Ölçüm: '+afDay(COVER_AT)+', bilgisayar tarayıcısı.'}),old?el('div',{class:'banner','data-crop-old':'1',text:'Bu ölçüm '+COVER_DAYS+' günden eski; platformlar görünümü değiştirmiş olabilir.'}):null,st,grid,
+      el('div',{class:'m',text:'Telefon uygulamaları ölçülmedi, bu yüzden gösterilmiyor. Facebook ve YouTube’da kapak elle ayarlanır (Buffer, Facebook’a kapak taşımaz); ayarlanmazsa videodan başka bir kare görünebilir.'}),
+      el('div',{class:'m',text:'Onayın orijinal dosya içindir; dosya değişirse yeni sürüm yeniden onay ister.'})]);
+  },function(){ return softBox('Profil görünümü çizilemedi; orijinal kapak ve karar düğmeleri çalışır.')(); }); }
 function bdsGallery(c,sel){
   var as=c.pkg.assets, n=0, host=el('div',{class:'bgal'}), stage=el('div',{class:'bstage'}), full=el('div',{class:'inline'}), cnt=el('div',{class:'m',role:'status'}), strip=el('div',{class:'bstrip',role:'group','aria-label':'Slayt gezinme'});
   var show=function(i){ n=(i+as.length)%as.length; stage.textContent=''; stage.appendChild(bdsFrame(as[n].id,'Slayt '+(n+1),0.8)); full.textContent=''; full.appendChild(bdsOpenFull(as[n].id)); cnt.textContent='Slayt '+(n+1)+' / '+as.length; Array.prototype.forEach.call(strip.children,function(b,k){ b.setAttribute('aria-current',k===n?'true':'false'); }); };
@@ -3574,7 +3603,7 @@ function bdsMedia(c){
   var v=as.filter(function(a){ return a.role==='video'; })[0], t=as.filter(function(a){ return a.role==='thumbnail'; })[0], host=el('div',{class:'bgal'}), stage=el('div',{class:'bstage'}), bar=el('div',{class:'inline',role:'group','aria-label':'Medya seçimi'});
   var pick=function(kind){ stage.textContent=''; var a=kind==='v'?v:t; if(!a){ stage.appendChild(el('div',{class:'m',text:'Dosya bağlı değil.'})); return; }
     if(kind==='v'){ stage.appendChild(bdsFrame(a.id,'Final video (oynatılabilir, sesli)',0.5625)); stage.appendChild(bdsOpenFull(a.id)); }
-    else { stage.appendChild(bdsFrame(a.id,'Thumbnail',0.5625)); stage.appendChild(bdsOpenFull(a.id)); }
+    else { stage.appendChild(el('div',{class:'m',text:'Orijinal kapak · tamamı'})); stage.appendChild(bdsFrame(a.id,'Thumbnail',0.5625)); stage.appendChild(bdsOpenFull(a.id)); var cc=coverCrops(a.id,(/-v([\d.]+)$/.exec(c.pkg.thumbRecord||'')||[])[1]); if(cc) stage.appendChild(cc); }
     Array.prototype.forEach.call(bar.children,function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-k')===kind?'true':'false'); }); };
   [['v','Final video'],['t','Thumbnail'+(c.pkg.thumbRecord?' · '+(/-v[\d.]+$/.exec(c.pkg.thumbRecord)||[''])[0].replace(/^-/,''):'')]].forEach(function(x){ var b=el('button',{class:'btn sm',type:'button',text:x[1],'data-k':x[0]}); b.onclick=function(){ pick(x[0]); }; bar.appendChild(b); });
   host.appendChild(bar); host.appendChild(stage); pick('v'); return host;

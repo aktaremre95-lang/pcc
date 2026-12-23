@@ -6272,7 +6272,7 @@ function rcDrop(fn,id){ var key='r:'+fn+':'+id, ses=state.session; delete RC.rec
 function afRevOf(t){ return Number(t&&t.reply&&(t.reply.revision||(t.provenance&&t.provenance.revision)))||0; }
 var AF_TRIED={}; /* one forced refetch per record + list revision: a live answer that is still behind is kept, never fetched in a loop */
 function afBehindOnce(id,t){ if(!afBehindRev(id,t)) return false; var k=id+'|'+(afConvMap()[id]||{}).rev; if(AF_TRIED[k]) return false; AF_TRIED[k]=1; return true; }
-function afBehindRev(id,t){ var m=afConvMap()[id]; return !!(m&&t&&t.reply&&Number(m.rev)>0&&afRevOf(t)<Number(m.rev)); }
+function afBehindRev(id,t){ var m=afConvMap()[id]; return !!(m&&t&&Number(m.rev)>0&&(t.reply?afRevOf(t)<Number(m.rev):m.prepared&&!t.restricted)); } /* a copy from before the draft was prepared has no reply at all: it is behind too */
 function rcSeed(T,id,fn,again){ if(T[id]) return; var c=RC.rec['r:'+fn+':'+id]; if(!c||!RC_REC[fn](c)) return; if(fn==='api_getCareerThread'&&afBehindOnce(id,c)){ rcDrop(fn,id); return; } if(rcFresh(fn,c,id)){ T[id]=Object.assign({},c); return; } var seed=T[id]=Object.assign({},c,{_cached:true}); var stale=function(){ if(T[id]&&T[id]._cached){ T[id]=Object.assign({},T[id],{_stale:true}); again(); } };
   call(fn,id).then(function(r){ if(T[id]!==seed&&!(T[id]&&T[id]._cached)) return; /* a newer read replaced this one: an old answer never overwrites it */ if(RC_REC[fn](r)){ T[id]=r; again(); } else stale(); },stale); }
 if(typeof afThread==='function'){ var afThreadRc=afThread; afThread=function(a){ var T0=state.thr=state.thr||{}; if(T0[a.id]&&!T0[a.id].loading&&afBehindOnce(a.id,T0[a.id])){ delete T0[a.id]; rcDrop('api_getCareerThread',a.id); } rcSeed(state.thr=state.thr||{},a.id,'api_getCareerThread',function(){ if(state.view===CAREER_V&&ui.aft!=='tracker'&&!ui.afEdit) render(); }); return afThreadRc(a); }; }
@@ -6284,7 +6284,7 @@ if(typeof oText==='function'){ var oTextRc=oText; oText=function(r){ if(r&&r.has
 var PF={busy:false,done:{},n:0,MAX:160,CHUNK:20,ms:[]};
 function afPrefetch(list){
   var ses=state.session; if(PF.busy||!ses) return; PF.busy=true;
-  var old=function(a){ return rcBehind(a.id,RC.rec['r:api_getCareerThread:'+a.id]); };
+  var old=function(a){ var c=RC.rec['r:api_getCareerThread:'+a.id]; return rcBehind(a.id,c)||afBehindRev(a.id,c); };
   var key=function(a){ var m=afConvMap()[a.id]||{}; return a.id+'|'+(m.lastInAt||'')+'|'+(m.lastOutAt||''); };
   var seen={}, q=list.filter(function(a){ if(seen[a.id]) return false; seen[a.id]=1; return !PF.done[key(a)]&&(old(a)||(!(state.thr||{})[a.id]&&!RC.rec['r:api_getCareerThread:'+a.id])||(!(state.lst||{})[a.id]&&!RC.rec['r:api_getOpportunityDetail:'+a.id])); });
   (function next(){

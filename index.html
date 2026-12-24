@@ -1065,7 +1065,9 @@ function ago(iso){
   var m=Math.round((Date.now()-t)/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago';
   var h=Math.round(m/60); if(h<48) return h+' h ago'; return Math.round(h/24)+' d ago';
 }
-function hhmm(d){ try{ return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}).format(d)+' Bali'; }catch(e){ return ''; } }
+/** One formatter per locale and options, made once. Building it is the slow part (measured up to 0.2 s each on the owner's laptop, one per date on the Studio screen). */
+var TFMT={}; function tfmt(loc,o){ var k=loc+JSON.stringify(o); return TFMT[k]||(TFMT[k]=new Intl.DateTimeFormat(loc,o)); }
+function hhmm(d){ try{ return tfmt('en-GB',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}).format(d)+' Bali'; }catch(e){ return ''; } }
 function fmtTs(s){ s=String(s||''); if(/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(s)){ var n=fmtNat(s); return n||s; } return s; }
 function mins(a,b){ var x=Date.parse(a), y=Date.parse(b); return isNaN(x)||isNaN(y)?null:Math.max(0,Math.round((y-x)/60000)); }
 function lc(s){ return String(s==null?'':s).toLowerCase(); }
@@ -2537,8 +2539,8 @@ function storiesCard(p,d){
 var TZM='Asia/Makassar', DAYS_TR=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 var CAL_ST={suggested:['Önerilen içerik (planlı değil)','mute'],prep:['Hazırlanıyor','mute'],review:['İncelemeye hazır','warn'],approved:['Onaylandı · henüz planlanmadı','info'],sched:['Metricool’da planlı','info'],pub:['Yayınlandı','ok'],fail:['Başarısız','err'],unk:['Durum belirsiz','mute']};
 var CAL_MAP={IDEA:'suggested',IN_PRODUCTION:'prep',REVISION_REQUIRED:'prep',READY_FOR_REVIEW:'review',APPROVED:'approved',SCHEDULED:'sched',PUBLISHED:'pub',FAILED:'fail',OTHER:'unk'};
-function dKeyM(ms){ return new Intl.DateTimeFormat('en-CA',{timeZone:TZM,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms)); }
-function hmM(ms){ return new Intl.DateTimeFormat('en-GB',{timeZone:TZM,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms)); }
+function dKeyM(ms){ return tfmt('en-CA',{timeZone:TZM,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms)); }
+function hmM(ms){ return tfmt('en-GB',{timeZone:TZM,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms)); }
 function dtM(ms){ return dKeyM(ms)+' '+hmM(ms)+' Bali'; }
 function addDays(key,n){ var t=Date.parse(key+'T00:00:00Z')+n*864e5; return new Date(t).toISOString().slice(0,10); }
 function weekStartOf(key){ var dow=new Date(key+'T00:00:00Z').getUTCDay(); return addDays(key,-((dow+6)%7)); }
@@ -4904,7 +4906,8 @@ vHome=function(v,d){
   var o=L.opps.filter(function(a){ return a.priority==='P1'&&!L.late(a); })[0]; if(o) push('case',afParts(o).title+' pozisyonu',afNext(o,d),function(){ openAF('opps',o.id); },o.id,(function(){ var x=afDeadline(o), n=x&&d.today?dayDiff(x,d.today):null; return n!==null&&n>=0&&n<=14?95-n*4:50; })(),'Kariyer');
   if(L.drafts.length) push('doc',L.drafts.length===1?afParts(L.drafts[0]).company+': hazır mesajı incele':L.drafts.length+(L.drafts.every(function(a){ return a.draft&&a.draft.attachment||afPrep(a); })?' CV ekli':'')+' hazır mesajı incele','Alıcıyı, metni ve CV ekini kontrol et; gönderim yalnız senin onayınla',one('drafts'),null,55,'Kariyer');
   if(L.follow.length) push('clock',L.follow.length===1?afParts(L.follow[0]).company+': takip mesajına karar ver':L.follow.length+' takip mesajı kararını bekliyor',L.follow.length===1?(L.follow[0].followUp?'Takip tarihi '+afDay(L.follow[0].followUp)+' · ':'')+(afIsDraft(L.follow[0])?'taslak hazır, gönderilmedi':'mesaj henüz hazır değil'):L.follow.slice(0,2).map(function(a){ return afParts(a).company; }).join(', ')+(L.follow.length>2?' ve '+(L.follow.length-2)+' kayıt daha':''),one('follow'),L.follow.length===1?L.follow[0].id:null,L.follow.some(function(a){ return a.group==='overdue'; })?72:60,'Kariyer');
-  (function(){ var seen={}; rk.miss.forEach(function(x){ seen[x.c.id]=1; }); var late=[]; bdsGroups(d.pimo||{}).forEach(function(g){ if(g.items.some(function(x){ return x.st==='late'&&!seen[(x.c||{}).id]; })) late.push(g); });
+  (function(){ var seen={}; rk.miss.forEach(function(x){ seen[x.c.id]=1; }); var late=[], own=[]; bdsGroups(d.pimo||{}).forEach(function(g){ var L=g.items.filter(function(x){ return x.st==='late'&&!seen[(x.c||{}).id]; }); if(L.length) (L.every(bByHand)?own:late).push(g); });
+    if(own.length) push('clock',own.length+' video elle yüklenmeyi bekliyor',own.slice(0,2).map(function(g){ return g.title+' · '+g.items.filter(function(x){ return x.st==='late'; }).map(function(x){ return x.plat; }).join(', '); }).join('; ')+' · saati geçti, yayın kaydı henüz yok',function(){ ui.bt='ozet'; go(BDS); },null,90,'Bright Discovery Studio');
     if(late.length) push('clock',late.length+' yayının saati geçti, doğrulanmadı',late.slice(0,2).map(function(g){ return g.title; }).join(', '),function(){ ui.bt='ozet'; go(BDS); },null,94,'Bright Discovery Studio'); })();
   if(!d.partial){ var al_=piAlerts(d), tr_=al_.some(function(a){ return a.key==='tracker'; }); al_.filter(function(a){ return !/^(unsched|missed):/.test(a.key)&&!(tr_&&/^health:.*tracker/i.test(a.key))&&(a.sev==='crit'||/^rev:/.test(a.key)); }).slice(0,3).forEach(function(a){ push('alert',a.title+(/^health:/.test(a.key)?': sorun var':''),/^(health|auto|tracker|pimo):?/.test(a.key)?a.impact:a.problem,function(){ piAlertsOpen(); },null,a.sev==='crit'?88:75,a.module); }); }
   piFinActions(d).filter(function(x){ return x.score>=66; }).slice(0,2).forEach(function(x){ push('chart',x.what,x.why,function(){ ui.ft='sum'; go('Economy & Markets'); },null,x.score,'Finans'); });
@@ -5016,6 +5019,12 @@ function bdsGroups(p){
     g.items.sort(function(a,b){ return (a.ms||9e15)-(b.ms||9e15)||PLAT_ORDER_.indexOf(a.plat)-PLAT_ORDER_.indexOf(b.plat); });
     var ts=g.items.map(function(x){ return x.ms; }).filter(function(t){ return t!==null; }); g.first=ts.length?Math.min.apply(null,ts):null; g.last=ts.length?Math.max.apply(null,ts):null; g.done=g.items.every(function(x){ return BDONE[x.st]; }); return g; });
 }
+/** The next publication that is really planned (booked or approved with a time), from the packages themselves; null = none. */
+function bNextSlot(p,now){ now=now||Date.now(); var t=null; bdsGroups(p).forEach(function(g){ g.items.forEach(function(x){ if((x.st==='sched'||x.st==='appr')&&x.ms!==null&&x.ms>now&&(t===null||x.ms<t)) t=x.ms; }); }); return t; }
+/** A late slot that is the owner's own upload (YouTube Studio by hand): nothing automatic was missed. */
+function bByHand(x){ var q=(((x.c||{}).pkg||{}).platforms||[]).filter(function(q){ return q.platform===x.plat; })[0]; return !!q&&provOf(q)==='Manual'; }
+/** Stories whose planned time has passed and wait for a new time from the owner. */
+function bSlotWaits(p){ var f=(p||{}).flow; return f&&!f.error?(f.items||[]).filter(function(x){ return x.wait&&x.wait.code==='NEW_SLOT'; }).length:0; }
 function bWhen(ms){ return ms===null?'Zaman belirlenmedi':afDay(new Date(ms).toISOString())+' · '+hmM(ms)+' WITA'; }
 function bGroupTag(items){ var n={}; items.forEach(function(x){ n[x.st]=(n[x.st]||0)+1; }); var k=Object.keys(n); if(k.length===1) return tg(BST[k[0]][0],BST[k[0]][1]);
   var bad=k.filter(function(s){ return BST[s][1]==='err'; })[0]||k.filter(function(s){ return BST[s][1]==='warn'; })[0]; return tg(k.map(function(s){ return n[s]+' '+BST[s][0].split(' · ')[0].toLocaleLowerCase('tr'); }).join(' · '),bad?BST[bad][1]:''); }
@@ -7034,7 +7043,7 @@ function opsFetch(){
 }
 function opsSv(t,a,kids){ var n=document.createElementNS('http://www.w3.org/2000/svg',t); for(var k in a||{}){ if(k==='text') n.textContent=a[k]; else n.setAttribute(k,a[k]); } (kids||[]).forEach(function(c){ n.appendChild(c); }); return n; }
 function opsBtn(n,label,fn){ n.setAttribute('tabindex','0'); n.setAttribute('role','button'); n.setAttribute('aria-label',label); n.addEventListener('click',fn); n.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fn(); } }); return n; }
-function opsWhen(v){ var t=opsMs(v); return t===null?'Bilinmiyor':new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Makassar'}).format(t)+' WITA'; }
+function opsWhen(v){ var t=opsMs(v); return t===null?'Bilinmiyor':tfmt('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Makassar'}).format(t)+' WITA'; }
 function opsAll(m){ return m.depts.reduce(function(o,d){ return o.concat(d.agents); },[]); }
 function opsSum(list){ var c={}; list.forEach(function(a){ c[a.status]=(c[a.status]||0)+1; }); return ['failed','blocked','running','scheduled','idle','unknown'].filter(function(k){ return c[k]; }).map(function(k){ return c[k]+' '+OPS_ST[k].toLocaleLowerCase('tr'); }).join(' · '); }
 var OPS_GLYPH={cloud:'M-9 5h17a5 5 0 0 0 0-10 8 8 0 0 0-14-1 6 6 0 0 0-3 11z',local:'M-9 -7h18v12h-18z M-12 9h24',hybrid:'M-10 1h13a4 4 0 0 0 0-8 6 6 0 0 0-11-1 5 5 0 0 0-2 9z M-3 9h13 M1 5v4',unknown:'M-4 -5a4.5 4.5 0 1 1 5 5q-1 .5-1 2.5 M0 7v.5'};
@@ -7573,19 +7582,19 @@ function bdsPipe(d){ var b=((d||{}).pimo||{}).bds||{}, pl=b.pipeline; return pl&
 /* Owner, 24 Dec 2026: the weekly plan has no approval of its own in PCC, so it is never counted or listed as a decision. The approvals are G1, cover, G2 and credit, per content; the plan itself stands on its tab. */
 function bdsQuotaText(pl){ if(!pl) return ''; var m=pl.quota.Metricool, rt=pl.quota.routing||{}, b=pl.quota.Buffer||{}; var parts=[]; if(rt.Buffer) parts.push('Buffer '+rt.Buffer+' yayın (kapasite doğrulanmadı)'); if(rt.YouTubeManual) parts.push('YouTube Studio manuel '+rt.YouTubeManual); parts.push(rt.Metricool?('Metricool '+rt.Metricool+' yayın'+(m.limit!=null?(' · kota '+m.used+'/'+m.limit+(m.stale?' (eski kayıt)':'')+(m.fits?'':' · sığmıyor')):' · kota doğrulanmadı')):'Metricool 0'); return parts.join(' · '); }
 function hxBds(d){
-  var p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', B=bdsState(d), R=ok?bRisks(p):{up:[],miss:[]}, o=d.outreach||{}, oo=o.state&&o.state!=='NONE'&&o.state!=='UNAVAILABLE', t=o.today||{}, F=p.freshness||{}, risk=R.up.length+R.miss.length, PL=bdsPipe(d), FW=ok&&p.flow&&!p.flow.error?p.flow.items||[]:null, FA=FW?bfCount(p,'ACTIVE'):0, FO=FW?bfCount(p,'OWNER'):0;
+  var p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', B=bdsState(d), R=ok?bRisks(p):{up:[],miss:[]}, o=d.outreach||{}, oo=o.state&&o.state!=='NONE'&&o.state!=='UNAVAILABLE', t=o.today||{}, F=p.freshness||{}, risk=R.up.length+R.miss.length, PL=bdsPipe(d), FW=ok&&p.flow&&!p.flow.error?p.flow.items||[]:null, FA=FW?bfCount(p,'ACTIVE'):0, FO=FW?bfCount(p,'OWNER'):0, NX=ok?bNextSlot(p):null, SW=ok?bSlotWaits(p):0;
   var st=function(title,val,sub,tone,fn){ return el('button',{type:'button',class:'hx-s'+(tone?' '+tone:''),onclick:fn},[el('span',{class:'sm',text:title}),el('b',{text:val}),el('span',{class:'sm',text:sub})]); };
   var gb=function(tab){ return function(){ ui.bt=tab; go(BDS_V); }; };
   return el('section',{class:'hx-c','aria-label':'Bright Discovery Studio'},[el('div',{class:'hx-hd'},[el('span',{class:'ico2','aria-hidden':'true'},[ic('film')]),el('b',{text:'Bright Discovery Studio'})]),el('div',{class:'hx-bds'},[
-    st('İçerik onayı',ok?String(B.total):'—',ok?(B.total?'karar bekliyor':'bekleyen karar yok'):'veri okunamadı',ok&&B.total?'warn':'',gb('ozet')),
-    st('Yayın',ok?(F.nextScheduled?fmtTs(F.nextScheduled):'planlı yok'):'—',ok?(risk?risk+' yayın risk altında':'sıradaki yayın'):'veri okunamadı',risk?'warn':'',gb('plan')),
+    st('İçerik onayı',ok?String(B.total):'—',ok?(B.total?'karar bekliyor':SW?'onay yok · '+SW+' yeni saat kararı':'bekleyen karar yok'):'veri okunamadı',ok&&(B.total||SW)?'warn':'',gb('ozet')),
+    st('Yayın',ok?(NX?fmtTs(new Date(NX).toISOString()):F.nextScheduled?fmtTs(F.nextScheduled):'planlı yok'):'—',ok?(risk?risk+' yayın risk altında':'sıradaki yayın'):'veri okunamadı',risk?'warn':'',gb('plan')),
     st('Outreach · bugün',oo?(t.sent||0)+' / '+(t.planned||0):'—',oo?'gönderilen / planlı':'veri okunamadı',oo&&((t.failed||0)+(t.bounced||0))?'err':'',gb('out')),
     st('Üretim',FW?FW.length+' açık iş':'—',FW?(FA?FA+' tanesi üretiliyor':FO?FO+' tanesi kararını bekliyor':'şu an üretim yok'):'veri okunamadı','',gb('hat'))].concat(PL&&PL.derivedBlocks?[el('div',{class:'hx-e',role:'status',text:PL.derivedBlocks+' içeriğin üretimi başlamadı.'})]:[]))]);
 }
 /* the fixed way into every module: name and at most one short state, never a technical text */
 function hxTop(d){
-  var B=d.dpo?careerBrief(d):null, p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', n=ok?bdsState(d).total:0;
-  return el('nav',{class:'hx-top','aria-label':'Modüller'},[['case','Kariyer',B?B.ready+' hazır · '+B.newReplies+' yanıt':d.partial?'yükleniyor':'okunamadı',CAREER_V],['film','Bright Discovery Studio',ok?(n?n+' karar bekliyor':'bekleyen karar yok'):d.partial?'yükleniyor':'okunamadı',BDS_V],['chart','Finans','Özet ve izleme','Economy & Markets'],['doc','Haberler','Sana özel akış','World News & Breaking News'],['send','Uçuş radarı','Fiyat ve fırsat',FL_V]].map(function(m){
+  var B=d.dpo?careerBrief(d):null, p=d.pimo||{}, ok=p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE', n=ok?bdsState(d).total:0, sw=ok?bSlotWaits(p):0;
+  return el('nav',{class:'hx-top','aria-label':'Modüller'},[['case','Kariyer',B?B.ready+' hazır · '+B.newReplies+' yanıt':d.partial?'yükleniyor':'okunamadı',CAREER_V],['film','Bright Discovery Studio',ok?(n?n+' karar bekliyor':sw?sw+' yeni saat kararı':'bekleyen karar yok'):d.partial?'yükleniyor':'okunamadı',BDS_V],['chart','Finans','Özet ve izleme','Economy & Markets'],['doc','Haberler','Sana özel akış','World News & Breaking News'],['send','Uçuş radarı','Fiyat ve fırsat',FL_V]].map(function(m){
     return el('button',{type:'button',class:'hx-tb','data-top':m[1],'aria-label':m[1]+': '+m[2],onclick:function(){ go(m[3]); }},[el('span',{class:'ico2','aria-hidden':'true'},[ic(m[0])]),el('span',{class:'g'},[el('b',{text:m[1]}),el('b',{class:'nar','aria-hidden':'true',text:m[0]==='film'?'BDS':m[1]}),el('span',{class:'sm',text:m[2]})])]); }));
 }
 /* one ranked row: the module stands as a small tag, not inside the sentence */

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="holo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1095,6 +1095,321 @@ textarea.cwsfull{max-height:none!important;overflow:hidden!important;resize:none
  #careerinbox .cisplit .cihead,#careerinbox .cisplit .cirowc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 118px minmax(88px,auto)}#careerinbox .cisplit .cic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .stu .bt-wl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
+/* HOLO-CSS-BEGIN  PCC design system "B - Holo" (design direction chosen by the owner; docs/HOLO.md). A presentation layer: every rule stands under html[data-ui="holo"] or on an h- class that only this layer draws, so the classic look returns by one switch.
+   Ported from the original interactive prototype (design/ui-ux-2026/b.html): same grid, sizes, cut corners, light and type. */
+html:not([data-ui="holo"]) :is(#ho-dock,.h-only,.h-tabs,.h-comp,.ho-bar,.ho-ov){display:none!important}
+html[data-ui="holo"]{--ho-rgb:56,213,255;--ho-el:63,123,255;--ac:rgb(var(--ho-rgb));--el:rgb(var(--ho-el));--ln:#133a63;--ln2:#1f5c96;--tx:#e4f3ff;--mu:#8fb1d0;--wa:#f3bd62;--er:#ff7a88;--h-ok:#46d6a0;--pw:290px;--row:44px;
+ --mo-canvas:#020813;--mo-side:#041126;--mo-surface:#06142a;--mo-raised:#0a2145;--mo-border:#133a63;--mo-cyan:var(--ac);--mo-cyan2:#7fe3ff;--mo-text:var(--tx);--mo-muted:var(--mu);--mo-ok:var(--h-ok);--mo-warn:var(--wa);--mo-err:var(--er);--hair:#10305a;--well:rgba(8,32,64,.6);
+ --mo-glass:linear-gradient(160deg,rgba(18,62,112,.5),rgba(5,20,44,.72));--mo-glass-hi:linear-gradient(160deg,rgba(22,74,132,.55),rgba(6,24,52,.8));--mo-shadow:none;--r:2px;--radius-card:2px;--radius-control:2px;
+ --h-num:"Chakra Petch",Saira,"Bahnschrift","DIN Alternate","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;--h-txt:Saira,"Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+ --h-cut9:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+html[data-ui="holo"][data-panel="dar"]{--pw:246px}html[data-ui="holo"][data-panel="genis"]{--pw:336px}
+html[data-ui="holo"][data-density="kompakt"]{--row:36px}html[data-ui="holo"][data-density="genis"]{--row:54px}
+html[data-ui="holo"][data-accent="mavi"]{--ho-rgb:104,162,255;--ho-el:88,96,255;--mo-cyan2:#a9caff}
+html[data-ui="holo"][data-accent="menekse"]{--ho-rgb:178,148,255;--ho-el:124,92,255;--mo-cyan2:#d3c2ff}
+html[data-ui="holo"][data-accent="yesil"]{--ho-rgb:74,226,178;--ho-el:32,168,150;--mo-cyan2:#a2f3d6}
+html[data-ui="holo"][data-accent="amber"]{--ho-rgb:255,188,92;--ho-el:226,126,52;--mo-cyan2:#ffdba6}
+/* ground: deep navy, light in the middle, the grid floor */
+html[data-ui="holo"]{background:var(--mo-canvas)}html[data-ui="holo"] body{background:none;color:var(--tx);font-family:var(--h-txt);overflow-x:clip}
+html[data-ui="holo"] body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(70% 60% at 50% 46%,#0a2a55 0,#04122a 48%,#020813 100%)}
+html[data-ui="holo"] body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:-6vh;height:44vh;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(var(--ho-rgb),.13) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(var(--ho-rgb),.13) 0 1px,transparent 1px 44px);transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+html[data-ui="holo"][data-fx="yogun"] body::after{filter:brightness(1.9)}html[data-ui="holo"][data-fx="kapali"] body::after{display:none}
+html[data-ui="holo"] .main::before,html[data-ui="holo"] .main::after{display:none}
+html[data-ui="holo"] :is(button,input,select,textarea){font-family:inherit}
+html[data-ui="holo"] :is(h1,h2,h3,h4,.num,.hx-n,.hx-s b,.kx .v,.cwf1 b,.brand,.cwth,.cihead){font-family:var(--h-num);font-weight:500;font-variant-numeric:tabular-nums}
+html[data-ui="holo"] :focus-visible{outline:2px solid var(--ac)!important;outline-offset:2px}
+/* the old side menu is a drawer on every width; it opens from the mark */
+html[data-ui="holo"] .side{position:fixed;left:0;top:0;bottom:0;height:100vh;height:100dvh;z-index:70;width:min(300px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .18s ease-out,visibility 0s linear .18s;background:linear-gradient(180deg,#0a2650,#04122a);border-right:1px solid var(--ln2);box-shadow:none}
+html[data-ui="holo"] .side.open{transform:none;visibility:visible;transition:transform .18s ease-out,visibility 0s}
+html[data-ui="holo"] #navbg:not([hidden]){display:block;position:fixed;inset:0;background:rgba(1,6,16,.72);z-index:65}
+html[data-ui="holo"] .side-out{display:block}
+html[data-ui="holo"] .side .brand{border-bottom:1px solid rgba(var(--ho-rgb),.2);color:#d6efff}
+html[data-ui="holo"] .side .nav{border:0;border-radius:0;color:#a9c8e4;min-height:42px}html[data-ui="holo"] .side .nav:hover{background:rgba(var(--ho-rgb),.1);color:#fff}
+html[data-ui="holo"] .side .nav.active{background:linear-gradient(106deg,rgba(var(--ho-rgb),.3) 0 calc(100% - 14px),transparent calc(100% - 13.5px));box-shadow:inset 3px 0 0 var(--ac);font-weight:500}
+html[data-ui="holo"] .side .sysbox{border-radius:2px;border-color:var(--ln2);background:rgba(8,32,64,.6);box-shadow:none}
+html[data-ui="holo"] .main{margin-left:0;min-width:0}
+/* top: mark and date, the module name in the middle, signals */
+html[data-ui="holo"] .top{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;max-width:none;padding:12px 22px 0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;flex-wrap:nowrap}
+html[data-ui="holo"] .top .menu{display:flex!important;align-items:center;gap:14px;min-height:40px;padding:0 4px;margin:0 auto 0 0;background:none;border:0;color:var(--tx);font-size:0;cursor:pointer;order:0}
+.menu .h-only svg{width:34px;height:34px;display:block}.h-date{font:500 17px var(--h-num);white-space:nowrap}
+html[data-ui="holo"] .top .htx{position:absolute;left:50%;top:12px;height:40px;transform:translateX(-50%);display:grid;place-items:center;max-width:44vw;flex:none}
+html[data-ui="holo"] .top .htx h1{font-size:21px;line-height:1.2;font-weight:500;text-align:center;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html[data-ui="holo"] .top :is(#hsub,.hico,.hchips,.ava,.fresh,.who,#logout){display:none!important}
+html[data-ui="holo"] .top :is(.btn,.h-sig){display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:36px;height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:0;clip-path:var(--h-cut9);background:rgba(8,32,64,.6);color:var(--tx);white-space:nowrap;font-size:14px;cursor:pointer;order:2}
+html[data-ui="holo"] .top :is(.btn,.h-sig):hover{background:rgba(var(--ho-rgb),.16);border-color:var(--ln2)}
+html[data-ui="holo"] .top .btn[hidden]{display:none}.h-sig svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html[data-ui="holo"] .top .h-sig.err{color:var(--er)}html[data-ui="holo"] .top .h-sig.warn{color:var(--wa)}html[data-ui="holo"] .top #ho-al{order:1}
+/* slanted sections */
+html[data-ui="holo"] .content{display:block;max-width:none;padding:0 0 122px!important}
+html[data-ui="holo"] body:not(.nobar) .content{padding-bottom:calc(var(--cmdh) + 130px)!important}
+.h-tabs{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px 4px;position:relative}
+.h-tabs .h-row{display:flex;gap:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+html[data-ui="holo"] .h-tabs :is(.aft,.wtabs,.subnav,.bttabs,.cws){display:flex;gap:3px;width:auto;max-width:100%;margin:0;padding:0 8px;background:none;border:0;border-radius:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+html[data-ui="holo"] .h-tabs .aft>button,html[data-ui="holo"] .h-seg>button{position:relative;z-index:0;flex:none;min-height:36px;padding:0 17px;background:none!important;border:0;border-radius:0;box-shadow:none!important;color:#a9c8e4;font-size:14px;font-weight:400;white-space:nowrap;cursor:pointer}
+html[data-ui="holo"] :is(.h-tabs .aft,.h-seg)>button::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(12,46,88,.55);transform:skewX(-16deg);border-bottom:2px solid transparent}
+html[data-ui="holo"] :is(.h-tabs .aft,.h-seg)>button::after{display:none}
+html[data-ui="holo"] :is(.h-tabs .aft,.h-seg)>button:is([aria-selected=true],[aria-pressed=true]){color:#fff}
+html[data-ui="holo"] :is(.h-tabs .aft,.h-seg)>button:is([aria-selected=true],[aria-pressed=true])::before{background:rgba(var(--ho-rgb),.2);border-color:var(--ac)}
+html[data-ui="holo"] :is(.h-tabs .aft,.h-seg)>button:hover{color:#fff}
+html[data-ui="holo"] .h-tabs .h-lo>button{min-height:32px;font-size:13px;padding:0 14px}.h-seg{display:flex;gap:3px;flex-wrap:wrap}
+.h-vw{display:flex;gap:0}#ho-vw{order:1;margin-right:2px}html[data-ui="holo"] .h-vw button{width:40px;height:36px;display:grid;place-items:center;background:rgba(8,32,64,.6);border:1px solid var(--ln);color:var(--mu);cursor:pointer;padding:0}html[data-ui="holo"] .h-vw button+button{border-left:0}html[data-ui="holo"] .h-vw button[aria-pressed=true]{color:var(--ac);background:rgba(var(--ho-rgb),.18)}.h-vw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+/* dock */
+#ho-dock{display:none}html[data-ui="holo"] body.authed #ho-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:7px 26px;background:#04122a;border:1px solid var(--ln2);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 100%,0 100%);z-index:30;max-width:100vw;overflow-x:auto;scrollbar-width:none}
+#ho-dock button{position:relative;flex:none;width:70px;height:56px;display:grid;place-items:center;align-content:center;gap:3px;padding:0;border:0;background:none;color:var(--mu);font-size:12px;cursor:pointer}#ho-dock button:hover{color:#fff}#ho-dock .on{color:var(--ac)}#ho-dock .on::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--ac);box-shadow:0 0 12px 2px var(--ac)}
+#ho-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#ho-dock i{position:absolute;top:2px;right:10px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--wa);color:#1c1302;font:600 11px/17px var(--h-txt);text-align:center}#ho-dock i.err{background:var(--er)}#ho-dock .h-mb{display:none}
+html[data-ui="holo"] body.dlg-open #ho-dock{visibility:hidden}
+html[data-ui="holo"] #tabbar{display:none!important}
+html[data-ui="holo"] .cmdbar{left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100vw - 32px));bottom:96px;background:linear-gradient(160deg,#0c2f5c,#051630);border:0;border-top:2px solid var(--ac);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-ui="holo"] .toast{bottom:104px}
+/* composition */
+.h-comp{color:var(--tx);font-size:14px;line-height:1.5}
+.h-hud{display:grid;grid-template-columns:var(--pw) minmax(0,1fr) var(--pw);gap:22px;padding:12px 22px;align-items:center}.h-hud.top0{align-items:start}
+.h-hud.two{grid-template-columns:minmax(0,1fr) minmax(var(--pw),36%)}.h-hud.ls{grid-template-columns:minmax(200px,30%) minmax(0,1fr)}.h-hud.one{grid-template-columns:minmax(0,980px);justify-content:center;align-items:start}.h-hud.wide{grid-template-columns:minmax(0,1240px);justify-content:center;align-items:start}
+.h-hud>*{min-width:0}.h-hud:not(.top0):not(.one):not(.wide)>*{align-self:start;min-height:calc(100dvh - var(--hhh,238px));display:flex;flex-direction:column;justify-content:center}.h-tabs:has(.h-lo)~*{--hhh:276px;--sth:350px}
+.h-pn{position:relative;background:linear-gradient(160deg,rgba(18,62,112,.5),rgba(5,20,44,.72));padding:15px 16px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));border-left:2px solid var(--ac)}.h-pn+.h-pn{margin-top:14px}
+.h-pn.r{border-left:0;border-right:2px solid var(--ac);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.h-pn>h2{font:500 15px/1.4 var(--h-num);color:#aee9ff;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}.h-pn>h2 button{color:var(--ac);font-size:13px;background:none;border:0;padding:0 2px;cursor:pointer;white-space:nowrap}
+.h-pn.sc>.h-in{max-height:max(330px,calc(100dvh - 330px));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ln2) transparent;margin-right:-8px;padding-right:8px}
+html[data-fx="yogun"] .h-hud:not(.two):not(.one):not(.ls):not(.wide):not(.flat)>:first-child{transform:perspective(900px) rotateY(9deg)}html[data-fx="yogun"] .h-hud:not(.two):not(.one):not(.ls):not(.wide):not(.flat)>:last-child{transform:perspective(900px) rotateY(-9deg)}
+.h-ro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 0;border:0;border-top:1px solid rgba(var(--ho-rgb),.16);min-height:var(--row);background:none;color:inherit;text-align:left;font-size:14px}.h-ro:first-child{border-top:0}h2+.h-ro{border-top:0}
+.h-ro b{font-weight:500;display:block;overflow-wrap:anywhere}.h-ro small{display:block;color:var(--mu);font-size:13px;overflow-wrap:anywhere}button.h-ro{cursor:pointer}button.h-ro:hover b{color:var(--ac)}.h-ro .num{font:500 17px var(--h-num);text-align:right}.h-ro.on b{color:var(--ac)}.h-ro.k{grid-template-columns:26px minmax(0,1fr) auto}.h-rk{font:600 16px var(--h-num);color:var(--ac)}
+.h-ok{color:var(--h-ok)}.h-warn{color:var(--wa)}.h-err{color:var(--er)}.h-info{color:var(--ac)}.h-mute{color:var(--mu)}.h-mu{color:var(--mu)}
+.h-tag{font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-style:normal}.h-tag::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+.h-t20{font:500 20px/1.3 var(--h-num);display:block;margin:0}.h-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.h-note{line-height:1.55;padding:11px 14px;background:rgba(var(--ho-rgb),.09);margin:10px 0 0}.h-fut{color:#c5dcf2;border:1px dashed var(--ln2);padding:9px 14px;margin:12px 22px 0;text-align:center}
+html[data-ui="holo"] :is(.h-btn,.h-comp .btn,.h-rest .btn,.content .btn){min-height:40px;padding:0 16px;background:rgba(var(--ho-rgb),.13);border:1px solid var(--ln2);border-radius:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;clip-path:var(--h-cut9);font-weight:500;font-size:14px;color:var(--tx);box-shadow:none;cursor:pointer;text-decoration:none}
+html[data-ui="holo"] :is(.h-btn,.content .btn):hover{background:rgba(var(--ho-rgb),.28);border-color:var(--ln2)}
+html[data-ui="holo"] :is(.h-btn.p,.content .btn.primary){background:var(--ac)!important;color:#021019!important;border-color:var(--ac)!important;font-weight:600}html[data-ui="holo"] :is(.h-btn.p,.content .btn.primary):hover{background:var(--ac);filter:brightness(1.12)}
+html[data-ui="holo"] .content .btn.sm{min-height:34px;padding:0 12px;font-size:13px}html[data-ui="holo"] .content .btn:disabled{opacity:.5;cursor:default}html[data-ui="holo"] .content .btn[hidden]{display:none}
+html[data-ui="holo"] .content .btn:focus-visible{clip-path:none}
+/* stage */
+.h-st{position:relative;width:min(100%,calc(100dvh - var(--sth,306px)));min-width:min(100%,430px);aspect-ratio:1;margin:auto}.h-st>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.h-st .l{position:absolute;transform:translate(-50%,-50%);z-index:2}.h-st .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:1;white-space:nowrap}.h-st .c p{margin:0}
+.h-big{font:500 46px/1 var(--h-num)}.h-mid{font:500 28px/1.1 var(--h-num)}
+.h-lb{font-size:13px;line-height:1.25;text-align:center;white-space:nowrap;padding:4px 7px;background:rgba(2,12,28,.72);border:0;color:var(--tx)}button.h-lb{cursor:pointer}button.h-lb:hover{background:rgba(var(--ho-rgb),.2)}.h-lb.bare{background:none}
+.h-nd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#05152c;border:2px solid currentColor;font:600 13px/1 var(--h-num);box-shadow:0 0 16px -2px currentColor;padding:0;cursor:pointer}.h-nd:hover,.h-nd.on{background:currentColor}.h-nd.on>span,.h-nd:hover>span{color:#03101f}.h-nd::before{content:"";position:absolute;inset:-9px}
+.h-pip{width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;border:0;padding:0}button.h-pip{cursor:pointer}button.h-pip::before{content:"";position:absolute;inset:-12px}.h-pip.h-err{animation:h-pu 1.8s 6}@keyframes h-pu{50%{box-shadow:0 0 0 8px transparent,0 0 22px 6px currentColor}}
+.h-sweep{position:absolute;inset:7%;border-radius:50%;background:conic-gradient(from 90deg,transparent 300deg,rgba(var(--ho-rgb),.3));pointer-events:none}html[data-fx="yogun"] .h-sweep{animation:h-sp 9s linear infinite}@keyframes h-sp{to{transform:rotate(1turn)}}
+/* cover showcase */
+.h-car{position:relative;height:min(52vh,430px);min-height:330px;perspective:1100px;overflow:hidden}.h-car>button{position:absolute;left:50%;top:50%;width:min(196px,44vw);aspect-ratio:3/4;transform:translate(-50%,-50%) translateX(calc(var(--o)*92%)) rotateY(calc(var(--o)*-34deg)) scale(calc(1 - var(--a)*.13));opacity:calc(1 - var(--a)*.24);z-index:calc(9 - var(--a));transition:.35s;padding:0;border:0;background:#071a35;color:var(--mu);cursor:pointer;overflow:hidden}
+.h-car>button :is(img,.nth,.cv,.bt-cov,.bv-pic){width:100%!important;height:100%!important;max-width:none;object-fit:cover;border:0;border-radius:0;margin:0}.h-car .on{box-shadow:0 0 0 1px var(--ac),0 0 60px -8px var(--ac)}.h-car>svg{position:absolute;left:50%;top:50%;width:min(420px,96vw);transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.h-nocov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:14px;text-align:center;font-size:13px;line-height:1.35;background:repeating-linear-gradient(135deg,rgba(var(--ho-rgb),.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,#0b2b55,#051428)}.h-nocov b{color:var(--tx);font:500 15px/1.25 var(--h-num);overflow-wrap:anywhere}
+.h-stg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}.h-stg i{height:5px;background:var(--ln);font-style:normal}.h-stg .d{background:var(--el)}.h-stg .w{background:var(--ac);box-shadow:0 0 12px var(--ac)}.h-stg .h{background:var(--wa);box-shadow:0 0 12px var(--wa)}.h-stg .x{background:var(--er);box-shadow:0 0 12px var(--er)}
+.h-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;min-height:330px}.h-wk>div{display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;padding:10px 6px;background:linear-gradient(transparent,rgba(var(--ho-rgb),.09));border-bottom:2px solid var(--ln2)}.h-wk .td{background:linear-gradient(transparent,rgba(var(--ho-rgb),.28));border-color:var(--ac)}.h-wk h3{text-align:center;font-size:14px;color:var(--mu);margin:10px 0 0}.h-wk h3 b{display:block;font-size:24px;color:var(--tx);font-weight:500}
+.h-ev{width:100%;padding:9px;background:rgba(6,26,56,.95);border:0;border-top:3px solid currentColor;margin-top:7px;box-shadow:0 -10px 26px -14px currentColor;text-align:left;cursor:pointer;font-size:14px}.h-ev b{display:block;color:var(--tx);font-weight:500;line-height:1.25;margin:3px 0;overflow-wrap:anywhere}.h-ev small{display:block;color:var(--mu);font-size:12.5px}.h-ev .h-tag{font-size:12.5px;white-space:normal}
+.h-sky{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:26px}.h-sky>*{flex:1;min-width:0;height:calc(var(--v)*1%);background:linear-gradient(var(--c,var(--el)),rgba(var(--ho-el),.08));border:0;border-top:2px solid var(--c,var(--ac));position:relative;padding:0;color:var(--tx)}.h-sky button{cursor:pointer}.h-sky button:hover{filter:brightness(1.5)}.h-sky .lo{--c:var(--h-ok)}.h-sky .in{--c:var(--wa)}.h-sky .no{--c:var(--ln)}.h-sky b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 13px var(--h-num);white-space:nowrap}
+.h-px{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;padding-top:6px}
+.h-lay{position:relative;height:min(46vh,380px);perspective:1000px}.h-lay .plot{position:absolute;inset:0 0 40px;transform:translate(calc(var(--z)*30px),calc(var(--z)*-30px)) scale(calc(1 - var(--z)*.07));opacity:calc(1 - var(--z)*.32)}.h-lay svg{display:block;width:100%;height:100%;overflow:visible}
+.h-gau{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.h-gau button{position:relative;padding:8px;text-align:center;background:rgba(8,32,64,.5);border:0;color:var(--tx);cursor:pointer}.h-gau button:hover{background:rgba(var(--ho-rgb),.12)}.h-gau .on{background:rgba(var(--ho-rgb),.18)}.h-gau svg{width:92px;margin:auto;display:block}.h-gau .num{display:block;margin-top:-26px;font:500 16px var(--h-num)}.h-gau span{font-size:13px;color:var(--mu)}
+.h-sl>*{display:grid;grid-template-columns:44px minmax(0,1.5fr) minmax(0,1.2fr) auto;gap:14px;align-items:center;width:100%;min-height:calc(var(--row) + 18px);padding:8px 18px 8px 10px;margin:0 0 7px;border:0;background:linear-gradient(90deg,rgba(18,62,112,.62),rgba(5,20,44,.4));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);color:inherit;text-align:left;font-size:14px}.h-sl button{cursor:pointer}.h-sl button:hover,.h-sl .on{background:linear-gradient(90deg,rgba(var(--ho-rgb),.3),rgba(5,20,44,.5))}.h-sl b{font-weight:500;display:block}.h-sl small{color:var(--mu);font-size:13px;display:block}.h-sl .e{text-align:right}.h-sl svg{color:var(--ac);width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}
+.h-let{background:linear-gradient(170deg,rgba(24,78,136,.5),rgba(6,24,50,.88));border:1px solid var(--ln2);padding:18px 22px}
+@media(min-width:861px){.h-let{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}}
+.h-gt{position:relative;width:230px;max-width:100%;aspect-ratio:1;margin:0 auto}.h-gt>svg{width:100%;display:block}.h-gt>.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;display:grid;place-items:center;text-align:center}
+.h-tgl{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-bottom:1px solid var(--ln)}
+/* everything a picture does not show: whole, one press away */
+.h-rest{margin:18px 22px 0;border-top:1px solid var(--ln)}.h-rest>summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;color:#aee9ff;font:500 15px var(--h-num);list-style:none}.h-rest>summary::-webkit-details-marker{display:none}.h-rest>summary::before{content:"";width:8px;height:8px;border:solid var(--ac);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}.h-rest[open]>summary::before{transform:rotate(45deg)}
+.h-rest>.h-in{padding:6px 0 18px}.h-full{padding:12px 22px}.h-full>*{max-width:1480px;margin-inline:auto}
+.h-keep{padding:8px 22px 0}
+html[data-ui="holo"] .af.h-root{padding:0;margin:0;max-width:none;background:none;border-radius:0;display:block}
+@media(max-width:1120px){.h-hud{--pw:236px;gap:14px;padding:12px}#ho-dock button{width:60px}}
+@media(max-width:860px){
+.h-hud,.h-hud.two,.h-hud.one,.h-hud.ls,.h-hud.wide{grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:14px}.h-hud:not(.keep)>.mid1{order:-1}.h-hud:not(.top0):not(.one):not(.wide)>*{min-height:0;display:block}.h-hud.ls .h-st{width:170px}.h-hud.ls .h-st .h-big{font-size:30px}.h-st{width:min(100%,460px);min-width:0}
+html[data-ui="holo"] .top{padding:10px 12px 0;min-height:50px;padding-top:calc(10px + env(safe-area-inset-top))}html[data-ui="holo"] .top .htx{position:static;transform:none;flex:1;min-width:0;max-width:none;order:1}html[data-ui="holo"] .top .htx h1{font-size:17px}html[data-ui="holo"] .top .menu{margin:0;min-width:44px;min-height:44px}.h-date{display:none}html[data-ui="holo"] .top :is(#ho-al,#refresh,#ho-set){display:none}html[data-ui="holo"] .top :is(.btn,.h-sig){min-height:44px;height:44px}
+.h-tabs{align-items:stretch;padding:10px 0 2px}html[data-ui="holo"] .h-tabs .aft,.h-tabs .h-row{padding:0 12px}html[data-ui="holo"] .h-tabs .aft>button,html[data-ui="holo"] .h-seg>button{min-height:44px}.h-vw{align-self:flex-end;margin:4px 12px 0}html[data-ui="holo"] .h-vw button{width:46px;height:44px}
+html[data-ui="holo"]{--tbh:66px}html[data-ui="holo"] body.authed #ho-dock{left:0;right:0;bottom:0;transform:none;clip-path:none;border-width:1px 0 0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));z-index:60}#ho-dock button{width:64px}#ho-dock .h-mb{display:grid}
+html[data-ui="holo"] .content{padding:0 0 calc(var(--tbh) + env(safe-area-inset-bottom) + 34px)!important}html[data-ui="holo"] body:not(.nobar) .content{padding-bottom:calc(var(--tbh) + var(--cmdh) + env(safe-area-inset-bottom) + 34px)!important}html[data-ui="holo"] .cmdbar{left:0;right:0;width:auto;transform:none;bottom:calc(var(--tbh) + env(safe-area-inset-bottom))}html[data-ui="holo"] .toast{bottom:calc(var(--tbh) + env(safe-area-inset-bottom) + 14px)}
+.h-lb.o{display:none}.h-big{font-size:36px}.h-wk{grid-template-columns:minmax(0,1fr);min-height:0}.h-wk>div{min-height:0;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:start}.h-wk h3{grid-row:1/9;margin:0;order:-1}.h-wk .h-ev{grid-column:2;margin:0}.h-wk>div:not(:has(.h-ev)){display:none}
+.h-sl>*{grid-template-columns:34px minmax(0,1fr) auto}.h-sl .mm{display:none}.h-sky{gap:2px}.h-sky b{font-size:12px}.h-let{padding:14px}.h-lay{height:280px}.h-lay .plot{transform:translate(calc(var(--z)*12px),calc(var(--z)*-18px)) scale(calc(1 - var(--z)*.06))}
+.h-car>button{width:150px}.h-car{min-height:300px;height:300px}.h-car>svg{width:290px}.h-rest,.h-fut{margin-inline:12px}.h-full,.h-keep{padding-inline:12px}.h-ro{min-height:max(44px,var(--row))}.h-pn.sc>.h-in{max-height:340px}
+}
+@media(prefers-reduced-motion:reduce){html[data-ui="holo"] :is(.h-sweep,.h-pip){animation:none!important}.h-car>button{transition:none}}html[data-motion="reduce"] :is(.h-sweep,.h-pip){animation:none!important}html[data-fx="kapali"] :is(.h-sweep,.h-pip,.h-car>button){animation:none!important;transition:none!important}html[data-fx="kapali"] .h-sweep{display:none}
+@media(forced-colors:active){html[data-ui="holo"] body::before,html[data-ui="holo"] body::after{display:none}}
+/* --- the parts that are drawn by the modules themselves, in the same language --- */
+/* panels: accent edge, painted corner brackets, no shadow */
+html[data-ui="holo"] :is(.card,.afc,.px,.hx-c,.panel,.ops-panel,.afold,.mo-panel){border:1px solid var(--mo-border);border-radius:3px;box-shadow:none;background:var(--ho-bra) top right/14px 1px no-repeat,var(--ho-bra) top right/1px 14px no-repeat,var(--ho-bra) bottom left/14px 1px no-repeat,var(--ho-bra) bottom left/1px 14px no-repeat,var(--mo-glass)}
+html[data-ui="holo"] :is(button.afc,.af .afr,.afr,.hx-tb,.hx-s,.kx,.mo-kpi,.cwf1,.pi-row){border-radius:2px;box-shadow:none}
+html[data-ui="holo"] :is(button.afc,.af button.afc,.af .afr,.afr,.hx-tb,.hx-s,button.kx,.cwf1):hover{border-color:rgba(var(--ho-rgb),.7);box-shadow:none;background-color:rgba(var(--ho-rgb),.08)}
+html[data-ui="holo"] :is(.afr.on,.afc.on,#careerinbox .cirowc.on){background:linear-gradient(90deg,rgba(var(--ho-rgb),.26),rgba(5,20,44,.5));border-color:rgba(var(--ho-rgb),.7)}
+html[data-ui="holo"] :is(.ico2,.af .ico2,.hx .ico2,.tile){border-radius:2px;background:rgba(var(--ho-rgb),.12);color:rgb(var(--ho-rgb));border:1px solid rgba(var(--ho-rgb),.28);box-shadow:none}
+html[data-ui="holo"] .tile.ok{color:var(--mo-ok)}html[data-ui="holo"] .tile.warn{color:var(--mo-warn)}html[data-ui="holo"] .tile.err{color:var(--mo-err)}
+html[data-ui="holo"] :is(.af .g4>.afc.ct>.ico2,.mo-ki){border-radius:2px}
+html[data-ui="holo"] :is(.tg,.pill,.mo-badge){border-radius:2px}
+html[data-ui="holo"] :is(.hx-n,.cwk1 .num,.pi-stats b){color:rgb(var(--ho-rgb));font-weight:500}
+html[data-ui="holo"] :is(input,select,textarea){border-radius:2px;background-color:rgba(4,20,46,.9);border-color:rgba(var(--ho-rgb),.3)}
+/* tabs: slanted, painted */
+html[data-ui="holo"] :is(.aft,.wtabs,.subnav,.bttabs){background:none;border:0;border-radius:0;gap:4px;border-bottom:1px solid rgba(var(--ho-rgb),.2);padding:0}
+html[data-ui="holo"] :is(.cichip,.chip,.hx-t,.vsw){border-radius:2px}
+html[data-ui="holo"] :is(.cichip.on,.chip[aria-pressed=true]){background:rgba(var(--ho-rgb),.24);border-color:rgb(var(--ho-rgb));color:#fff}
+html[data-ui="holo"] :is(.cwth,.cihead){color:#86a9c9;border-bottom:1px solid rgba(var(--ho-rgb),.24)}
+/* lists: solid rows, no transition, off-screen rows are not laid out */
+html[data-ui="holo"] #careerinbox .cirowc{background:rgba(7,28,58,.55);border:0;border-bottom:1px solid rgba(var(--ho-rgb),.13);border-radius:0;box-shadow:none;transition:none}
+html[data-ui="holo"] #careerinbox .cirowc:hover{background:rgba(var(--ho-rgb),.1)}
+html[data-ui="holo"] #careerinbox .cirowc[data-tier="A"]{box-shadow:inset 3px 0 0 var(--mo-ok)}html[data-ui="holo"] #careerinbox .cirowc[data-tier="B"]{box-shadow:inset 3px 0 0 rgb(var(--ho-rgb))}html[data-ui="holo"] #careerinbox .cirowc[data-tier="C"]{box-shadow:inset 3px 0 0 rgba(var(--ho-rgb),.35)}
+html[data-ui="holo"] #careerinbox .cirowc:not(.on){content-visibility:auto;contain-intrinsic-size:auto 52px}
+html[data-ui="holo"] .afstack>button.afc{content-visibility:auto;contain-intrinsic-size:auto 120px}
+html[data-ui="holo"] .afstack{gap:var(--ho-gap)}
+html[data-ui="holo"] .dt th{color:#86a9c9;border-color:rgba(var(--ho-rgb),.24)}html[data-ui="holo"] .dt td{border-color:rgba(var(--ho-rgb),.12)}html[data-ui="holo"] .dt tr:hover td{background:rgba(var(--ho-rgb),.07)}
+html[data-ui="holo"] :is(.toast,.tst){border-radius:2px}
+html[data-ui="holo"] .login .box{border-radius:3px}
+html[data-ui="holo"] #moresheet{background:linear-gradient(180deg,#0a2650,#04122a);border-radius:3px 3px 0 0;border-color:rgba(var(--ho-rgb),.3)}
+html[data-ui="holo"] .ops-stage{border-radius:3px;border-color:rgba(var(--ho-rgb),.25);background:radial-gradient(90% 80% at 50% 45%,rgba(var(--ho-el),.2),var(--mo-canvas) 74%)}
+html[data-ui="holo"] .ops-home{border-radius:3px;border-color:rgba(var(--ho-rgb),.3)}
+html[data-ui="holo"] :is(.nth,.cv,.bt-cov,.bv-pic,.bf-no){border-radius:2px}
+html[data-ui="holo"] .hx .prio2 ol.afl{border-radius:3px}
+html[data-ui="holo"] .hx .prio2 li:first-child .afr{box-shadow:inset 3px 0 0 rgb(var(--ho-rgb));background:linear-gradient(90deg,rgba(var(--ho-rgb),.16),transparent 70%)}
+html[data-ui="holo"] .bt-d{border-radius:2px;border-color:rgba(var(--ho-rgb),.18);background:linear-gradient(transparent,rgba(var(--ho-rgb),.07))}html[data-ui="holo"] .bt-d.now{border-color:rgb(var(--ho-rgb));box-shadow:none;background:linear-gradient(transparent,rgba(var(--ho-rgb),.2))}
+html[data-ui="holo"] .bt-e{border-radius:2px}
+/* density */
+html[data-ui="holo"][data-density="kompakt"] #careerinbox .cirowc{padding-block:2px}html[data-ui="holo"][data-density="kompakt"] .cirow{min-height:36px}html[data-ui="holo"][data-density="genis"] #careerinbox .cirowc{padding-block:11px}
+html[data-ui="holo"][data-density="kompakt"] .afstack>button.afc{padding:7px 12px}html[data-ui="holo"][data-density="genis"] .afstack>button.afc{padding:18px 20px}
+html[data-ui="holo"][data-density="kompakt"] :is(.afstack>.afc:not(button),.card,.hx .hx-c){padding:9px 12px}html[data-ui="holo"][data-density="genis"] :is(.afstack>.afc:not(button),.card,.hx .hx-c){padding:20px 22px}
+@media(min-width:821px){html[data-ui="holo"][data-density="kompakt"] :is(.hx .hx-r,.cwrow,.hx .prio2 .afr,.pi-row,.row){min-height:36px;padding-block:3px}html[data-ui="holo"][data-density="genis"] :is(.hx .hx-r,.cwrow,.hx .prio2 .afr,.pi-row){min-height:58px}
+ html[data-ui="holo"][data-density="kompakt"] .dt td{padding-block:4px}}
+/* charts */
+.ho-area{display:none}html[data-ui="holo"][data-chart="alan"] .ho-area{display:block;fill:rgba(var(--ho-rgb),.13);stroke:none}
+@media(max-width:1180px){html[data-ui="holo"] #ho-find kbd{display:none}}
+/* command window */
+.ho-ov{position:fixed;inset:0;z-index:90;background:rgba(1,6,16,.8);display:flex;justify-content:center;align-items:flex-start;padding:9vh 14px 14px}
+.ho-cmd{width:min(720px,100%);max-height:78vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#0d3260,#051630 60%);border-top:2px solid rgb(var(--ho-rgb,56,213,255));clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+.ho-cmd input{height:58px;border:0!important;border-bottom:1px solid rgba(var(--ho-rgb,56,213,255),.3)!important;background:none!important;padding:0 20px;font-size:18px;outline:0!important;width:100%}
+.ho-cmd ul{list-style:none;margin:0;padding:6px 0;overflow:auto}.ho-cmd li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.ho-cmd li.on{background:rgba(var(--ho-rgb,56,213,255),.2);box-shadow:inset 3px 0 0 rgb(var(--ho-rgb,56,213,255))}.ho-cmd .hi{min-height:46px;padding:5px 20px;background:none;border:0;text-align:left;cursor:pointer;min-width:0}.ho-cmd .hi b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ho-cmd .hi small{color:#93b4d2}
+.ho-cmd .hs{width:46px;height:46px;background:none;border:0;cursor:pointer;color:#5d84a8;font-size:18px}.ho-cmd .hs[aria-pressed=true]{color:#ffc35c}.ho-cmd .hf{padding:10px 20px 14px 32px;color:#93b4d2;font-size:12.5px;border-top:1px solid rgba(var(--ho-rgb,56,213,255),.16)}
+/* quick filter over a long list */
+.ho-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.ho-bar input{flex:1 1 220px;min-width:0;min-height:38px;padding:0 12px}.ho-bar select{min-height:38px;padding:0 10px}.ho-bar .ho-c{color:var(--muted);font-size:13px;white-space:nowrap}.ho-off{display:none!important}
+@media(max-width:820px){.ho-bar :is(input,select){min-height:44px}}
+.ho-l2{stroke:rgba(var(--ho-rgb),.5);fill:none}.ho-a{stroke:rgb(var(--ho-rgb));fill:none}.ho-f{fill:rgb(var(--ho-rgb))}
+.ho-dot{fill:var(--c);cursor:pointer}.ho-dot:hover{stroke:#fff;stroke-width:2}
+button.ho-kb{cursor:pointer}button.ho-kb:hover{background:rgba(var(--ho-rgb),.2)}
+.ho-g{padding:8px;background:rgba(8,32,64,.5);border:0;color:var(--mo-text);text-align:center;cursor:pointer}.ho-g:hover{background:rgba(var(--ho-rgb),.2)}.ho-g svg{width:96px;margin:0 auto}.ho-g b{display:block;margin-top:-22px;font:500 15px var(--ho-num)}.ho-g span{display:block;font-size:12.5px;color:var(--muted)}
+to{transform:rotate(1turn)}
+/* modules that carry colours of their own from earlier versions: the same glass, edges and states everywhere */
+:root[data-ui="holo"] .af.afcareer{--surface:#06142a;--border:var(--mo-border);--accent:rgb(var(--ho-rgb));--muted:var(--mo-muted);background:none;border-radius:0;padding:0;color:var(--mo-text)}
+:root[data-ui="holo"] .af.afcareer :is(.sm,.lk){color:var(--mo-muted)}
+:root[data-ui="holo"] :is(.af.afcareer .afc,.bds-view .player,.bds-view .info3,.bds-view .decide,.fold,.bpost,.tw,.dock){border:1px solid var(--mo-border);border-radius:3px;box-shadow:none;background:var(--ho-bra) top right/14px 1px no-repeat,var(--ho-bra) top right/1px 14px no-repeat,var(--ho-bra) bottom left/14px 1px no-repeat,var(--ho-bra) bottom left/1px 14px no-repeat,var(--mo-glass)}
+:root[data-ui="holo"] body :is(.player,.info3,.decide){border:1px solid var(--mo-border);border-radius:3px;box-shadow:none;background:var(--mo-glass)}
+:root[data-ui="holo"] .af.afcareer :is(button.afc,.afr){border:1px solid var(--mo-border);border-radius:2px;background:var(--mo-glass)}
+:root[data-ui="holo"] .af.afcareer :is(button.afc,.afr):hover{border-color:rgba(var(--ho-rgb),.7)}
+:root[data-ui="holo"] .af.afcareer :is(.afc.on,.afr.on){background:linear-gradient(90deg,rgba(var(--ho-rgb),.26),rgba(5,20,44,.5));border-color:rgba(var(--ho-rgb),.7)}
+:root[data-ui="holo"] .af.afcareer .ico2{background:rgba(var(--ho-rgb),.12);color:rgb(var(--ho-rgb))}
+:root[data-ui="holo"] .af.afcareer .afr .arr{color:rgb(var(--ho-rgb))}
+:root[data-ui="holo"] .af.afcareer hr{border-top-color:rgba(var(--ho-rgb),.16)}
+:root[data-ui="holo"] .af.afcareer :is(textarea,input[type=date]){background:rgba(4,20,46,.9);border-color:rgba(var(--ho-rgb),.3);color:var(--mo-text)}
+:root[data-ui="holo"] .af.afcareer :is(button,a,textarea,input):focus-visible{outline-color:rgb(var(--ho-rgb))}
+:root[data-ui="holo"] body :is(.kx,.oc,.mt1,.lp,.strip,.cwf1,.hx-s){border-radius:2px;border-color:var(--mo-border);box-shadow:none;background:rgba(8,32,64,.55)}
+:root[data-ui="holo"] body :is(.kx,.oc):is(.on,.sel){border-color:rgb(var(--ho-rgb));background:rgba(var(--ho-rgb),.2)}
+:root[data-ui="holo"] body :is(.wtabs,.subtabs,.bv-strip) button{border-radius:2px}
+:root[data-ui="holo"] body :is(.dt th,.obd h4,.ocol h4){background:rgba(10,38,76,.9)}
+:root[data-ui="holo"] body :is(.bv-pic,.bf-no,.vbox){background:#030b18}
+:root[data-ui="holo"] body .bc-in{background:rgba(4,20,46,.9);border-color:rgba(var(--ho-rgb),.3);border-radius:2px}
+:root[data-ui="holo"] body .banner{border-radius:2px}
+:root[data-ui="holo"] .nth.no{background:linear-gradient(160deg,rgba(var(--ho-rgb),.12),rgba(5,20,44,.7));border-color:rgba(var(--ho-rgb),.3)}
+:root[data-ui="holo"] details.afold{padding:0;min-height:40px}:root[data-ui="holo"] details.afold>summary{padding:10px 14px;cursor:pointer}:root[data-ui="holo"] details.afold>:not(summary){margin-inline:14px}:root[data-ui="holo"] details.afold[open]{padding-bottom:12px}
+:root[data-ui="holo"] :is(.afc,.px,.card,.nc) details.afold{border:0;border-top:1px solid rgba(var(--ho-rgb),.14);border-radius:0;background:none}:root[data-ui="holo"] :is(.afc,.px,.card,.nc) details.afold>summary{padding-inline:0}:root[data-ui="holo"] :is(.afc,.px,.card,.nc) details.afold>:not(summary){margin-inline:0}
+@media(min-width:821px){:root[data-ui="holo"] .filters .chips{display:flex;flex-wrap:wrap;gap:6px}:root[data-ui="holo"] .filters .chips>.chip{width:auto;display:inline-flex;align-items:center;gap:10px}}
+@media(min-width:1180px){html[data-ui="holo"] :is(#careerinbox .cihead,#careerinbox .cirowc):not(.cisplit *){grid-template-columns:minmax(0,2.1fr) minmax(0,1.2fr) minmax(0,1.1fr) 132px minmax(0,.7fr) minmax(104px,.8fr) 206px}html[data-ui="holo"] #careerinbox .c3{white-space:nowrap}
+ html[data-ui="holo"][data-density="kompakt"] #careerinbox .cirowc{min-height:38px}html[data-ui="holo"][data-density="kompakt"] #careerinbox .cirowc .btn{min-height:32px;height:32px}html[data-ui="holo"] #careerinbox .cihead+.cirowc{border-radius:0!important}}
+@media(min-width:821px){html[data-ui="holo"] .ux-opt select{min-width:190px}}html[data-ui="holo"] .ux-opt:has(select)>span{flex:1}
+html[data-ui="holo"] .prov{margin-bottom:8px}
+/* Home and Career hosts */
+.h-cap{text-align:center;margin:10px 0 0;font-size:13px}.h-lk{background:none;border:0;padding:6px 4px;color:var(--ac);cursor:pointer;font-size:14px}.h-lk:hover{text-decoration:underline}
+.h-ro .num small{display:block;font:500 13px var(--h-num);text-align:right}.h-ro .num small.h-ok{color:var(--h-ok)}.h-ro .num small.h-err{color:var(--er)}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cihead,html[data-ui="holo"]:is(html,#_#_) .h-ci :is(.c2,.c4,.cib,.cit::after){display:none}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cirowc:not([hidden]):not(.ho-off){display:block}html[data-ui="holo"]:is(html,#_#_) .h-ci .cirowc{padding:0;margin:0;background:none;border:0;border-top:1px solid rgba(var(--ho-rgb),.16);border-radius:0;box-shadow:none;min-height:0}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cirow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:var(--row);padding:8px 0}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cit{grid-column:1;grid-row:1;padding:0;min-height:0;background:none;border:0;text-align:left;color:var(--tx);font-size:14px;cursor:pointer}html[data-ui="holo"]:is(html,#_#_) .h-ci .cit strong{font-weight:500;white-space:normal;font-size:14px}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cic{grid-column:1;color:var(--mu);font-size:13px;white-space:normal}html[data-ui="holo"]:is(html,#_#_) .h-ci .cis{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cirowc.on .cit strong,html[data-ui="holo"]:is(html,#_#_) .h-ci .cit:hover strong{color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-ci .cichips{margin:0 0 8px}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cirow{grid-template-columns:minmax(0,1fr) auto!important;background:none!important}html[data-ui="holo"]:is(html,#_#_) .h-ci .cirowc{background:none!important;border-left:0!important}html[data-ui="holo"]:is(html,#_#_) .h-ci .cis .pill{background:none;border:0;padding:0;font-size:13px;font-weight:400}
+html[data-ui="holo"]:is(html,#_#_) .h-ci .cichip{min-height:30px;padding:0 10px;font-size:13px}html[data-ui="holo"]:is(html,#_#_) .h-ci>p{margin:0 0 8px;font-size:12.5px}
+@media(max-width:860px){html[data-ui="holo"]:is(html,#_#_) .h-ci .c2:not(.x){display:block}}
+html[data-ui="holo"]:is(html,#_#_) .h-cicard .card{padding:0;margin:0;background:none;border:0;box-shadow:none;clip-path:none}html[data-ui="holo"]:is(html,#_#_) .h-cicard .cwfs{grid-template-columns:minmax(0,1fr)}
+html[data-ui="holo"]:is(html,#_#_) :is(.h-cicard,.h-pn) .cwf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;min-height:36px;padding:5px 0;border:0;border-top:1px solid rgba(var(--ho-rgb),.16);background:none}html[data-ui="holo"]:is(html,#_#_) :is(.h-cicard,.h-pn) .cwf>:last-child{text-align:right;font-weight:500}html[data-ui="holo"]:is(html,#_#_) :is(.h-cicard,.h-pn) .cwfs{display:block;margin:0;padding:0;border:0;background:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .cwf small{font-size:13px;color:var(--mu)}
+/* queue rows */
+html[data-ui="holo"]:is(html,#_#_) .h-q .afstack{display:block;margin:0;border:0;background:none}html[data-ui="holo"]:is(html,#_#_) .h-q :is(.afc,.afr){display:block;width:100%;padding:9px 0;margin:0;background:none!important;border:0;border-top:1px solid rgba(var(--ho-rgb),.16);border-radius:0;box-shadow:none!important;text-align:left;min-height:var(--row)}
+html[data-ui="holo"]:is(html,#_#_) .h-q section.afc:first-child{border:0;padding-top:0}html[data-ui="holo"]:is(html,#_#_) .h-q section.afc:first-child h3{display:none}html[data-ui="holo"]:is(html,#_#_) .h-q .afc h3{font:500 14px/1.45 var(--h-txt);margin:0}html[data-ui="holo"]:is(html,#_#_) .h-q button.afc:hover h3,html[data-ui="holo"]:is(html,#_#_) .h-q .afc.on h3{color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-q .afc :is(.sm,p){font-size:13px;margin:0;color:var(--mu)}html[data-ui="holo"]:is(html,#_#_) .h-q .tg{background:none;border:0;padding:0;font-size:12.5px;font-weight:400}
+/* letter */
+html[data-ui="holo"]:is(html,#_#_) .h-let .afc{background:none;border:0;padding:0;box-shadow:none;border-radius:0}html[data-ui="holo"]:is(html,#_#_) .h-let>.afhd{margin:0 0 12px;padding:0 0 12px;border:0;border-bottom:1px solid var(--ln);background:none}html[data-ui="holo"]:is(html,#_#_) .h-let>.afhd h3{font:500 19px/1.25 var(--h-num);margin:0}
+html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]{display:flex;flex-direction:column;gap:0}html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]>*{order:5}html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]>h2{display:none}html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]>.evk{order:1;display:block;margin:0}html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]>textarea{order:2}html[data-ui="holo"]:is(html,#_#_) .h-let>section[aria-label^="Haz"]>.evh{order:3;margin:4px 0 10px}
+html[data-ui="holo"]:is(html,#_#_) .h-let .evk>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;border:0;border-bottom:1px solid var(--ln)}html[data-ui="holo"]:is(html,#_#_) .h-let .evk :is(dt,dd){margin:0;padding:0;font-size:14px}html[data-ui="holo"]:is(html,#_#_) .h-let .evk dt{color:var(--mu)}html[data-ui="holo"]:is(html,#_#_) .h-let .evk dd{overflow-wrap:anywhere}
+html[data-ui="holo"]:is(html,#_#_) .h-let textarea.cwsfull{width:100%;background:none;border:0;padding:16px 2px;font:400 16px/1.6 var(--h-txt);color:var(--tx);box-shadow:none;resize:vertical}html[data-ui="holo"]:is(html,#_#_) .h-let textarea.cwsfull:focus{background:rgba(2,12,28,.4)}
+/* gate */
+html[data-ui="holo"]:is(html,#_#_) .h-gate{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}.h-gt .c>.afb{display:block!important}html[data-ui="holo"]:is(html,#_#_) .h-gt .btn{min-height:64px;min-width:112px;padding:0 22px;font-size:15px;white-space:normal}.h-gt .c .sm{display:block;margin-top:6px;font-size:12.5px;line-height:1.3}
+html[data-ui="holo"]:is(html,#_#_) .h-gate .afact{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;border:0;background:none}html[data-ui="holo"]:is(html,#_#_) .h-gate .evx{margin:10px 0 0;padding:11px 14px;background:rgba(var(--ho-rgb),.09);border:0;border-radius:0;color:var(--wa)}html[data-ui="holo"]:is(html,#_#_) .h-gate .evx b{font-weight:400}
+@media(min-width:1121px){.h-hud.mail:has(.afsinline){grid-template-columns:var(--pw) minmax(0,1fr) minmax(430px,34%)}}
+/* what stands under the three panels */
+.h-low{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;padding:4px 22px 12px;align-items:start}html[data-ui="holo"]:is(html,#_#_) .h-low>:is(.afc,section,details){margin:0;padding:15px 16px;background:linear-gradient(160deg,rgba(18,62,112,.42),rgba(5,20,44,.66));border:0;border-left:2px solid var(--ln2);border-radius:0;box-shadow:none;min-width:0}html[data-ui="holo"]:is(html,#_#_) .h-low h2{font:500 15px/1.4 var(--h-num);color:#aee9ff;margin:0 0 8px}html[data-ui="holo"]:is(html,#_#_) .h-low details[data-tasks]{grid-column:1/-1}
+@media(max-width:860px){.h-hud.mail>:last-child{order:3}.h-hud.mail>:first-child{order:4}.h-hud.mail>.mid1{order:1}.h-low{padding-inline:12px}.h-hud.mail .h-pn{clip-path:none}}
+/* list screens: the ring counts, the rows stand beside it as slats */
+.h-hud.ls>:last-child{justify-content:flex-start!important}
+html[data-ui="holo"]:is(html,#_#_) .h-lst :is(.afr,button.afc){display:flex;align-items:center;gap:14px;width:100%;min-height:calc(var(--row) + 18px);padding:8px 22px 8px 16px;margin:0 0 7px;border:0;border-radius:0;box-shadow:none;text-align:left;background:linear-gradient(90deg,rgba(18,62,112,.62),rgba(5,20,44,.4));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}
+html[data-ui="holo"]:is(html,#_#_) .h-lst :is(.afr,button.afc):hover,html[data-ui="holo"]:is(html,#_#_) .h-lst :is(.afr,button.afc).on{background:linear-gradient(90deg,rgba(var(--ho-rgb),.3),rgba(5,20,44,.5))}
+html[data-ui="holo"]:is(html,#_#_) .h-lst .afr .ico2{background:none;border:0}html[data-ui="holo"]:is(html,#_#_) .h-lst .prov{color:var(--mu);font-size:12.5px;margin:0 0 10px}html[data-ui="holo"]:is(html,#_#_) .h-lst .afr .g b{font-weight:500}
+html[data-ui="holo"]:is(html,#_#_) .h-lst div:has(>.afr):has(>[data-portal-row]){display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;margin:0 0 12px}html[data-ui="holo"]:is(html,#_#_) .h-lst div:has(>[data-portal-row])>.afr{flex:1 0 100%}html[data-ui="holo"]:is(html,#_#_) .h-lst [data-portal-row]{margin:0 0 0 14px;flex:1 1 auto}html[data-ui="holo"]:is(html,#_#_) .h-lst [data-portal-row] .afb{margin:0;display:flex;gap:8px;flex-wrap:wrap}html[data-ui="holo"]:is(html,#_#_) .h-lst [data-portal-row]+select{min-height:38px;width:auto}
+/* studio */
+.h-job{text-align:center;max-width:none;margin:14px auto 0;width:100%}.h-job p{margin:6px 0 0}.h-job .h-btn{margin-top:12px}.h-job .h-t20{font-size:22px}.h-job .sm,.h-job .banner{font-size:13px;color:var(--mu)}
+.h-car .bf-no,html[data-ui="holo"]:is(html,#_#_) .h-car .bt-cov.no{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;font-size:13px;background:linear-gradient(160deg,#0b2b55,#051428)}.h-nocov svg{width:26px;height:26px;stroke:var(--ac);fill:none;stroke-width:1.5}
+html[data-ui="holo"]:is(html,#_#_) .h-hud.dec{grid-template-columns:var(--pw) minmax(0,1fr)}
+html[data-ui="holo"]:is(html,#_#_) .dec .bt-host,html[data-ui="holo"]:is(html,#_#_) .dec .package.story{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+html[data-ui="holo"]:is(html,#_#_) .dec .package .assets{display:flex;gap:8px;justify-content:center;margin:0 calc(var(--pw) + 22px) 14px 0}html[data-ui="holo"]:is(html,#_#_) .dec .package .assets button{flex:0 1 220px}
+html[data-ui="holo"]:is(html,#_#_) .dec .vr{background:none;border:0;padding:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .dec .vr.pc{grid-template-columns:minmax(0,1fr) var(--pw);gap:16px 22px;align-items:start}
+html[data-ui="holo"]:is(html,#_#_) .dec .vr>.player{grid-column:1;grid-row:1;width:100%;max-width:none;text-align:center}html[data-ui="holo"]:is(html,#_#_) .dec .vr>.player .vbox{margin-inline:auto;max-width:min(100%,360px,calc((100dvh - 340px)*.5625));min-width:220px;box-shadow:0 0 0 1px var(--ac),0 0 80px -14px var(--ac)}html[data-ui="holo"]:is(html,#_#_) .dec .vr>.info3{grid-column:1;grid-row:2}
+html[data-ui="holo"]:is(html,#_#_) .dec .vr>.decide{grid-column:2;grid-row:1/3;position:sticky;top:12px}
+html[data-ui="holo"]:is(html,#_#_) :is(.dec .vr>.decide,.dec .bpost>.br,.h-low>section,.h-low>div,.h-det>section.afc,.h-det .afc,.h-plt>.afc){background:linear-gradient(200deg,rgba(18,62,112,.5),rgba(5,20,44,.72));border:0;border-right:2px solid var(--ac);border-radius:0;box-shadow:none;padding:15px 16px}
+html[data-ui="holo"]:is(html,#_#_) .dec .decide h5{font:500 15px var(--h-num);color:#aee9ff;margin:0 0 10px}html[data-ui="holo"]:is(html,#_#_) .dec .decide .inline:has(.btn){display:grid;gap:8px}html[data-ui="holo"]:is(html,#_#_) .dec .decide .btn{width:100%;min-height:44px;font-size:14px}html[data-ui="holo"]:is(html,#_#_) .dec .decide .btn.go{min-height:52px;background:var(--ac)!important;color:#021019!important;font-weight:600}html[data-ui="holo"]:is(html,#_#_) .dec textarea{width:100%;background:rgba(2,12,28,.5);border:1px solid var(--ln2);border-radius:0;color:var(--tx)}
+html[data-ui="holo"]:is(html,#_#_) .dec .bpost{display:grid;grid-template-columns:minmax(0,1fr) minmax(var(--pw),44%);gap:22px;background:none;border:0;padding:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .dec .bpost .vbox{box-shadow:0 0 0 1px var(--ac),0 0 80px -14px var(--ac);margin-inline:auto}html[data-ui="holo"]:is(html,#_#_) .dec .bl{text-align:center}
+html[data-ui="holo"]:is(html,#_#_) .h-one .afc{background:none;border:0;padding:0;margin:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .h-one .afc .bv-pic{display:none}html[data-ui="holo"]:is(html,#_#_) .h-one .bf-st{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-ui="holo"]:is(html,#_#_) .h-low>:is(section,div){border-right:0!important;border-left:2px solid var(--ln2)!important}html[data-ui="holo"]:is(html,#_#_) .h-low :is(.afc,.g2>div){background:none;border:0;border-top:1px solid var(--ln);border-radius:0;box-shadow:none;padding:12px 0}html[data-ui="holo"]:is(html,#_#_) .h-low>:has(table,.g2,.g4,.bt-list>:nth-child(3),[data-bds-credit]){grid-column:1/-1}html[data-ui="holo"]:is(html,#_#_) .h-low .afstack{display:block}
+html[data-ui="holo"]:is(html,#_#_) .h-low .afr{display:flex;gap:12px;align-items:center;width:100%;padding:9px 0;background:none;border:0;border-top:1px solid rgba(var(--ho-rgb),.16);border-radius:0;box-shadow:none;text-align:left}html[data-ui="holo"]:is(html,#_#_) .h-low .afr .ico2{background:none;border:0}
+html[data-ui="holo"]:is(html,#_#_) .h-low .afr:hover b{color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-det .afc{margin:0 0 12px}
+/* the week: days stand like columns, the date at their foot */
+html[data-ui="holo"]:is(html,#_#_) .h-wk.bt-7{display:grid;background:none;border:0;padding:0;margin:14px 0 0}html[data-ui="holo"]:is(html,#_#_) .h-wk>.bt-d{display:flex;flex-direction:column-reverse;justify-content:flex-start;min-height:340px;padding:10px 6px;border:0;border-radius:0;border-bottom:2px solid var(--ln2);background:linear-gradient(transparent,rgba(var(--ho-rgb),.09));box-shadow:none;opacity:1}html[data-ui="holo"]:is(html,#_#_) .h-wk>.bt-d.now{background:linear-gradient(transparent,rgba(var(--ho-rgb),.28));border-color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-wk>.bt-d>b{text-align:center;font:500 19px var(--h-num);margin:10px 0 0;padding:0;border:0;background:none;color:var(--tx)}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-ev{display:grid;gap:7px}
+html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e{display:block;width:100%;padding:9px;background:rgba(6,26,56,.95);border:0;border-top:3px solid var(--ac);border-radius:0;box-shadow:0 -10px 26px -14px var(--ac);text-align:left;color:var(--tx);font-size:14px;white-space:normal}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e.ok{border-color:var(--h-ok)}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e.warn{border-color:var(--wa)}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e.err{border-color:var(--er)}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e>span{display:block;white-space:normal}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e>span:first-child{font:500 13px var(--h-num);color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-wk .bt-e .bt-ms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+/* performance and outreach */
+html[data-ui="holo"]:is(html,#_#_) .h-plt{display:grid;gap:12px}html[data-ui="holo"]:is(html,#_#_) .h-plt .num,html[data-ui="holo"]:is(html,#_#_) .h-kpi .num{font:500 26px var(--h-num)}html[data-ui="holo"]:is(html,#_#_) .h-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}html[data-ui="holo"]:is(html,#_#_) .h-kpi>.afc{background:none;border:0;border-left:2px solid var(--ln2);border-radius:0;padding:4px 12px;box-shadow:none}
+.h-sky.web{height:min(40vh,330px);margin-top:34px}.h-sky.big{height:min(36vh,300px);margin-top:34px}.h-sky b{color:var(--tx)}html[data-ui="holo"]:is(html,#_#_) .h-pn>.h-in>.afc{background:none;border:0;padding:0;box-shadow:none;border-radius:0}
+.h-nd.bub{min-width:74px;min-height:74px;font-size:14px;line-height:1.35}.h-nd.bub span{color:var(--tx)}.h-let.flat{clip-path:none}html[data-ui="holo"]:is(html,#_#_) .h-let.flat .afc{background:none;border:0;border-top:1px solid var(--ln);padding:12px 0;border-radius:0;box-shadow:none}
+@media(max-width:860px){html[data-ui="holo"]:is(html,#_#_) .h-hud.dec,html[data-ui="holo"]:is(html,#_#_) .dec .vr.pc,html[data-ui="holo"]:is(html,#_#_) .dec .bpost{grid-template-columns:minmax(0,1fr)}html[data-ui="holo"]:is(html,#_#_) .dec .vr>:is(.player,.info3,.decide){grid-column:1;grid-row:auto;position:static}html[data-ui="holo"]:is(html,#_#_) .dec .package .assets{margin-right:0}html[data-ui="holo"]:is(html,#_#_) .h-wk.bt-7{grid-template-columns:minmax(0,1fr)}html[data-ui="holo"]:is(html,#_#_) .h-wk>.bt-d{min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start}html[data-ui="holo"]:is(html,#_#_) .h-wk>.bt-d:not(:has(.bt-e)){display:none}.h-nd.bub{min-width:58px;min-height:58px;font-size:12px}}
+.h-ro>.h-tag{white-space:normal;max-width:118px;text-align:right;justify-content:flex-end;line-height:1.25}
+html[data-ui="holo"]:is(html,#_#_) .h-q :is(.ico2,.arr){display:none}html[data-ui="holo"]:is(html,#_#_) .h-q .afr.on .g b{color:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-q .afr .g{display:block}html[data-ui="holo"]:is(html,#_#_) .h-q .afr .g b{font-weight:500}
+html[data-ui="holo"]:is(html,#_#_) .h-lst section.afc{padding:12px 20px;margin:0 0 7px!important;border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,rgba(18,62,112,.62),rgba(5,20,44,.4));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}html[data-ui="holo"]:is(html,#_#_) .dec .assets button{border-radius:0}
+/* finance, news, flights, projects, operations, settings */
+.h-fh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 10px}.h-fh h2{font:500 20px var(--h-num);color:var(--tx);margin:0}.h-fh .num{font-size:17px}.h-lg{font-size:12.5px;margin:2px 0 12px}
+.plot{position:relative}.plot>svg{display:block;width:100%;height:100%;overflow:visible}.h-pv{position:absolute;right:0;transform:translateY(-120%);font:500 13px var(--h-num);color:var(--mu);background:rgba(2,12,28,.7);padding:0 5px;pointer-events:none}.h-pe{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor}.h-pt{position:absolute;transform:translate(8px,-130%);padding:4px 9px;background:#061a38;border:1px solid var(--ac);font:500 13px var(--h-num);white-space:nowrap;pointer-events:none;z-index:3}.h-pt.e{transform:translate(calc(-100% - 8px),-130%)}
+.h-lay{margin-top:52px}.h-lay .h-px{position:absolute;left:0;right:0;bottom:8px}.h-solo .plot{height:min(46vh,360px)}.h-solo{margin-top:22px}
+.h-map{aspect-ratio:4/3;width:min(100%,calc((100dvh - 250px)*1.33))!important;max-width:none!important}.h-map .h-nd{padding:0}.h-globe{aspect-ratio:600/330;width:min(100%,calc((100dvh - 480px)*1.82))!important;max-width:none!important;min-width:min(100%,520px)}.h-hud.fly>.mid1{overflow:hidden;margin:0 0 0 -22px;padding-left:22px}.h-hud.fly .h-sky,.h-hud.fly .h-px,.h-hud.fly .h-seg{position:relative;z-index:1}
+.h-ro.k{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center}.h-ro.k.on b{color:var(--ac)}.h-rk{font:500 14px var(--h-num);color:var(--ac);text-align:center}
+.h-seg{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.h-seg button{min-height:38px;padding:0 16px;background:rgba(8,32,64,.55);border:0;border-bottom:2px solid transparent;color:var(--mu);cursor:pointer;font-size:14px}.h-seg [aria-pressed=true]{color:var(--tx);border-color:var(--ac);background:rgba(var(--ho-rgb),.16)}
+.h-sky .on{box-shadow:0 0 0 1px var(--ac),0 0 22px -4px var(--ac)}.h-hud.fly .h-sky{height:min(17vh,150px);margin-top:20px}
+html[data-ui="holo"]:is(html,#_#_) .h-pn .fl .afhd .flp{display:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .fl h3{font:500 15px var(--h-num);margin:0}html[data-ui="holo"]:is(html,#_#_) .h-pn .h-big{font-size:38px;margin-bottom:8px}
+html[data-ui="holo"]:is(html,#_#_) .h-pn .pi-news,html[data-ui="holo"]:is(html,#_#_) .h-pn .nc{display:block;background:none;border:0;padding:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc>.nthb{display:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc>.nthb:has(img){display:block;width:100%;margin:0 0 12px}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc>.nthb:has(img) img{width:100%;height:150px;object-fit:cover}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc h3{font:500 19px/1.3 var(--h-num);margin:8px 0}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc h3 a{color:var(--tx)}html[data-ui="holo"]:is(html,#_#_) .h-pn .pi-fb{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+html[data-ui="holo"]:is(html,#_#_) .h-comp>.pi-fresh{margin:12px 22px 0;justify-content:center}
+.h-tl{position:relative;height:300px;margin:6px 0 10px}.h-tl>svg{width:100%;height:100%;display:block}.h-tl .l{position:absolute;transform:translate(-50%,-50%)}.h-tle{white-space:normal;width:20%}.h-tle small{display:block}.h-tle .num{font-size:17px}
+html[data-ui="holo"]:is(html,#_#_) .h-lst .fa3,html[data-ui="holo"]:is(html,#_#_) .h-lst .g2{display:block}html[data-ui="holo"]:is(html,#_#_) .h-lst h2.afs{font:500 14px var(--h-num);color:#aee9ff;margin:16px 0 8px}html[data-ui="holo"]:is(html,#_#_) .h-lst h2.afs:first-child{margin-top:0}html[data-ui="holo"]:is(html,#_#_) .h-lst .nc{display:block}html[data-ui="holo"]:is(html,#_#_) .h-lst .nc>.nthb{display:none}
+html[data-ui="holo"]:is(html,#_#_) .h-pn .afhd{padding:9px 0!important;border-bottom:1px solid rgba(var(--ho-rgb),.16);font-size:14px;gap:10px}html[data-ui="holo"]:is(html,#_#_) .h-pn .afc>:last-child{border-bottom:0}html[data-ui="holo"]:is(html,#_#_) .h-job>.afc{background:none;border:0;padding:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .h-job .afhd{justify-content:center;flex-wrap:wrap}html[data-ui="holo"]:is(html,#_#_) .h-job .afhd .g{flex:0 0 100%}.h-src{padding:0 22px;color:var(--mu);font-size:12.5px}
+.h-core{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:none;border:0;color:var(--tx);cursor:pointer}.h-pip.on{outline:2px solid var(--tx);outline-offset:5px}.h-lb.on{color:#03101f;background:var(--ac)}
+html[data-ui="holo"]:is(html,#_#_) .ops-panel{position:static;max-height:none;background:linear-gradient(200deg,rgba(18,62,112,.5),rgba(5,20,44,.72));border:0;border-right:2px solid var(--ac);border-radius:0;padding:15px 16px;margin-top:14px}html[data-ui="holo"]:is(html,#_#_) .ops-open .h-opsr{display:none}html[data-ui="holo"]:is(html,#_#_) .ops-open .ops-panel{margin-top:0}html[data-ui="holo"]:is(html,#_#_) .ops-panel h3{font:500 17px var(--h-num);color:#aee9ff}
+html[data-ui="holo"]:is(html,#_#_) .h-rest .ops-grid{grid-template-columns:minmax(0,1fr)}html[data-ui="holo"]:is(html,#_#_) .h-rest .ops-list{display:block}html[data-ui="holo"]:is(html,#_#_) .h-rest .ops-map{display:none}
+.h-wn{width:30px;height:30px;background:none;border:0;color:var(--mu);cursor:pointer;border-radius:50%}.h-wn.on,.h-wn:hover{color:#03101f;background:var(--ac)}html[data-ui="holo"]:is(html,#_#_) .h-pn .card{background:none;border:0;padding:0;margin:0;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .card>h3{display:none}html[data-ui="holo"]:is(html,#_#_) .h-pn .card .row{display:block;padding:0;border:0}html[data-ui="holo"]:is(html,#_#_) .h-pn .card .end{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+html[data-ui="holo"]:is(html,#_#_) .h-sys>.card,html[data-ui="holo"]:is(html,#_#_) .h-sys .two>.card,html[data-ui="holo"]:is(html,#_#_) .h-sys>div>.card{background:none;border:0;padding:0;margin:0 0 16px;box-shadow:none}html[data-ui="holo"]:is(html,#_#_) .h-sys .card>h3{font:500 15px var(--h-num);color:#aee9ff;margin:0 0 10px}html[data-ui="holo"]:is(html,#_#_) .h-sys .two{display:block}
+html[data-ui="holo"]:is(html,#_#_) .h-sys .card .row{min-height:calc(var(--row) + 14px);padding:9px 22px 9px 16px;margin:0 0 7px;border:0;align-items:center;gap:14px;background:linear-gradient(90deg,rgba(18,62,112,.62),rgba(5,20,44,.4));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}html[data-ui="holo"]:is(html,#_#_) .h-sys .card .row .t{font-weight:500}
+.h-set{columns:3 340px;column-gap:18px;padding:14px 22px;max-width:1480px;margin-inline:auto}html[data-ui="holo"]:is(html,#_#_) .h-set>*{break-inside:avoid;margin:0 0 18px}html[data-ui="holo"]:is(html,#_#_) .h-set :is(.card,.afc){background:linear-gradient(160deg,rgba(18,62,112,.5),rgba(5,20,44,.72));border:0;border-left:2px solid var(--ac);border-radius:0;box-shadow:none;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);padding:16px 18px;break-inside:avoid}html[data-ui="holo"]:is(html,#_#_) .h-set h3{font:500 15px var(--h-num);color:#aee9ff;margin:0 0 6px}html[data-ui="holo"]:is(html,#_#_) .h-set .card h3:not(:first-child){margin-top:18px}
+html[data-ui="holo"]:is(html,#_#_) .h-set .row{min-height:46px;border-bottom:1px solid var(--ln);align-items:center}
+html[data-ui="holo"]:is(html,#_#_) .h-set input[type=checkbox],html[data-ui="holo"]:is(html,#_#_) .h-pf input[type=checkbox]{appearance:none;width:46px;height:24px;flex:none;border:1px solid var(--ln2);background:rgba(2,12,28,.6);position:relative;cursor:pointer;margin:0 10px 0 0}html[data-ui="holo"]:is(html,#_#_) .h-set input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--mu);transition:left .15s}html[data-ui="holo"]:is(html,#_#_) .h-set input[type=checkbox]:checked{border-color:var(--ac);background:rgba(var(--ho-rgb),.24)}html[data-ui="holo"]:is(html,#_#_) .h-set input[type=checkbox]:checked::after{left:25px;background:var(--ac)}
+html[data-ui="holo"]:is(html,#_#_) .h-kp .card{margin:0;padding:14px 16px;background:linear-gradient(160deg,rgba(18,62,112,.42),rgba(5,20,44,.66));border:0;border-left:2px solid var(--ln2);border-radius:0;text-align:left}.h-kp{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media(max-width:860px){.h-st+.h-cap{margin-top:26px}.h-map{width:100%!important}.h-globe{width:100%!important;min-width:0}.h-lay{margin-top:34px}.h-tl{height:auto;display:grid;gap:8px}.h-tl>svg,.h-tl>.h-pip{display:none}.h-tl .l{position:static;transform:none;width:auto;text-align:left}.h-set{padding:12px;columns:1}.h-src{padding:0 12px}.h-hud.ops-h>.mid1{order:-1}html[data-ui="holo"]:is(html,#_#_) .ops-panel{display:block}html[data-ui="holo"]:is(html,#_#_) .ops-open .ops-panel{border-right:0;border-top:2px solid var(--ac);background:#061a38;padding-bottom:86px}}
+html[data-ui="holo"]:is(html,#_#_) #view:has(>.mo-dash){display:flex;flex-direction:column}html[data-ui="holo"]:is(html,#_#_) #view>*{min-width:0}html[data-ui="holo"]:is(html,#_#_) #view>.mo-dash{order:9;margin:16px 22px 0}
+.h-hud.two .h-lay{height:min(40vh,340px)}html[data-ui="holo"]:is(html,#_#_) .h-lst section.afc :is(h3,.h3){font:500 15px/1.35 var(--h-num);margin:0}html[data-ui="holo"]:is(html,#_#_) .h-pn .nc h3.nh,html[data-ui="holo"]:is(html,#_#_) .h-pn .nc h3.nh a{font:500 19px/1.3 var(--h-num);display:block}
+html[data-ui="holo"]:is(html,#_#_) .h-sys>.inline,html[data-ui="holo"]:is(html,#_#_) .h-sys>.filters{margin:0 0 14px;padding:0}html[data-ui="holo"]:is(html,#_#_) .h-sys>.card,html[data-ui="holo"]:is(html,#_#_) .h-sys>div>.card{margin-top:4px}.h-wn.on::after{content:none}
+html[data-ui="holo"]:is(html,#_#_) .h-sys .chips{display:flex;flex-wrap:wrap;gap:6px}html[data-ui="holo"]:is(html,#_#_) .h-sys .chips .chip{flex:0 0 auto;width:auto}
+
+@media(min-width:861px){.h-hud.two:not(.fly)>*{justify-content:flex-start!important}.h-hud.show{padding-top:22px}.h-hud.show>*{min-height:0!important;align-self:center!important}}
+.h-hud.show .h-stg{width:100%}html[data-ui="holo"]:is(html,#_#_) .h-lst .afr small{display:block;font-size:13px}html[data-ui="holo"]:is(html,#_#_) .h-lst .afr>svg{width:20px;height:20px;color:var(--ac);flex:none}
+html[data-ui="holo"]:is(html,#_#_) .h-tabs .aft>button[data-n]::after{content:attr(data-n);display:inline;position:static;margin-left:7px;color:var(--ac);background:none;width:auto;height:auto}
+@media(min-width:861px){.h-hud.ls:has(>:last-child>.h-lst)>*{justify-content:flex-start!important}}
+@media(min-width:861px) and (max-width:1180px){html[data-ui="holo"]:is(html,#_#_) .top .htx{position:static;transform:none;margin-right:auto;max-width:36vw;place-items:center start}html[data-ui="holo"]:is(html,#_#_) .top .menu{margin:0 10px 0 0}.h-date{display:none}}
+/* touch: the 44px rule of the module screens holds in Holo too */
+@media(max-width:860px){html[data-ui="holo"]:is(html,#_#_) #view :is(.btn,.btn.sm,.h-btn,select,.cichip,.cit,.h-lk,button.h-lb,.h-cap button,.dtabs button,.subnav button,.h-pn>h2 button){min-height:44px}html[data-ui="holo"]:is(html,#_#_) #view .btn.sm{min-width:44px}.h-st :is(button.h-nd,button.h-pip)::after{content:"";position:absolute;inset:-8px;border-radius:50%}.h-st button.h-pip::after{inset:-15px}}
+html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-width:860px){html[data-ui="holo"]:is(html,#_#_) .h-pn>h2 button{margin:-12px 0}html[data-ui="holo"]:is(html,#_#_) #view .pi-fb .btn{padding:0 6px;font-size:12.5px;letter-spacing:0}}
+/* HOLO-CSS-END */
 </style>
 </head>
 <body class="nobar">
@@ -1136,7 +1451,7 @@ textarea.cwsfull{max-height:none!important;overflow:hidden!important;resize:none
 </form>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","22-startup","23-outreach","23a-outreach-desk","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","29-bds-performance","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","35-pi-finance","36-pi-home","37-router","38-store","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","49-home-simple","50-career-review","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
+<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","22-startup","23-outreach","23a-outreach-desk","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","29-bds-performance","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","35-pi-finance","36-pi-home","37-router","38-store","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","49-home-simple","50-career-review","51-holo-kit","52-holo-shell","53-holo-stages","54-holo-studio","55-holo-rest","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
 <script data-mod="00-core">
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
@@ -7636,41 +7951,60 @@ PCCM.ok('46-orbit-home');
 var UX_MODS=[['finance','Finans'],['news','Sana özel haberler']];
 var UX_DASH=[['economy','Finans']];
 var UX_START=[['','Ana sayfa'],['DPO & Cruise Recruitment','Kariyer'],['Pimo & Bright Discovery Studio','Bright Discovery Studio'],['World News & Breaking News','Haberler'],['Economy & Markets','Finans']];
+/* B - Holo: every choice changes only how the page looks. The first value of a list is the default and the fallback for anything unknown. */
+var UX_LOOK={skin:[['holo','Holo'],['orbit','Klasik']],accent:[['camgobegi','Camgöbeği'],['mavi','Mavi'],['menekse','Menekşe'],['yesil','Yeşil'],['amber','Amber']],density:[['normal','Normal'],['kompakt','Kompakt'],['genis','Geniş']],fx:[['yumusak','Yumuşak'],['yogun','Yoğun'],['kapali','Kapalı']],panel:[['normal','Normal'],['dar','Dar'],['genis','Geniş']],view:[['sahne','Sahne (radar, halka, vitrin)'],['liste','Liste']],chart:[['alan','Dolgulu alan'],['cizgi','Yalnız çizgi']]};
+/* the panels of the Holo home; "Şimdi", "Sonra" and every warning are not among them, so they cannot be hidden */
+var UX_HOME=[['kariyer','Kariyer'],['studio','Studio'],['finance','Piyasa'],['news','Haber'],['ucus','Uçuş']];
+function uxHome(p){ var h=p&&typeof p.home==='object'&&p.home||{}, ids=UX_HOME.map(function(m){ return m[0]; }), o=(Array.isArray(h.order)?h.order:[]).filter(function(k,i,a){ return ids.indexOf(k)!==-1&&a.indexOf(k)===i; }); ids.forEach(function(k){ if(o.indexOf(k)===-1) o.push(k); }); return {order:o,hidden:h.hidden||{}}; }
+function uxPick(k,v){ return UX_LOOK[k].some(function(o){ return o[0]===v; })?v:UX_LOOK[k][0][0]; }
 function uxPrefs(){
   var p=piLoad('ui',{}), ids=UX_MODS.map(function(m){ return m[0]; }), order=(Array.isArray(p.order)?p.order:[]).filter(function(k){ return ids.indexOf(k)!==-1; });
   ids.forEach(function(k){ if(order.indexOf(k)===-1) order.push(k); });
-  return {text:p.text==='large'?'large':'normal',motion:p.motion==='reduce'?'reduce':'auto',start:UX_START.some(function(x){ return x[0]===p.start; })?p.start:'',order:order,hidden:p.hidden||{},nodash:p.nodash||{}};
+  return {text:p.text==='large'?'large':'normal',motion:p.motion==='reduce'?'reduce':'auto',start:UX_START.some(function(x){ return x[0]===p.start; })?p.start:'',order:order,hidden:p.hidden||{},nodash:p.nodash||{},look:Object.keys(UX_LOOK).reduce(function(o,k){ o[k]=uxPick(k,(p.look||{})[k]||(k==='skin'?fetchStore('pcc_skin'):'')); return o; },{}),home:uxHome(p),views:Object.keys(p.views||{}).slice(0,60).reduce(function(o,k){ if(p.views[k]==='liste'||p.views[k]==='sahne') o[k]=p.views[k]; return o; },{}),fav:(Array.isArray(p.fav)?p.fav:[]).filter(function(x){ return typeof x==='string'&&/^#[\w\/-]*$/.test(x); }).slice(0,8)};
 }
 function uxApply(){
   var p=uxPrefs(), h=document.documentElement;
   h.setAttribute('data-text',p.text); h.setAttribute('data-motion',p.motion);
+  Object.keys(UX_LOOK).forEach(function(k){ h.setAttribute(k==='skin'?'data-ui':'data-'+k,p.look[k]); });
+  if(state.data) store('pcc_skin',p.look.skin); /* only the name of the look: the sign-in page wears it, and it stays when signing out clears the account's own choices */
   h.setAttribute('data-nodash',UX_DASH.map(function(d){ return d[0]; }).filter(function(k){ return p.nodash[k]; }).join(' '));
 }
 function uxSet(change){ var p=uxPrefs(); change(p); piSave('ui',p); uxApply(); render(); }
 function uxCard(){
-  var p=uxPrefs();
+  var p=uxPrefs(), holo=p.look.skin==='holo';
   var pick=function(id,label,opts,val,fn){ var s=el('select',{id:id,onchange:function(){ fn(s.value); }},opts.map(function(o){ return el('option',{value:o[0],text:o[1],selected:o[0]===val}); })); return el('label',{class:'row ux-opt',for:id},[el('span',{text:label}),s]); };
   var box=function(id,label,on,fn){ var c=el('input',{type:'checkbox',id:id,checked:on,onchange:function(){ fn(c.checked); }}); return el('label',{class:'row ux-opt',for:id},[c,el('span',{text:label})]); };
   var move=function(k,by){ return function(){ uxSet(function(q){ var i=q.order.indexOf(k), j=i+by; if(j<0||j>=q.order.length) return; q.order.splice(i,1); q.order.splice(j,0,k); }); var b=$('ux_'+(by<0?'up':'down')+'_'+k); if(b) b.focus(); }; };
   var name=function(k){ return UX_MODS.filter(function(m){ return m[0]===k; })[0][1]; };
-  var kids=[pick('ux_text','Metin boyutu',[['normal','Normal'],['large','Büyük']],p.text,function(v){ uxSet(function(q){ q.text=v; }); }),
+  var look=function(k,label){ return pick('ux_'+k,label,UX_LOOK[k],p.look[k],function(v){ uxSet(function(q){ q.look[k]=v; }); }); };
+  var kids=[look('skin','Görünüm'),holo?look('accent','Vurgu rengi'):null,holo?look('density','Bilgi yoğunluğu'):null,holo?look('fx','Işık ve efekt'):null,holo?look('panel','Panel genişliği'):null,holo?look('view','Modül ekranları'):null,holo?look('chart','Grafikler'):null,
+    pick('ux_text','Metin boyutu',[['normal','Normal'],['large','Büyük']],p.text,function(v){ uxSet(function(q){ q.text=v; }); }),
     pick('ux_motion','Hareket ve geçişler',[['auto','Cihaz ayarı'],['reduce','Azalt']],p.motion,function(v){ uxSet(function(q){ q.motion=v; }); }),
     pick('ux_start','Uygulama açılınca',UX_START,p.start,function(v){ uxSet(function(q){ q.start=v; }); }),
-    el('h3',{style:'margin:16px 0 6px',text:'Ana sayfa modül kartları'})];
+    holo?null:el('h3',{style:'margin:16px 0 6px',text:'Ana sayfa modül kartları'})];
+  if(holo) uxHomeRows(p,kids,box); else
   p.order.forEach(function(k,i){ kids.push(el('div',{class:'row ux-mod','data-ux':k},[box('ux_show_'+k,name(k),!p.hidden[k],function(on){ uxSet(function(q){ if(on) delete q.hidden[k]; else q.hidden[k]=1; }); }),
     el('button',{class:'btn sm',type:'button',id:'ux_up_'+k,'aria-label':name(k)+' kartını yukarı taşı',disabled:i===0,onclick:move(k,-1),text:'↑'}),
     el('button',{class:'btn sm',type:'button',id:'ux_down_'+k,'aria-label':name(k)+' kartını aşağı taşı',disabled:i===p.order.length-1,onclick:move(k,1),text:'↓'})])); });
   kids.push(el('h3',{style:'margin:16px 0 6px',text:'Bölüm panoları (üstteki özet görünüm)'}));
   UX_DASH.forEach(function(d){ kids.push(box('ux_dash_'+d[0],d[1],!p.nodash[d[0]],function(on){ uxSet(function(q){ if(on) delete q.nodash[d[0]]; else q.nodash[d[0]]=1; }); })); });
-  kids.push(el('div',{class:'note',text:'Öncelikler, uyarılar ve Aksiyon Merkezi gizlenemez. Bu tercihler yalnız bu tarayıcıda saklanır ve çıkış yapınca silinir.'}));
-  kids.push(el('button',{class:'btn',type:'button',id:'ux_reset',text:'Varsayılana dön',onclick:function(){ piSave('ui',null); uxApply(); render(); toast('Görünüm varsayılana döndü'); }}));
-  return el('div',{id:'ux-card'},[card('Görünüm ve düzen',kids)]);
+  kids.push(el('div',{class:'note',text:'Yıldızlı ekranlar komut penceresinin başında durur (Ctrl+K). Öncelikler, uyarılar ve Aksiyon Merkezi gizlenemez. Bu tercihler yalnız bu tarayıcıda saklanır ve çıkış yapınca silinir.'}));
+  kids.push(el('button',{class:'btn',type:'button',id:'ux_reset',text:'Varsayılana dön',onclick:function(){ store('pcc_skin',UX_LOOK.skin[0][0]); piSave('ui',null); uxApply(); render(); toast('Görünüm varsayılana döndü'); }}));
+  return el('div',{id:'ux-card'},[card('Görünüm ve düzen',kids.filter(Boolean))]);
+}
+function uxHomeRows(p,kids,box){
+  kids.push(el('h3',{style:'margin:16px 0 6px',text:'Ana sayfa panelleri'})); var H=p.home;
+  var move=function(k,by){ return function(){ uxSet(function(q){ var o=q.home.order, i=o.indexOf(k), j=i+by; if(j<0||j>=o.length) return; o.splice(i,1); o.splice(j,0,k); }); var b=$('ux_h'+(by<0?'up':'down')+'_'+k); if(b) b.focus(); }; };
+  H.order.forEach(function(k,i){ var nm=UX_HOME.filter(function(m){ return m[0]===k; })[0][1]; kids.push(el('div',{class:'row ux-mod','data-uxh':k},[box('ux_home_'+k,nm,!H.hidden[k],function(on){ uxSet(function(q){ if(on) delete q.home.hidden[k]; else q.home.hidden[k]=1; }); }),
+    el('button',{class:'btn sm',type:'button',id:'ux_hup_'+k,'aria-label':nm+' panelini yukarı taşı',disabled:i===0,onclick:move(k,-1),text:'↑'}),el('button',{class:'btn sm',type:'button',id:'ux_hdown_'+k,'aria-label':nm+' panelini aşağı taşı',disabled:i===H.order.length-1,onclick:move(k,1),text:'↓'})])); });
 }
 var vSettingsUx=vSettings; vSettings=function(v,d){ vSettingsUx(v,d); v.insertBefore(uxCard(),v.firstChild); };
 /* the start page is applied once, only on a plain open: a link, a notification target or an early tap always wins */
 var UX_PLAIN=(BOOT_AUTH||!location.hash||location.hash==='#')&&!location.search, uxStarted=false;
 var renderUx=render; render=function(){ uxApply(); renderUx.apply(null,arguments);
   if(!uxStarted&&state.data&&state.data.user){ uxStarted=true; var s=uxPrefs().start; if(UX_PLAIN&&s&&state.view==='Daily Briefing') setTimeout(function(){ if(state.view==='Daily Briefing') go(s); },0); } };
+/* before sign-in the account's choices are not known yet: this device's last look is used */
+if(!state.data&&fetchStore('pcc_skin')==='orbit') document.documentElement.setAttribute('data-ui','orbit');
 PCCM.ok('47-prefs');
 </script>
 <script data-mod="48-career-workspace">
@@ -8014,6 +8348,694 @@ afTasks=function(a){
 };
 window.__pcc={}; [['careerBrief',function(){ return careerBrief; }],['cmPanel',function(){ return cmPanel; }],['careerRec',function(){ return careerRec; }],['careerTimeline',function(){ return careerTimeline; }],['careerBuckets',function(){ return careerBuckets; }],['pwaRead',function(){ return PWA_READ; }],['bPkgState',function(){ return bPkgState; }],['toast',function(){ return function(m,k){ toast(m,k); }; }],['rc',function(){ return typeof RC_T!=='undefined'?RC_T:null; }],['rcStats',function(){ return typeof RC!=='undefined'?RC.stats:null; }],['go',function(){ return go; }],['state',function(){ return state; }],['ui',function(){ return ui; }],['regionOptions',function(){ return regionOptions; }],['regionMatch',function(){ return regionMatch; }],['nf',function(){ return NF; }],['bStage',function(){ return bStage; }],['bScrub',function(){ return bScrub; }],['bRisks',function(){ return bRisks; }],['media',function(){ return MEDIA; }],['thumbEl',function(){ return thumbEl; }],['rcInfo',function(){ return rcInfo; }],['nextConsumerRun',function(){ return nextConsumerRun; }],['bdsPkgDiff',function(){ return bdsPkgDiff; }]].forEach(function(x){ Object.defineProperty(window.__pcc,x[0],{enumerable:true,configurable:true,get:function(){ return soft('hook',x[1],null); },set:function(v){ Object.defineProperty(window.__pcc,x[0],{value:v,writable:true,enumerable:true,configurable:true}); }}); });
 PCCM.ok('50-career-review');
+</script>
+<script data-mod="51-holo-kit">
+'use strict';
+/* ===== B - Holo, part 1: the drawing kit and the one hook after a screen is drawn. Presentation only: no request, no write, no number of its own.
+   A screen is still drawn by its own module; the layer then lays it out the way the original Holo prototype does: the module's own buttons, forms and lists are MOVED into the new panels (never copied), so every gate and handler stays the one of the module. docs/HOLO.md ===== */
+var HO={paint:{},q:{},sort:{},sel:{},open:{},gen:0};
+IC.hstage=IC.hstage||'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8M12 3v5M21 12h-5'; IC.hlist=IC.hlist||'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01';
+var HO_SV={ok:'var(--h-ok)',warn:'var(--wa)',err:'var(--er)',info:'var(--ac)',mute:'var(--mu)'};
+function hoOn(){ return document.documentElement.getAttribute('data-ui')==='holo'; }
+function hoTone(t){ return HO_SV[t]?t:t===''||t==='n'?'info':'mute'; }
+/** A point on a circle; 0 stands at the top, clockwise. */
+function hoPol(cx,cy,r,deg){ var a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
+function hoArc(cx,cy,r,a,b){ if(b-a>=359.9) b=a+359.9; var p=hoPol(cx,cy,r,a), q=hoPol(cx,cy,r,b); return 'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1); }
+/* the line drawings are strings made of numbers and fixed colours only; words of a record are always text nodes */
+function hoSvg(w,h,inner,more){ var s=S('svg',Object.assign({viewBox:'0 0 '+w+' '+h,fill:'none','aria-hidden':'true'},more||{})); s.innerHTML=inner; return s; }
+function hoP(d,color,w,more){ return '<path d="'+d+'" stroke="'+(color||'var(--ln2)')+'"'+(w?' stroke-width="'+w+'"':'')+(more?' '+more:'')+'/>'; }
+function hoC(r,more){ return '<circle cx="300" cy="300" r="'+r+'" stroke="var(--ln2)" '+(more||'')+'/>'; }
+function hoA(r,a,b,color,w,more){ return hoP(hoArc(300,300,r,a,b),color,w,more); }
+function hoTicks(r,n,l){ var s='', i; l=l||8; for(i=0;i<n;i++){ var a=hoPol(300,300,r,i*360/n), b=hoPol(300,300,r-(i%(n/8)?l:l*2),i*360/n); s+='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1); } return hoP(s); }
+/** Puts a node on the stage: r and angle on the 600 board. */
+function hoAt(n,r,a){ var p=hoPol(300,300,r,a); return hoXY(n,p[0]/6,p[1]/6); }
+function hoXY(n,x,y){ n.classList.add('l'); n.style.left=x.toFixed(2)+'%'; n.style.top=y.toFixed(2)+'%'; return n; }
+function hoStage(key,inner,nodes,centre,label){ return el('div',{'class':'h-st','data-ho':key,role:'group','aria-label':label||''},[hoSvg(600,600,inner)].concat(nodes||[]).concat(centre?[el('div',{'class':'c'},centre)]:[])); }
+function hoLb(a,b,fn,cls){ return el(fn?'button':'span',Object.assign({'class':'h-lb '+(cls||'')},fn?{type:'button',onclick:fn}:{}),[a,b?el('br'):null,b?el('span',{'class':'h-mu',text:b}):null]); }
+function hoPip(tone,title,fn){ return el(fn?'button':'span',Object.assign({'class':'h-pip h-'+hoTone(tone),title:title},fn?{type:'button','aria-label':title,onclick:fn}:{})); }
+function hoNd(n,tone,title,on,fn){ return el('button',{type:'button','class':'h-nd h-'+hoTone(tone)+(on?' on':''),title:title,'aria-label':title,'aria-pressed':on?'true':'false',onclick:fn},[el('span',{text:String(n)})]); }
+/* panels and rows */
+function hoTag(text,tone){ return el('i',{'class':'h-tag h-'+hoTone(tone),text:text||''}); }
+function hoNum(v,cls){ return el('span',{'class':'num'+(cls?' h-'+cls:''),text:v===null||v===undefined?'—':String(v)}); }
+function hoPn(title,kids,o){ o=o||{}; var inn=(Array.isArray(kids)?kids:[kids]).filter(Boolean); return el('section',Object.assign({'class':'h-pn'+(o.r?' r':'')+(o.sc?' sc':''),'aria-label':title},o.key?{'data-hp':o.key}:{}),[title?el('h2',null,[el('span',{text:title}),o.go?el('button',{type:'button',onclick:o.go,'aria-label':title+': '+(o.gt||'Aç')},[o.gt||'Aç']):o.note?el('span',{'class':'h-mu',style:'font-size:13px',text:o.note}):null]):null,el('div',{'class':'h-in'},inn)]); }
+/** One line of a panel: title, small text, value on the right. */
+function hoRo(t,s,val,fn,cls,attrs){ return el(fn?'button':'div',Object.assign({'class':'h-ro'+(cls?' '+cls:'')},fn?{type:'button',onclick:fn}:{},attrs||{}),[el('span',null,[el('b',{text:t}),s?el('small',{text:s}):null]),val&&val.nodeType?val:val===undefined||val===null||val===''?el('span'):hoNum(val)]); }
+function hoFact(k,x){ return el('div',{'class':'h-ro'},[el('span',{'class':'h-mu',text:k}),el('b',{style:'text-align:right',text:x})]); }
+function hoGrid(kind,l,m,r){ var c=function(x,k){ x=[].concat(x||[]).filter(Boolean); return x.length?el('div',k?{'class':k}:null,x):null; }; return el('div',{'class':'h-hud'+(kind?' '+kind:'')},[c(l),c(m,'mid1'),c(r)].filter(Boolean)); }
+function hoHud(l,m,r,cls){ return hoGrid(cls||'',l,m,r); }
+function hoTwo(m,r,cls){ return hoGrid('two'+(cls?' '+cls:''),null,m,r); }
+function hoOne(m,cls){ return hoGrid(cls||'one',null,m); }
+function hoMove(host,nodes){ [].concat(nodes||[]).forEach(function(n){ if(n&&n.nodeType) host.appendChild(n); }); return host; }
+function hoQ(v,s){ return Array.prototype.slice.call(v.querySelectorAll(s)); }
+function hoBtn(text,fn,p){ return el('button',{type:'button','class':'h-btn'+(p?' p':''),onclick:fn},[text]); }
+function hoNote(text,tone){ return el('p',{'class':'h-note'+(tone?' h-'+tone:''),text:text}); }
+/** Equal parts of a whole, by tone, as one ring: the prototype's core. */
+function hoCore(L,big,mid,key){ var n={}, a=0, s=''; L.forEach(function(x){ var t=hoTone(x.t); n[t]=(n[t]||0)+1; }); ['ok','info','warn','err','mute'].forEach(function(t){ if(!n[t]) return; var e=a+n[t]/L.length*360, g=n[t]===L.length?0:3; s+=hoA(214,a+g,Math.max(a+g+.6,e-g),HO_SV[t],20); a=e; }); return hoStage(key||'cekirdek',hoC(285,'stroke-dasharray="2 9"')+hoTicks(262,48)+(L.length?s:hoC(214,'stroke-dasharray="6 9" stroke-width="3"'))+hoC(176),[],[el('div',{'class':'h-big',text:big}),el('p',{'class':'h-mu',text:mid})],mid+': '+big); }
+/** Labels that would lie on each other are left out; the node keeps its title and the list beside it keeps the name. */
+/** Screen pixels for one unit of the round stage, so that a label asks for the room it really takes. */
+function hoUnit(){ return Math.max(.62,Math.min(window.innerWidth<=860?window.innerWidth-24:window.innerWidth-640,window.innerHeight-306)/600); }
+function hoRoom(){ var B=[]; return function(x,y,w,h){ if(B.some(function(b){ return Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-y)<(b[3]+h)/2; })) return false; B.push([x,y,w,h]); return true; }; }
+/** One spelling for searching: ILAN, İlan and ilan are the same word. */
+function hoFold(s){ return String(s==null?'':s).replace(/[İIı]/g,'i').toLowerCase().replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c'); }
+function hoAfter(node,ref){ if(ref&&ref.parentNode) ref.parentNode.insertBefore(node,ref.nextSibling); }
+
+/* ---- charts: the area under a line that the page already drew ---- */
+function hoCharts(v){ Array.prototype.forEach.call(v.querySelectorAll('path.ln2'),function(p){ if(p.previousSibling&&p.previousSibling.nodeType===1&&p.previousSibling.getAttribute('class')==='ho-area') return; var d=p.getAttribute('d')||'', m=d.match(/-?[\d.]+ -?[\d.]+/g); if(!m||m.length<2) return; p.parentNode.insertBefore(S('path',{'class':'ho-area',d:d+'L'+m[m.length-1].split(' ')[0]+' 196L'+m[0].split(' ')[0]+' 196Z'}),p); }); }
+
+/* ---- long lists: filter, order and arrow keys over the rows that are already on the screen ---- */
+var HO_LONG=10;
+function hoLists(v){
+  var out=[], add=function(box,rows,kind){ if(box&&rows.length>=HO_LONG) out.push({box:box,rows:rows,kind:kind}); };
+  var kids=function(b,s){ return Array.prototype.filter.call(b.children,function(n){ return n.matches(s); }); };
+  var c=v.querySelector('#careerinbox .cirowc'); if(c&&c.parentNode) add(c.parentNode,kids(c.parentNode,'.cirowc'),'ilan');
+  Array.prototype.forEach.call(v.querySelectorAll('.afstack'),function(b){ add(b,kids(b,'button.afc,button.afr,.afr'),'kayit'); });
+  Array.prototype.forEach.call(v.querySelectorAll('.dt tbody'),function(b){ add(b,kids(b,'tr'),'tablo'); });
+  return out;
+}
+/** When a listing came in, from its own record; a row that cannot be matched keeps its place at the end. */
+function hoCiAt(){ var m={}; ((((state.ci||{}).data)||{}).items||[]).forEach(function(x){ var k=lc((x.title||'(başlıksız ilan)')+'|'+(x.publisher||'')); if(!m[k]) m[k]=Date.parse(x.at)||0; }); return m; }
+function hoOrder(L,how){
+  if(!how) return; var T=how==='tarih'?hoCiAt():null, cell=function(r,s){ var n=r.querySelector(s); return n?n.textContent.trim():''; };
+  var key=function(r){ return how==='tarih'?-(T[lc(cell(r,'.cit strong')+'|'+cell(r,'.c1'))]||0):lc(L.kind==='ilan'?cell(r,how==='yer'?'.c2':'.c1'):cell(r,'h3,b,strong,td')); };
+  var last=L.rows[L.rows.length-1].nextSibling, R=L.rows.map(function(r,i){ return [key(r),i,r]; }).sort(function(a,b){ if(typeof a[0]==='number') return a[0]-b[0]||a[1]-b[1]; if(!a[0]!==!b[0]) return a[0]?-1:1; return a[0].localeCompare(b[0],'tr')||a[1]-b[1]; });
+  L.rows=R.map(function(x){ x[2].parentNode.insertBefore(x[2],last); return x[2]; });
+}
+function hoFilter(L,q,cnt){ var w=hoFold(q||'').trim().split(/\s+/).filter(Boolean), n=0; L.rows.forEach(function(r){ var t=w.length?hoFold(r.textContent):'', ok=w.every(function(x){ return t.indexOf(x)!==-1; }); r.classList.toggle('ho-off',!ok); if(ok&&!r.hidden) n++; }); cnt.textContent=w.length?n+' / '+L.rows.length+' kayıt':L.rows.length+' kayıt'; }
+function hoBars(v){
+  hoLists(v).forEach(function(L,i){
+    var id=rtKey()+'~'+i, cnt=el('span',{'class':'ho-c','aria-live':'polite'}), inp=el('input',{type:'search','data-ho-q':id,placeholder:'Bu listede ara',value:HO.q[id]||'','aria-label':'Bu listede ara'}), opts=L.kind==='ilan'?[['','Uygunluk sırası'],['tarih','En yeni önce'],['firma','Şirkete göre'],['yer','Lokasyona göre']]:[['','Varsayılan sıra'],['ad','Ada göre']];
+    var sel=el('select',{'aria-label':'Sıralama'},opts.map(function(o){ return el('option',{value:o[0],text:o[1],selected:o[0]===(HO.sort[id]||'')}); }));
+    inp.addEventListener('input',function(){ HO.q[id]=inp.value; hoFilter(L,inp.value,cnt); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='ArrowDown'){ e.preventDefault(); hoStep(L,null,1); } else if(e.key==='Escape'&&inp.value){ e.stopPropagation(); inp.value=''; HO.q[id]=''; hoFilter(L,'',cnt); } });
+    sel.addEventListener('change',function(){ HO.sort[id]=sel.value; render(); });
+    L.box.addEventListener('keydown',function(e){ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return; if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; var r=L.rows.filter(function(x){ return x===e.target||x.contains(e.target); })[0]; if(!r) return; e.preventDefault(); hoStep(L,r,e.key==='ArrowDown'?1:-1); });
+    hoOrder(L,HO.sort[id]); var bar=el('div',{'class':'ho-bar','data-ho-bar':L.kind},[inp,sel,cnt]), at=L.kind==='tablo'?L.box.closest('table'):L.kind==='ilan'?L.box.querySelector(':scope>.cihead')||L.rows[0]:L.box; if(at.parentNode) at.parentNode.insertBefore(bar,at);
+    hoFilter(L,HO.q[id],cnt);
+  });
+}
+function hoStep(L,row,by){ var R=L.rows.filter(function(r){ return !r.hidden&&!r.classList.contains('ho-off'); }), i=row?R.indexOf(row)+by:0, r=R[i]; if(!r) return; var b=r.matches('button,[tabindex]')?r:r.querySelector('button')||r; if(b===r&&!r.matches('button')) r.tabIndex=-1; b.focus(); }
+
+/* ---- the one hook: after the screen is drawn, by the module in charge of it ---- */
+/** The screen a preference belongs to: a module and its section, never a single record. */
+function hoScr(){ return state.view===OPS_V?'@ops':String(rtKey()||'').split('/').slice(0,2).join('/')||'#'; }
+function hoView(){ var p=uxPrefs(), k=hoScr(); return p.views[k]||p.look.view; }
+function hoToggle(){ var m=hoView(), k=hoScr(), set=function(x){ return function(){ uxSet(function(p){ if(x===p.look.view) delete p.views[k]; else p.views[k]=x; }); }; }; return el('div',{'class':'h-vw',role:'group','aria-label':'Bu ekranın görünümü'},[['sahne','hstage','Sahne görünümü'],['liste','hlist','Liste görünümü']].map(function(x){ return el('button',{type:'button','data-hv':x[0],'aria-pressed':m===x[0]?'true':'false','aria-label':x[2],title:x[2],onclick:set(x[0])},[ic(x[1])]); })); }
+var HO_WARN='.err-box,[role=alert],[data-soft-fail],[data-ci-stale],[data-ci-wait],.hx-e[role=status],[data-pubrisk],[data-pubwait],[data-pubheld],[data-pubhand]';
+/** Lays one screen out. o.tabs: the module's own tab rows; o.main(): the composition; o.root: where it stands, so that the module's own styles keep working; what it leaves over goes, whole, under "Tüm kayıtlar ve işlemler". */
+function hoScene(v,o){
+  var root=o.root||v.querySelector('.af')||v, bar=el('div',{'class':'h-tabs'}), warn=el('div',{'class':'h-keep'}), key=hoScr(), isRoot=root===v;
+  hoMove(bar,o.tabs); if(o.main&&!o.solo) (window.innerWidth>860&&$('ho-vw')||bar).appendChild(hoToggle());
+  var list=!o.main||(!o.solo&&hoView()==='liste'), main=list?null:o.main();
+  if(bar.childNodes.length) v.insertBefore(bar,v.firstChild);
+  var left=[]; Array.prototype.slice.call(v.children).forEach(function(n){ if(n===bar) return; if(n===root&&!list) Array.prototype.slice.call(n.children).forEach(function(k){ left.push(k); }); else left.push(n); });
+  if(list){ var full=hoMove(el('div',{'class':'h-full'}),left); v.appendChild(full); return; }
+  left.forEach(function(n){ if(n.matches(HO_WARN)) warn.appendChild(n); });
+  var comp=hoMove(el('div',{'class':'h-comp'}),main), inn=el('div',{'class':'h-in'}); left.forEach(function(n){ if(n.parentNode!==warn&&!comp.contains(n)) inn.appendChild(n); }); /* an empty box stays too: the module may fill it at a press */
+  /* a warning is never folded away, however deep it stood; one inside a part the module itself keeps closed stays there */
+  hoQ(inn,HO_WARN).forEach(function(n){ if(n.parentNode&&!n.parentNode.closest(HO_WARN)&&!n.closest('details:not([open])')&&!n.hidden&&n.textContent.trim()) warn.appendChild(n); });
+  if(isRoot) root=v; else root.classList.add('h-root'); root.insertBefore(comp,isRoot&&bar.parentNode?bar.nextSibling:root.firstChild); if(warn.childNodes.length) root.insertBefore(warn,comp);
+  if(inn.childNodes.length){ var some=hoQ(inn,'input,img,button').length||inn.textContent.trim(), k=key+(o.rkey||''), det=el('details',{'class':'h-rest',open:HO.open[k]?'open':false},[el('summary',{text:o.rest||'Tüm kayıtlar ve işlemler'}),inn]); det.addEventListener('toggle',function(){ HO.open[k]=det.open; }); det.hidden=!some; root.appendChild(det); }
+}
+var renderHo=render;
+render=function(){
+  var a=document.activeElement, q=a&&a.getAttribute&&a.getAttribute('data-ho-q'), at=q?a.selectionStart:0;
+  var y=window.scrollY, key=state.data?rtKey():null; renderHo.apply(null,arguments); if(!state.data||!hoOn()) return; var v=$('view');
+  /* the open record keeps its place under the owner's eyes: what is laid out around it now must not push it away */
+  var rec=y>0&&key===HO.key?hoQ(v,'[data-rec]').filter(function(n){ return n.offsetParent; })[0]:null, t0=rec?rec.getBoundingClientRect().top:0; HO.key=rtKey();
+  var sl=$('ho-vw'), f=HO.paint[state.view]; if(sl) sl.textContent=''; var good=soft('holo',function(){ if(f) f(v,state.data); else hoScene(v,{}); return true; },false);
+  if(!good){ renderHo.apply(null,arguments); soft('holo',function(){ hoScene(v,{}); },null); } /* a drawing that fails never costs a function: the module's own screen stands there */
+  soft('holo-liste',function(){ hoBars(v); hoCharts(v); },null);
+  if(rec&&rec.isConnected){ var by=Math.round(rec.getBoundingClientRect().top-t0); if(by) window.scrollBy(0,by); }
+  if(q){ var n=hoQ(v,'[data-ho-q]').filter(function(x){ return x.getAttribute('data-ho-q')===q; })[0]; if(n){ n.focus({preventScroll:true}); try{ n.setSelectionRange(at,at); }catch(e){} } }
+};
+PCCM.ok('51-holo-kit');
+</script>
+<script data-mod="52-holo-shell">
+'use strict';
+/* ===== B - Holo, part 2: the shell of the prototype: mark and date, module name, signals, slanted sections, the dock; command window (Ctrl+K) and the quick personalisation window. It only opens screens that exist; no decision, sending or publishing starts here. The former side menu stays whole as a drawer behind the mark. ===== */
+IC.pulse=IC.pulse||'M3 12h4l3-8 4 16 3-8h4'; IC.rose=IC.rose||'M12 3a9 9 0 100 18 9 9 0 000-18M15.5 8.500l-2 5-5 2 2-5z'; IC.slide=IC.slide||'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4'; IC.find=IC.find||'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20'; IC.star=IC.star||'M12 4l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z';
+/** Every screen and sub-tab with an address of its own. */
+function hoScreens(){
+  var L=[['','Ana sayfa','PCC','home']], K='Kariyer', B='Bright Discovery Studio', add=function(h,t,m,i){ L.push([h,t,m,i]); };
+  soft('komut',function(){ CWS_MAIN.forEach(function(m){ add('#career/'+m[2],m[1],K,'case'); }); Object.keys(CWS_SUB).forEach(function(k){ CWS_SUB[k].forEach(function(s){ if(s[0]!=='auto'&&!L.some(function(x){ return x[0]==='#career/'+s[0]; })) add('#career/'+s[0],s[1],K,'case'); }); }); add('#career/tracker','Ayrıntılı takip tablosu',K,'case'); },null);
+  soft('komut',function(){ Object.keys(BT).forEach(function(k){ if(k!=='out') add('#studio/'+k,Array.isArray(BT[k])?BT[k][0]:BT[k],B,'film'); }); [['#studio/plan/liste','Yayın planı, liste'],['#studio/plan/gecmis','Yayın geçmişi'],['#studio/lib/kitap','Kütüphane, kitaplar'],['#studio/lib/video','Kütüphane, videolar'],['#studio/lib/thumb','Kütüphane, kapaklar'],['#studio/lib/kar','Kütüphane, karuseller'],['#studio/perf/web','Web sitesi performansı']].forEach(function(x){ add(x[0],x[1],B,'film'); }); },null);
+  soft('komut',function(){ Object.keys(OT).forEach(function(k){ add('#outreach/'+k,'Outreach: '+(Array.isArray(OT[k])?OT[k][0]:OT[k]),B,'send'); }); },null);
+  soft('komut',function(){ NT.forEach(function(t){ add('#news/'+t[0],t[1],'Haberler','globe'); }); },null); soft('komut',function(){ FT.forEach(function(t){ add('#finance/'+t[0],t[1],'Finans','chart'); }); },null); soft('komut',function(){ FLT.forEach(function(t){ add('#flights/'+t[0],t[1],'Uçuş radarı','send'); }); },null);
+  add('#projeler','Projeler','PCC','chart'); L.push(['@ops','Operasyon Evreni','Operasyon','target']); Object.keys(RT_V).forEach(function(k){ if(k!=='projeler') add('#'+k,vlabel(RT_V[k]),k==='settings'?'PCC':'Operasyon','gear'); }); return L;
+}
+/** The detailed tracker has no address of its own in the career workspace: it is opened the way its own button does it. */
+function hoGo(h){ if(h==='@ops') return go(OPS_V); if(h==='#career/tracker'){ ui.cwsLegacy=true; ui.aft='tracker'; ui.af={tab:'tracker',id:''}; AFN=true; try{ go(CAREER_V); } finally{ AFN=false; } return; } rtGo(h); }
+/** Records that are already loaded: applications, listings, contents. */
+function hoRecords(){
+  var d=state.data||{}, out=[]; soft('komut',function(){ if(d.dpo) careerAll(d).forEach(function(a){ out.push([a.id,afParts(a).title,'Başvuru kaydı · '+statLab(a.status),'case',function(){ openAF('opps',a.id); }]); }); },null);
+  soft('komut',function(){ (((state.ci||{}).data||{}).items||[]).forEach(function(it){ out.push([it.id,it.title||'(başlıksız ilan)','İlan · '+[it.publisher,it.location].filter(Boolean).join(' · '),'case',function(){ hxOpenCi(it); }]); }); },null);
+  soft('komut',function(){ if(d.pimo&&d.pimo.content) bdsGroups(d.pimo).forEach(function(g){ out.push([g.key,g.title,'İçerik · yayın kaydı','film',function(){ ui.bsel=g.key; ui.bt='plan'; go(BDS_V); }]); }); },null); return out;
+}
+function hoClose(){ var o=$('ho-ov'); if(!o) return; o.remove(); if(HO.back&&HO.back.isConnected) HO.back.focus(); HO.back=null; }
+function hoOpen(){
+  if($('ho-ov')||!state.data||!hoOn()) return; HO.back=document.activeElement; var scr=hoScreens(), rec=null, at=0, rows=[];
+  var inp=el('input',{type:'search',id:'ho-in',placeholder:'Ekran, ilan, başvuru veya içerik ara',autocomplete:'off',role:'combobox','aria-expanded':'true','aria-controls':'ho-ls','aria-label':'Komut penceresi'}), ul=el('ul',{id:'ho-ls',role:'listbox'});
+  var star=function(h){ uxSet(function(p){ var i=p.fav.indexOf(h); if(i>=0) p.fav.splice(i,1); else if(p.fav.length<8) p.fav.push(h); else toast('En fazla 8 yıldızlı ekran olabilir.','warn'); }); draw(); inp.focus(); };
+  function pick(i){ var r=rows[i]; if(!r) return; HO.back=null; hoClose(); if(r[4]) r[4](); else hoGo(r[0]); }
+  function mark(i){ at=Math.max(0,Math.min(rows.length-1,i)); Array.prototype.forEach.call(ul.children,function(n,k){ n.classList.toggle('on',k===at); n.setAttribute('aria-selected',k===at?'true':'false'); if(k===at&&n.scrollIntoView) n.scrollIntoView({block:'nearest'}); }); }
+  function draw(){ var w=hoFold(inp.value).trim().split(/\s+/).filter(Boolean), fav=uxPrefs().fav, hit=function(r){ var t=hoFold(r[1]+' '+r[2]); return w.every(function(x){ return t.indexOf(x)!==-1; }); };
+    if(w.length&&!rec) rec=hoRecords(); rows=(w.length?scr.filter(hit).slice(0,12).concat(rec.filter(hit).slice(0,18)):scr.filter(function(r){ return fav.indexOf(r[0])!==-1; }).concat(scr.filter(function(r){ return fav.indexOf(r[0])===-1; }))); ul.textContent='';
+    rows.forEach(function(r,i){ var on=fav.indexOf(r[0])!==-1; ul.appendChild(el('li',{role:'option'},[el('button',{type:'button','class':'hi',tabindex:'-1',onclick:function(){ pick(i); }},[el('b',{text:r[1]}),el('small',{text:r[2]})]),!r[4]&&/^#/.test(r[0])?el('button',{type:'button','class':'hs',tabindex:'-1','aria-pressed':on?'true':'false','aria-label':r[1]+(on?': yıldızı kaldır':': yıldızla'),onclick:function(){ star(r[0]); }},[on?'★':'☆']):null])); });
+    if(!rows.length) ul.appendChild(el('li',null,[el('p',{'class':'hf',text:'Yüklü kayıtlarda eşleşme yok.'})])); mark(0); }
+  inp.addEventListener('input',draw);
+  var ov=el('div',{id:'ho-ov','class':'ho-ov',role:'dialog','aria-modal':'true','aria-label':'Komut penceresi',onclick:function(e){ if(e.target===ov) hoClose(); }},[el('div',{'class':'ho-cmd'},[inp,ul,el('div',{'class':'hf',text:'↑ ↓ gez · Enter aç · Esc kapat · yıldızlı ekranlar başta durur'})])]);
+  ov.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); hoClose(); } else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); mark(at+(e.key==='ArrowDown'?1:-1)); } else if(e.key==='Enter'&&e.target===inp){ e.preventDefault(); pick(at); } else if(e.key==='Tab'){ e.preventDefault(); inp.focus(); } });
+  document.body.appendChild(ov); draw(); inp.focus();
+}
+/* ---- the dock ---- */
+var HO_DOCK=[['Daily Briefing','Ana','home'],[CAREER_V,'Kariyer','case'],[BDS_V,'Studio','film'],['Economy & Markets','Finans','chart'],[FL_V,'Uçuş','send'],['World News & Breaking News','Haber','globe'],[PRJ_V,'Projeler','rose'],[OPS_V,'Sistem','pulse'],['Settings','Ayar','slide']];
+var HO_SYS=[[OPS_V,'Evren'],['Overview','Genel durum'],['Automation Control','Otomasyonlar'],['AI Command Center','Komutlar'],['Daily Action Center','İşler'],['System Health','Sistem sağlığı']];
+function hoIsSys(v){ return HO_SYS.some(function(x){ return x[0]===v; }); }
+function hoDock(){
+  var n=$('ho-dock'), d=state.data; if(!n){ n=el('nav',{id:'ho-dock','aria-label':'Modüller'}); document.body.appendChild(n); }
+  var x=d&&!d.partial?derived(d):null, cnt={}; if(d){ cnt[CAREER_V]=soft('dok',function(){ return careerWaits(d); },0); cnt[BDS_V]=soft('dok',function(){ return bdsState(d).total; },0); if(x) cnt[OPS_V]=x.bad.length+x.warn.length; }
+  var at=n.scrollLeft; n.textContent=''; HO_DOCK.forEach(function(m){ var on=state.view===m[0]||(m[0]===OPS_V&&hoIsSys(state.view)), c=cnt[m[0]]; n.appendChild(el('button',{type:'button','class':on?'on':'','aria-current':on?'page':false,'aria-label':vlabel(m[0])+(c?': '+c+' bekleyen':''),'data-dock':m[1],onclick:function(){ go(m[0]); }},[ic(m[2]),el('span',{text:m[1]}),c?el('i',{'class':m[0]===OPS_V&&x&&x.bad.length?'err':'',text:String(c)}):null])); });
+  n.appendChild(el('button',{type:'button','class':'h-mb','aria-haspopup':'dialog','data-dock':'more',onclick:function(){ PWA.more=true; pwaMore(); }},[ic('grid'),el('span',{text:'Tümü'})])); n.scrollLeft=at;
+  var on=n.querySelector('.on'); if(on&&HO.docked!==state.view){ HO.docked=state.view; n.scrollLeft=on.offsetLeft-(n.clientWidth-on.offsetWidth)/2; }
+}
+/** The sections of the system module: one row over screens that had their own menu entries. */
+function hoSysTabs(){ return el('div',{'class':'aft',role:'tablist','aria-label':'Sistem bölümleri'},HO_SYS.map(function(x){ return el('button',{type:'button',role:'tab','aria-selected':state.view===x[0]?'true':'false',onclick:function(){ go(x[0]); }},[x[1]]); })); }
+function hoTools(){
+  var t=document.querySelector('.top'), m=$('menu'), r=$('refresh'); if(!t||!m||!r) return;
+  if(!$('ho-find')){
+    m.appendChild(el('span',{'class':'h-only pmark','aria-hidden':'true'},[hoMark()])); m.appendChild(el('span',{'class':'h-only h-date',id:'ho-date'}));
+    t.insertBefore(el('span',{id:'ho-vw','class':'h-only'}),r);
+    t.insertBefore(el('button',{type:'button',id:'ho-al','class':'h-only h-sig',onclick:function(){ go('System Health'); }}),r);
+    t.insertBefore(el('button',{type:'button',id:'ho-find','class':'h-only h-sig','aria-label':'Komut penceresini aç',title:'Ara (Ctrl K)',onclick:hoOpen},[ic('find')]),r);
+    t.insertBefore(el('button',{type:'button',id:'ho-set','class':'h-only h-sig','aria-label':'Kişiselleştir',title:'Kişiselleştir',onclick:hoPrefs},[ic('slide')]),r);
+  }
+  $('ho-date').textContent=tfmt('tr-TR',{timeZone:TZM,weekday:'long',day:'numeric',month:'long'}).format(new Date()).replace(/^(\d+ \S+) (.+)$/,'$2 $1');
+  var s=sysState(state.data), a=$('ho-al'), n=/^\d+/.exec(s[1]); a.className='h-only h-sig '+s[0]; a.textContent=state.data.partial?'Yükleniyor':s[0]==='ok'?'Sistem normal':(n?n[0]+(s[0]==='err'?' sorun':' uyarı'):s[1]); a.title=s[1]; a.setAttribute('aria-label','Sistem durumu: '+s[1]);
+}
+function hoMark(){ return S('svg',{viewBox:'0 0 120 120'},[S('circle',{cx:60,cy:60,r:43,fill:'none',stroke:'currentColor','stroke-opacity':'.35','stroke-width':'2.5'}),S('path',{d:'M60 16 72 48 104 60 72 72 60 104 48 72 16 60 48 48Z',fill:'none',stroke:'var(--ac,#38d5ff)','stroke-width':3}),S('path',{d:'M60 20 72 72 60 60 48 48Z',fill:'var(--ac,#38d5ff)'}),S('circle',{cx:60,cy:60,r:4,fill:'currentColor'})]); }
+/* ---- quick personalisation: the same card as on the settings screen, over any screen ---- */
+function hoPrefs(){
+  if($('ho-pf')||!state.data) return; HO.back=document.activeElement; var body=el('div',{'class':'h-pfb'}), draw=function(){ var f=document.activeElement&&document.activeElement.id, y=box.scrollTop, open_=$('ux-card')&&!ov.contains($('ux-card')); body.textContent=''; if(open_) body.appendChild(hoNote('Bu ayarlar açık olan ekranda; aynı kart arkada duruyor.')); else body.appendChild(uxCard()); box.scrollTop=y; var n=f&&$(f); if(n&&ov.contains(n)) n.focus(); if(!hoOn()) shut(); };
+  var shut=function(){ var o=$('ho-pf'); if(o) o.remove(); if(HO.back&&HO.back.isConnected) HO.back.focus(); HO.back=null; };
+  var box=el('div',{'class':'ho-cmd h-pf'},[el('div',{'class':'h-pfh'},[el('h2',{text:'Kişiselleştir'}),el('button',{type:'button','class':'h-sig','aria-label':'Kapat',onclick:shut},[ic('x')])]),body]), ov=el('div',{id:'ho-pf','class':'ho-ov',role:'dialog','aria-modal':'true','aria-label':'Kişiselleştir',onclick:function(e){ if(e.target===ov) shut(); }},[box]);
+  if(state.view==='Settings') return window.scrollTo(0,0);
+  ov.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); shut(); } }); ov.addEventListener('change',function(){ setTimeout(draw,0); }); ov.addEventListener('click',function(e){ if(e.target.closest('.h-pfb button')) setTimeout(draw,0); });
+  document.body.appendChild(ov); draw(); var f=body.querySelector('select'); if(f) f.focus();
+}
+document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&lc(e.key)==='k'&&state.data&&hoOn()){ e.preventDefault(); if($('ho-ov')) hoClose(); else hoOpen(); } });
+var navHo=nav;
+nav=function(){ navHo(); if(!state.data) return; soft('holo-kabuk',function(){ hoTools(); hoDock(); },null); };
+/* signed out: nothing of the former session stays in the window or in the list filters */
+var signedOutHo=signedOut; signedOut=function(m){ hoClose(); var pf=$('ho-pf'); if(pf) pf.remove(); HO.key=null; HO.q={}; HO.sort={}; HO.sel={}; HO.open={}; signedOutHo(m); };
+PCCM.ok('52-holo-shell');
+</script>
+<script data-mod="53-holo-stages">
+'use strict';
+/* ===== B - Holo, part 3: Home and Career in the layout of the original prototype. Every number, name and time is one the module already holds; what is not readable is said as unknown. The module's own forms and buttons are moved, never copied. docs/HOLO.md ===== */
+function hoOk(p){ return !!p&&!!p.state&&p.state!=='NONE'&&p.state!=='UNAVAILABLE'; }
+/** Bali clock as a part of the day, 0 to 24. */
+function hoHour(ms){ var h=hmM(ms).split(':'); return +h[0]+h[1]/60; }
+function hoDayShort(iso){ var t=Date.parse(iso); return isNaN(t)?'':tfmt('tr-TR',{timeZone:TZM,day:'numeric',month:'short'}).format(new Date(t)); }
+/** A list whose rows have no picture of their own: the ring counts them by tone, the rows stand beside it (the prototype's list screen). */
+function hoList(L,big,mid,rows,key){ return hoGrid('ls',hoCore(L,big,mid,key),null,rows); }
+
+/** The tone a row already shows in words; a row without one is plain information. */
+function hoTones(nodes,sel){ var L=[]; nodes.forEach(function(n){ (n.matches(sel)?[n]:hoQ(n,sel)).forEach(function(r){ var t=['err','warn','ok'].filter(function(k){ return r.querySelector('.tg.'+k+',.pill.'+k+',.h-tag.h-'+k); })[0]; L.push({t:t||'info'}); }); }); return L; }
+/** Every list screen without a picture of its own: the module's own rows, whole, beside their count. */
+function hoListOf(root,skip,mid,sel){ sel=sel||'.afr,button.afc'; var N=[].slice.call(root.children).filter(function(n){ return !(skip||[]).some(function(s){ return s&&(n===s||n.contains(s)); })&&!n.matches('.h-tabs,.err-box,[data-soft-fail]')&&(n.textContent.trim()||n.querySelector('input,img')); }), L=hoTones(N,sel); return hoList(L,String(L.length),mid||'kayıt',hoMove(el('div',{'class':'h-lst'}),N)); }
+
+/* ---- Home: the day in Bali ---- */
+/** What has an hour today: publications, runs with evidence, the mails that went out. Nothing is planned or guessed here. */
+function hoDay(d){
+  var now=Date.now(), today=dKeyM(now), p=d.pimo||{}, L=[], next=null, mine=function(ms){ return ms!==null&&!isNaN(ms)&&dKeyM(ms)===today; };
+  if(hoOk(p)) soft('gun-yayin',function(){ bdsGroups(p).forEach(function(g){ var by={}; g.items.forEach(function(x){
+      if(x.ms===null) return; if((x.st==='sched'||x.st==='appr')&&x.ms>now&&(!next||x.ms<next.ms)) next={ms:x.ms,t:g.title,go:g.key};
+      if(mine(x.ms)){ var k=hmM(x.ms); (by[k]=by[k]||{ms:x.ms,x:[]}).x.push(x); } });
+    Object.keys(by).forEach(function(k){ var e=by[k], R={err:4,warn:3,info:2,ok:1,mute:0}, t=e.x.reduce(function(w,x){ var s=hoTone((BST[x.st]||BST.unk)[1]); return R[s]>R[w]?s:w; },'mute'), one=e.x.length===1?e.x[0].plat:e.x.length+' platform';
+      L.push({ms:e.ms,t:t,n:'Yayın: '+one,full:g.title+' · '+e.x.map(function(x){ return x.plat+': '+(BST[x.st]||BST.unk)[0]; }).join(', '),w:3,fn:function(){ ui.bsel=g.key; ui.bt='plan'; go(BDS_V); }}); }); }); },null);
+  var T={failed:'err',blocked:'err',running:'info',scheduled:'info',idle:'ok',unknown:'mute'};
+  soft('gun-ajan',function(){ opsAll(opsNow()).forEach(function(a){ var ms=Date.parse(a.last||''); if(!mine(ms)) return; var t=T[a.status]||'mute'; if(t==='ok'&&(a.errors||[]).length) t='warn'; L.push({ms:ms,t:t,n:a.label+(t==='err'?': '+lc(OPS_ST[a.status]):''),full:a.name+' · '+a.health,w:t==='err'?4:1,fn:function(){ opsSelect({dept:a.dept,agent:a.id}); go(OPS_V); }}); }); },null);
+  var o=d.outreach||{}, sent=hoOk(o)?(o.rows||[]).map(function(r){ return Date.parse(r.sentAt||''); }).filter(mine):[];
+  if(sent.length) L.push({ms:Math.max.apply(null,sent),t:'ok',n:sent.length+' tanıtım e-postası',full:'Outreach: bugün gönderilen',w:2,fn:function(){ ui.bt='out'; go(BDS_V); }});
+  var B=d.dpo?careerBrief(d):null; if(B) (B.replies||[]).forEach(function(a){ var ms=Date.parse(((state.thr||{})[a.id]||{}).incoming&&state.thr[a.id].incoming.at||a.updated||''); if(mine(ms)) L.push({ms:ms,t:'warn',n:'Recruiter yanıtı',full:afParts(a).company+' · yanıt',w:3,fn:function(){ openAF('replies',a.id); }}); });
+  return {L:L.sort(function(a,b){ return a.ms-b.ms; }),next:next,ok:hoOk(p)};
+}
+function hoTodo(v){ return hoQ(v,'[data-blk=prio] ol.hx-dec>li').map(function(li){ var b=li.querySelector('button.afr'), q=function(s){ var n=li.querySelector(s); return n?n.textContent.trim():''; }, t=q('.g b'), s=q('.g .sm'); return b&&t?{t:t,s:[q('.hx-pm'),s].filter(Boolean).join(' · '),tone:/geçti|hata|başarısız|engel|sorun/i.test(t+' '+s)?'err':/yanıt|cevap/i.test(t)?'info':'warn',fn:function(){ b.click(); }}:null; }).filter(Boolean); }
+function hoDial(d,todo){
+  var now=Date.now(), h=hoHour(now)*15, D=hoDay(d), g=hoPol(300,300,262,h), n=Math.max(1,todo.length), room=hoRoom(), nodes=[], w=360/n;
+  var inner=hoC(288,'stroke-opacity=".5"')+hoTicks(276,96,6)+hoA(244,0,Math.max(.5,h),'var(--ac)',3)+hoA(244,h,359.9,'var(--ln)',3)+hoP('M300 300L'+g[0].toFixed(1)+' '+g[1].toFixed(1),'var(--ac)',0,'stroke-opacity=".5"')+todo.map(function(x,i){ return hoA(100,i*w+2,(i+1)*w-2,HO_SV[x.tone],16); }).join('')+hoC(114,'stroke-dasharray="3 7"');
+  if(!todo.length) inner+=hoA(100,0,359.9,'var(--ln)',16);
+  D.L.forEach(function(e){ var a=hoHour(e.ms)*15, ti=hmM(e.ms)+' '+e.full; nodes.push(hoAt(hoPip(e.t,ti,e.fn),244,a)); var q=hoPol(300,300,244,a); room(q[0],q[1],12,12); });
+  D.L.slice().sort(function(a,b){ return b.w-a.w||a.ms-b.ms; }).forEach(function(e){
+    var a=hoHour(e.ms)*15, p=hoPol(300,300,244,a), low=Math.abs(a-180)<26, right=a>180, u=hoUnit(), tw=Math.min(130,(26+e.n.length*6.4)/u), x=low?p[0]:p[0]+(right?1:-1)*(14+tw/2), y=low?p[1]-34:p[1];
+    if(Math.hypot(Math.max(0,Math.abs(x-300)-tw/2),Math.max(0,Math.abs(y-300)-20/u))<112||!room(x,y,tw,46/u)) return; var l=hoAt(hoLb(hmM(e.ms),'',e.fn,'o bare'),244,a); l.textContent=''; l.appendChild(el('span',{'class':'num',text:hmM(e.ms)})); l.appendChild(el('br')); l.appendChild(document.createTextNode(e.n));
+    l.style.transform=low?'translate(-50%,calc(-100% - 12px))':right?'translate(13px,-50%)':'translate(calc(-100% - 13px),-50%)'; l.style.textAlign=low?'center':right?'left':'right'; l.style.whiteSpace='normal'; l.style.width='max-content'; l.style.maxWidth=Math.round(tw*u+8)+'px'; l.title=e.full; nodes.push(l); });
+  [0,6,12,18].forEach(function(x){ nodes.push(hoAt(el('span',{'class':'num h-mu',style:'font-size:13px',text:(x<10?'0':'')+x}),306,x*15)); });
+  var st=hoStage('gun',inner,nodes,[el('div',{'class':'h-big','data-ho-clock':'1',text:hmM(now)}),el('p',{text:d.partial?'yükleniyor':todo.length?todo.length+' karar':'karar yok'}),el('p',{'class':'h-mu',text:'Bali saati'})],'Bugünün akışı: '+(D.L.map(function(e){ return hmM(e.ms)+' '+e.n; }).join(', ')||'saatli kayıt yok'));
+  st.id='ho-gun'; var nx=D.next?hoBtnLk('Sıradaki yayın: '+hxSoon(D.next.ms)+' · '+D.next.t,function(){ ui.bsel=D.next.go; ui.bt='plan'; go(BDS_V); }):el('span',{'class':'h-mu',text:d.partial?'Yayınlar yükleniyor':D.ok?'Planlı yayın yok':'Yayın kaydı okunamadı; yayın yok anlamına gelmez'});
+  return [st,el('p',{'class':'h-cap'},[nx])];
+}
+function hoBtnLk(t,fn){ return el('button',{type:'button','class':'h-lk',onclick:fn},[t]); }
+setInterval(function(){ if(document.hidden) return; var c=document.querySelector('[data-ho-clock]'), t; if(c&&(t=hmM(Date.now()))!==c.textContent) c.textContent=t; },20000);
+/** The panels on the right of Home, in the order and number the owner chose. */
+var HO_HOME={
+  kariyer:function(d){ var B=d.dpo?careerBrief(d):null, ci=hxNewCi(), top=(ci||[])[0], F=state.ci||{}, no=d.partial?'Yükleniyor':'Okunamadı; yok anlamına gelmez', n=ci?ci.length:null;
+    return ['Kariyer',[hoRo(n===null?'Yeni ilanlar':n?n+' yeni ilan':'Yeni ilan yok',n===null?(F.err?no:'Yükleniyor'):top?'En uygun: '+(top.publisher||top.title):'',n,function(){ cwsGo('inbox'); }),hoRo(B?B.ready+' hazır başvuru':'Hazır başvurular',B?[B.ready?'Onayını bekliyor':'',B.newReplies?B.newReplies+' recruiter yanıtı':''].filter(Boolean).join(' · '):no,B?B.ready:null,function(){ cwsGo('apps'); })]]; },
+  studio:function(d){ var p=d.pimo||{}, ok=hoOk(p), no=d.partial?'Yükleniyor':'Okunamadı; yok anlamına gelmez', n=ok?bdsState(d).total:null, nx=ok?bNextSlot(p):null, tab=function(t){ return function(){ ui.bt=t; go(BDS_V); }; };
+    return ['Studio',[hoRo(n===null?'İçerik onayı':n?n+' karar bekliyor':'Bekleyen karar yok',n===null?no:nx?'Sıradaki yayın: '+hxSoon(nx):'Planlı yayın yok',n,tab(n?'onay':'plan')),ok?hoRo('Üretim',!p.flow||p.flow.error?'Veri okunamadı':'açık iş',!p.flow||p.flow.error?null:(p.flow.items||[]).length,tab('hat')):null].filter(Boolean)]; },
+  finance:function(){ var F=state.fin||{}, r=F.data, L=r?(r.market||[]).filter(function(c){ return c.state==='LIVE'||c.state==='STALE'; }).sort(function(a,b){ return hoMk(a)-hoMk(b); }).slice(0,3):[];
+    return ['Piyasa',L.length?L.map(function(c){ return hoRo(c.label,c.unit+(c.state==='STALE'?' · eski':''),hoChg(c),function(){ HO.sel.fin=c.id; go('Economy & Markets'); }); }):[hoRo('Göstergeler',F.loading||!F.loaded?'Yükleniyor':'Okunamadı','',function(){ go('Economy & Markets'); })]]; },
+  news:function(){ var N=state.news||{}, it=((N.data||{}).items||[])[0]; return ['Dünya',[it?hoRo(it.title,[it.publisher,agoTr(it.published)].filter(Boolean).join(' · '),'',function(){ HO.sel.haber=it.url; go('World News & Breaking News'); }):hoRo('Haberler',N.loading||!N.loaded?'Yükleniyor':'Okunamadı','',function(){ go('World News & Breaking News'); })]]; },
+  ucus:function(){ var F=state.fl||{}, r=F.data, f=r&&r.best&&(r.best['IST-DPS']||r.best.RT||r.best['DPS-IST']), old=r&&r.state==='STALE';
+    if(!F.loaded&&!F.busy&&!HO.flAsk){ HO.flAsk=1; setTimeout(function(){ if(state.view==='Daily Briefing'&&state.data) homeFlightLine(); },3500); } /* the flight module's own reading, once, after the start-up */
+    return ['Dünya',[hoRo(f?f.from+'–'+f.to+' '+flMoney(f.price,f.cur):'Uçuş fiyatları',f?hoDayShort(f.dep)+(old?' · kayıt eski':' · en düşük doğrulanmış'):F.err?'Okunamadı; fırsat yok anlamına gelmez':r?'Doğrulanmış fiyat yok':'Yükleniyor','',function(){ go(FL_V); })]]; }
+};
+function hoMk(c){ var i=MK_ORDER.indexOf(c.id); return i<0?99:i; }
+function hoChg(c){ var n=c.change, ok=n!=null&&isFinite(n); return el('span',{'class':'num'},[c.text,ok?el('small',{'class':n>=0?'h-ok':'h-err',text:(n>=0?'+':'−')+Math.abs(n).toFixed(2).replace('.',',')+(c.changeUnit?' '+c.changeUnit:'%')}):null]); }
+HO.paint['Daily Briefing']=function(v,d){
+  var r=v.querySelector('.af.hx'); if(!r){ hoScene(v,{}); return; }
+  hoScene(v,{root:r,rest:'Tüm özet, brifing ve kısayollar',main:function(){
+    var T=hoTodo(r), first=T[0], H=uxPrefs().home, more=hoQ(r,'[data-blk=prio] section>.hx-e').map(function(n){ return n.textContent; }).filter(function(x){ return /^\+\d/.test(x); })[0], R=[];
+    H.order.forEach(function(k){ if(H.hidden[k]) return; var x=soft('ev-'+k,function(){ return HO_HOME[k](d); },null); if(!x) return; var L=R[R.length-1]; if(L&&L[0]===x[0]) L[1]=L[1].concat(x[1]); else R.push([x[0],x[1],k]); });
+    return hoHud([hoPn('Şimdi',first?[el('b',{'class':'h-t20',text:first.t}),el('p',{'class':'h-mu',style:'margin:5px 0 0',text:first.s}),el('div',{'class':'h-acts'},[hoBtn('Aç',first.fn,1)])]:[el('p',{'class':'h-mu',text:d.partial?'Veriler yükleniyor…':d.dpo?'Şu an karar bekleyen bir iş yok.':'Takip tablosu okunamadığı için liste eksik olabilir.'})],{key:'simdi'}),
+        T.length>1?hoPn('Sonra',T.slice(1).map(function(x){ return hoRo(x.t,x.s,hoTag('',x.tone),x.fn); }).concat(more?[el('p',{'class':'h-mu',style:'margin:8px 0 0',text:more.replace(/;.*$/,'.')})]:[]),{key:'sonra'}):null],
+      hoDial(d,T),R.map(function(x){ return hoPn(x[0],x[1],{r:1,key:x[2]}); }));
+  }});
+};
+
+/* ---- Career ---- */
+function hoCarTabs(v){
+  var m=v.querySelector('.cwsmain'), s=v.querySelector('.cwsub'), f=v.querySelector('.cifilt'); if(!m) return [];
+  if(!m.querySelector('[data-ho-prof]')){ var pr=!!HO.sel.prof, b=el('button',{type:'button',role:'tab','data-ho-prof':'1','aria-selected':pr?'true':'false',onclick:function(){ HO.sel.prof=1; render(); window.scrollTo(0,0); }},['Profil ve sertifikalar']);
+    m.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t||t===b||!HO.sel.prof) return; HO.sel.prof=0; setTimeout(function(){ if(document.querySelector('[data-ho=profil]')) render(); },0); }); m.appendChild(b); if(pr) hoQ(m,'[aria-selected=true]').forEach(function(x){ if(x!==b) x.setAttribute('aria-selected','false'); }); }
+  if(HO.sel.prof) return [m]; [s,f].forEach(function(x){ if(x) x.classList.add('h-lo'); }); return [m,s,f];
+}
+/** Direction of the region a listing names: only words of the listing itself; without one it stands on the "not written" line. */
+var HO_REG=[['Kuzey',-20,45,/kuzey|north|norw|norve|\buk\b|united kingdom|birleşik krallık|england|scot|aberdeen|nether|hollanda|denmark|danimarka|german|almanya|balt|europe|avrupa|iceland|poland|polonya|finland|swed|ireland|belg/],
+  ['Güney',135,225,/afri|angola|niger|nijer|namib|brazil|brezil|austral|avustral|zealand|mozamb|south atlantic|ghana|gana\b/],
+  ['Batı',225,315,/ameri|gulf of mexico|meksika|mexico|\bus\b|\busa\b|\babd\b|houston|louisiana|canad|kanada|trinidad|carib|karayip|guyan|surinam/],
+  ['Doğu',45,135,/east|orta doğu|ortadoğu|katar|qatar|\bbae\b|\buae\b|emirat|dubai|dhabi|saudi|suudi|arabia|india|hind|singap|malay|malez|indones|endonez|china|çin|asia|asya|japan|japon|kore|vietnam|thai|tayland|mediter|akdeniz|turk|türk|egypt|mısır|hazar|caspian|azerb|black sea|karadeniz|kuwait|kuveyt|israel|cyprus|kıbrıs/]];
+var HO_NOREG=['Bölge yazmıyor',318,342], HO_FIT={A:[46,86],B:[108,158],C:[178,230],D:[248,264]};
+function hoRegion(it){ var t=lc([it.location,it.region].filter(Boolean).join(' ')); return t&&HO_REG.filter(function(r){ return r[3].test(t); })[0]||HO_NOREG; }
+/** Listings around the ship: the ring is the fit the inbox already gave, the number is the place in that order, the direction is the region. */
+// the free place nearest to a listing's own direction, inside the ring of its fit; dots may only come closer to each other when the ring is full
+function hoSpot(f,a,used){
+  var gap=matchMedia('(max-width:860px)').matches?46:35, best=null, cost=1e9;
+  [[1,60],[.86,90],[.86,180],[.7,180]].some(function(t){ var k=t[0]; [.5,.05,.95,.28,.72].forEach(function(z,i){ for(var s=0;s<=t[1];s+=5) [s,-s].forEach(function(o){ var c=s+i*3, p; if(c>=cost) return; p=hoPol(300,300,f[0]+(f[1]-f[0])*z,a+o); if(used.every(function(u){ return Math.hypot(u[0]-p[0],u[1]-p[1])>=gap*k; })){ best=p; cost=c; } }); }); return best; });
+  return best||hoPol(300,300,f[1],a);
+}
+function hoRadar(items,sel,pick){
+  var L=items.filter(function(x){ return HO_FIT[x.tier]; }).slice(0,40), nodes=[], used=[], by={}, room=hoRoom(), P={}, line='';
+  L.forEach(function(x){ var r=hoRegion(x); (by[r[0]]=by[r[0]]||{r:r,x:[]}).x.push(x); });
+  Object.keys(by).forEach(function(k){ var g=by[k], n=g.x.length; g.x.forEach(function(x,i){ var f=HO_FIT[x.tier], a=g.r[1]+(g.r[2]-g.r[1])*(i+.5)/n, best=hoSpot(f,a,used); used.push(best); P[x.id]=best; room(best[0],best[1],30,30); }); });
+  L.forEach(function(x,i){ var p=P[x.id], t=CI_TIER[x.tier], on=sel&&sel.id===x.id, fn=function(){ pick(x); }, where=x.location||HO_NOREG[0], nm=String(x.title||'(başlıksız ilan)'); if(nm.length>24) nm=nm.slice(0,23)+'…'; if(where.length>22) where=where.slice(0,21)+'…';
+    if(on) line=hoP('M300 300L'+p[0].toFixed(1)+' '+p[1].toFixed(1),'var(--ac)',0,'stroke-dasharray="5 5"');
+    nodes.push(hoXY(hoNd(i+1,t[1],(i+1)+'. '+x.title+' · '+[x.publisher,x.location,t[0]].filter(Boolean).join(' · '),on,fn),p[0]/6,p[1]/6));
+    var u=hoUnit(), w=(16+Math.max(nm.length,where.length)*6.6)/u, up=16+21/u, side=w/2+20, q=[[0,up],[0,-up],[side,0],[-side,0]].filter(function(z){ var y=p[1]+z[1], x=p[0]+z[0]; return y>14&&y<586&&x-w/2>-16&&x+w/2<616&&room(p[0]+z[0],y,w,40/u); })[0]||(on?[0,up]:null); if(q) nodes.push(hoXY(hoLb(nm,where,fn,'o'),(p[0]+q[0])/6,(p[1]+q[1])/6)); });
+  [['K',0],['D',90],['G',180],['B',270]].forEach(function(x){ nodes.push(hoAt(el('span',{'class':'num h-mu',text:x[0]}),304,x[1])); });
+  nodes.unshift(el('i',{'class':'h-sweep'}));
+  return hoStage('radar',[95,165,235].map(function(r){ return hoC(r); }).join('')+hoC(284,'stroke-opacity=".6"')+hoTicks(284,72)+hoP('M300 16V584M16 300H584','var(--ln)')+'<path d="M300 276l13 32-13-8-13 8z" fill="var(--ac)"/>'+line,nodes,null,'İlan radarı: '+L.length+' ilan; iç halka çok uygun, orta halka uygun, dış halka olabilir');
+}
+function hoRadarCap(n,all){ return el('p',{'class':'h-cap h-mu',text:n?'Merkeze yakın: daha uygun. Yön: ilandaki bölge (yaklaşık). Sayı: uygunluk sırası.'+(all>n?' İlk '+n+' ilan; tamamı listede.':''):'Bu listede ilan yok.'}); }
+function hoCarHome(v,d){
+  var B=careerBrief(d), ci=hxNewCi(), F=state.ci||{}, L=B.lists||{}, need=B.needsAction||[], no=d.partial?'yükleniyor':'okunamadı', to={apps:['apps'],hold:['apps','drafts'],need:['apps','need'],portal:['apps','portal'],follow:['replies','follow'],replies:['replies'],inbox:['inbox']};
+  var row=function(t,n,sec,sub){ return hoRo(t,n===null?no:'',el('span',{'class':'h-mid',text:n===null?'—':String(n)}),function(){ cwsGo(sec,sub); }); }, W=d.dpo?(L.processing||[]).length+(L.need||[]).length:null;
+  return hoHud(hoPn('Hat',[row('Yeni ilan',B.newListings,'inbox'),row('Hazır başvuru',B.ready,'apps'),row('İşlemde',W,'apps',(L.need||[]).length&&!(L.processing||[]).length?'need':'work'),row('Portal görevi',B.portal,'apps','portal'),row('Gönderilen',B.sent,'apps','answered'),row('Yanıt',B.newReplies,'replies')],{key:'hat'}),
+    ci?[hoRadar(ci,null,hxOpenCi),hoRadarCap(Math.min(40,ci.length),ci.length)]:[hoRadar([],null,hxOpenCi),el('p',{'class':'h-cap h-mu',text:F.err?'İlan kutusu okunamadı; yeni ilan yok anlamına gelmez.':'İlanlar yükleniyor…'})],
+    [hoPn('Senin adımın',need.length?need.map(function(x){ return hoRo(x.t,x.n+' kayıt',hoTag('',/need|replies/.test(x.k)?'warn':'info'),function(){ cwsGo.apply(null,to[x.k]||['overview']); }); }):[el('p',{'class':'h-mu',text:d.dpo?'Bekleyen adım yok.':'Takip tablosu '+no+'.'})],{r:1,key:'adim'}),
+     hoPn('Belgeler',[hoRo('Sertifika tarihleri','PCC’de kayıtlı değil',hoTag('Kayıt yok','mute'),function(){ HO.sel.prof=1; render(); window.scrollTo(0,0); })],{r:1,key:'belge'})]);
+}
+/** The certificates the Career module lists. It holds no date for them, so every part of the ring stands open. */
+function hoProfile(){
+  var src=afProfile(), box=hoQ(src,'section'), names=function(b){ return hoQ(b,'dl>div').map(function(x){ return [x.querySelector('dt').textContent,x.querySelector('dd').textContent]; }); }, C=names(box[1]||src), Q=box[0]?names(box[0]):[], n=C.length||1, w=360/n, note=src.querySelector('p');
+  var ok=C.filter(function(c){ return c[1]!=='Kayıt yok'; }).length, st=hoStage('profil',hoC(285,'stroke-dasharray="2 9"')+hoTicks(262,60)+C.map(function(c,i){ var no=c[1]==='Kayıt yok'; return hoA(214,i*w+3,(i+1)*w-3,no?'var(--ln2)':HO_SV.ok,20,no?'stroke-dasharray="4 7"':''); }).join('')+hoC(176),[],[el('div',{'class':'h-big',text:ok+' / '+C.length}),el('p',{'class':'h-mu',text:'tarihi kayıtlı'})],'Sertifikalar: '+ok+' / '+C.length+' tarihi kayıtlı');
+  return hoGrid('ls',st,null,[el('div',{'class':'h-lst'},C.map(function(c){ return el('div',{'class':'afr'},[ic('ship'),el('span',{'class':'g'},[el('b',{text:c[0]}),el('small',{'class':'h-mu',text:c[1]==='Kayıt yok'?'Bitiş tarihi PCC’de yok':''})]),hoTag(c[1],c[1]==='Kayıt yok'?'mute':'ok')]); })),note?hoNote(note.textContent):null,hoPn('Kariyer profili',Q.map(function(c){ return hoFact(c[0],c[1]); }),{key:'profil'})]);
+}
+/* the inbox: order of fit, the radar, the opened listing */
+function hoInbox(v,box){
+  var F=state.ci||{}, u=F.ui=F.ui||{}, all=((F.data||{}).items||[]), cur=u.tab||'yeni', L=all.filter(function(it){ return ciTab(it)===cur&&(cur!=='yeni'||it.tier!=='D'||u.low); }), shown=u.fit&&cur==='yeni'?L.filter(function(x){ return x.tier===u.fit; }):L;
+  var sel=all.filter(function(x){ return x.id===u.sel; })[0], card=box.querySelector('.cwsel'), wide=window.innerWidth>860;
+  if(!card&&wide&&shown.length&&/^(yeni|sonra)$/.test(cur)){ sel=shown[0]; var was=u.sel; u.sel=sel.id; card=soft('ilan-karti',function(){ return ciCard(sel,F); },null); u.sel=was; if(card) hoQ(box,'.cirowc').some(function(r){ if(r.querySelector('.cit strong')&&r.querySelector('.cit strong').textContent===(sel.title||'(başlıksız ilan)')&&!r.hidden){ r.classList.add('on'); return true; } return false; }); } /* shown, not selected: the inbox keeps its own choice */
+  var back=card&&card.querySelector('.afb .btn'); if(back&&/Listeye dön/.test(back.textContent)&&wide) back.parentNode.style.display='none';
+  var list=box.querySelector('.cilist'), rows=[]; (list?[].slice.call(list.childNodes):[].slice.call(box.children)).forEach(function(n){ if(n.nodeType===1&&n!==card&&!n.matches('.cisplit,.cipane,[data-ci-stale],[data-ci-wait]')) rows.push(n); });
+  var pick=function(it){ ciPick(it); render(); }, left=hoPn({yeni:'Uyum sırası'}[cur]||(CI_TABS.filter(function(t){ return t[0]===cur; })[0]||['',''])[1],[hoMove(el('div',{'class':'h-ci'}),rows)],{sc:1,key:'sira'});
+  var t=card&&card.querySelector('strong'), right=card?hoPn((sel&&sel.publisher)||'Seçilen ilan',[hoMove(el('div',{'class':'h-cicard'}),[card])],{r:1,sc:1,key:'ilan'}):null;
+  if(!L.length&&!F.data) return [left];
+  return hoHud(left,shown.length?[hoRadar(shown,sel,pick),hoRadarCap(Math.min(40,shown.length),shown.length)]:[hoRadar([],null,pick),hoRadarCap(0,0)],right,'inbox');
+}
+/* the prepared mail: queue and vacancy, the letter, the send gate */
+/** The four checks the Send button itself stands on, read from the same answers. */
+function hoGates(a){
+  var r=((state.thr||{})[a.id]||{}).reply||{}, t=(state.thr||{})[a.id]||{}, e=ui.afEdit&&ui.afEdit.id===a.id&&ui.afEdit.text.trim()!==String(r.body||'').trim()?ui.afEdit.text:null, z={kind:'career',id:a.id,messageId:r.messageId}; if(e!==null) z.body=e;
+  var c=(state.pre||{})[afPreKey(z)], x=c&&c.x||(e===null?afLocal(a.id,r):null), g=x?afGate(a,r,x,e===null?r.body:e,t.account):null, warn=afWarns(x), F=typeof r.attachments==='string'?soft('ek',function(){ return JSON.parse(r.attachments||'[]'); },[]):r.attachments||[], unk=['Kontrol ediliyor','mute'];
+  var ok=!!(x&&x.ok);
+  return [['Alıcı',!x?unk:ok&&r.to?['Doğrulandı','ok']:!ok&&/alıcı|\bCC\b/i.test(afSendErr(x.error))?['Uyuşmuyor','err']:['Doğrulanmadı','warn']],
+    ['Ek',F&&F.length?[!x?'Kontrol ediliyor':ok?F.length+' dosya':'Doğrulanmadı',!x?'mute':ok?'ok':'warn']:['Ek yok','warn']],
+    ['Taslak aynı',!x?unk:g===''?['Doğrulandı','ok']:g==='differs'?['Farklı','err']:g==='pending'||g==='active'?['Revizyon var','warn']:x.reauth?['Google doğrulaması','warn']:['Doğrulanmadı','warn']],
+    ['Kaynak',!x||!ok?unk[0]&&(x?['Doğrulanmadı','warn']:unk):warn.length?['Uyarı','warn']:['Doğrulandı','ok']]];
+}
+function hoGateRing(a,btn){
+  var ring=el('div',{'class':'h-gt'}), rows=el('div'), draw=function(){ var G=hoGates(a); ring.querySelectorAll('svg').forEach(function(s){ s.remove(); }); ring.insertBefore(hoSvg(200,200,G.map(function(g,i){ return hoP(hoArc(100,100,88,i*90+4,i*90+86),HO_SV[g[1][1]],8); }).join('')),ring.firstChild); rows.textContent=''; G.forEach(function(g){ rows.appendChild(hoRo(g[0],'',hoTag(g[1][0],g[1][1]))); }); };
+  var c=el('div',{'class':'c'}); ring.appendChild(c); if(btn) c.appendChild(btn); soft('kapi',draw,null);
+  if(btn&&window.MutationObserver) new MutationObserver(function(){ soft('kapi',draw,null); }).observe(btn,{attributes:true,subtree:true,attributeFilter:['data-ready','data-recheck','data-checking','data-verifying','data-reauth','disabled']});
+  return [ring,rows];
+}
+function hoMail(v,split){
+  var L=split.children[0], R=split.children[1], hd=R&&R.querySelector('.afhd[data-rec]'), st=hd&&hd.closest('.afstack'); if(!st) return null;
+  var id=hd.getAttribute('data-rec'), D=afLists(state.data), a=[].concat(D.drafts||[],D.replies||[],D.answered||[],D.follow||[],D.opps||[],D.need||[],D.processing||[]).filter(function(x){ return x&&x.id===id; })[0]||{id:id}, q=function(s){ return st.querySelector(':scope>'+s); };
+  var letter=q('section[aria-label^="Hazırlan"]')||q('section[aria-label="Cevap"]'), facts=q('.cwfs'), act=letter&&letter.querySelector('.afact'), one=act&&act.querySelector('[data-one-click]'), stack=L.querySelector('.afstack')||L, title=stack.querySelector('.afc>h3'), pg=R.querySelector(':scope>.afmb'), mail=q('.cwline1')||q('section[aria-label*="yazışma"]'), box=el('div',{'class':'h-let'}), reply=!!(mail&&mail.querySelector('.evo,blockquote,.evb'));
+  if(one) one.classList.add('h-one'); var notes=one&&one.querySelector('[data-card-warn]'), host=el('div',{'class':'afc h-gate'}), kids=[];
+  if(act){ var gr=one?hoGateRing(a,one.querySelector('button')&&one):null; if(gr) kids=kids.concat(gr); if(notes) kids.push(notes); kids.push(act); }
+  else kids.push(hoTag(letter?'Gönderilecek mesaj yok':'Hazır metin yok','mute'));
+  hoMove(box,[hd,reply?mail:null,letter]); hoMove(host,kids);
+  var low=el('div',{'class':'h-low'}); [].slice.call(st.children).forEach(function(n){ if(n!==facts) low.appendChild(n); });
+  return [hoHud([hoPn(title?title.textContent:'Sırada',[hoMove(el('div',{'class':'h-q'}),[stack])],{sc:1,key:'sirada'}),facts?hoPn('İlan',[facts],{sc:1,key:'ilan'}):null],[pg,box],[hoPn('Gönderim kapısı',[host],{r:1,key:'kapi'})],'mail top0'),low.childNodes.length?low:null];
+}
+HO.paint[CAREER_V]=function(v,d){
+  var tabs=hoCarTabs(v), box=v.querySelector('#careerinbox'), root=box||v.querySelector('.afcareer')||v.querySelector('.af'), split=v.querySelector('.afsplit'), phone=window.innerWidth<=860;
+  if(ui.cwsLegacy||ui.aft==='tracker'){ hoScene(v,{tabs:tabs}); return; }
+  if(HO.sel.prof){ hoScene(v,{tabs:tabs,root:root,solo:1,rkey:'prof',main:hoProfile}); return; }
+  if(box){ if(phone&&box.querySelector('.cwsel')){ hoScene(v,{tabs:tabs}); return; } hoScene(v,{tabs:tabs,root:box,main:function(){ return hoInbox(v,box); }}); return; }
+  if(v.querySelector('.cwov')){ hoScene(v,{tabs:tabs,root:root,rest:'Sayılar, son kayıtlar ve ayrıntılı takip tablosu',main:function(){ return hoCarHome(v,d); }}); return; }
+  if(split){ hoScene(v,{tabs:tabs,root:root,main:function(){ return hoMail(v,split)||[split]; }}); return; }
+  hoScene(v,{tabs:tabs,root:root,main:function(){ return hoListOf(root,tabs.concat(hoQ(root,'.cwsmain')),{portal:'portal görevi',need:'karar bekliyor',work:'işlemde',answered:'gönderilen',history:'arşiv kaydı'}[ui.aft]||'kayıt',ui.aft==='history'?'.afr,section.afc':''); }});
+};
+PCCM.ok('53-holo-stages');
+</script>
+<script data-mod="54-holo-studio">
+'use strict';
+/* ===== B - Holo, part 4: Bright Discovery Studio and Outreach in the layout of the original prototype: cover showcase, approval room, production ring, week columns, platform rings, visit skyline, country bubbles. Records, buttons and decision forms are the module's own and are moved, never copied. docs/HOLO.md ===== */
+/** A row of open cards under the picture: what must stay readable without a press. */
+function hoLow(nodes){ nodes=[].concat(nodes||[]).filter(Boolean); return nodes.length?hoMove(el('div',{'class':'h-low'}),nodes):null; }
+/** The module's flat page as its own sections: every "h2" with what stands under it. */
+function hoParts(root,skip){ var out=[], cur=null; [].slice.call(root.children).forEach(function(n){ if((skip||[]).indexOf(n)!==-1||n.matches('.err-box,[data-soft-fail]')) return; if(n.matches('h2.afs')){ cur={t:n.textContent,n:el('section',{'class':'h-prt'}),L:[n]}; out.push(cur); } else if(cur) cur.L.push(n); }); out.forEach(function(x){ x.take=function(){ return hoMove(x.n,x.L); }; }); return out; }
+function hoPart(P,re){ return P.filter(function(x){ return re.test(x.t); })[0]||null; }
+function hoTagOf(n){ var t=n&&n.querySelector('.tg'); return t?hoTag(t.textContent,['err','warn','ok','info'].filter(function(k){ return t.classList.contains(k); })[0]||'mute'):null; }
+function hoClick(n){ return function(){ if(n) n.click(); }; }
+
+/* ---- the showcase: an approved cover per item, or a plain card that says there is none ---- */
+function hoNoCov(t,why){ return el('span',{'class':'h-nocov'},[ic('film'),el('b',{text:t}),el('span',{text:why})]); }
+var HO_SEG={DONE:['var(--el)',4],ACTIVE:['var(--ac)',9],WAITING:['var(--wa)',9],BLOCKED:['var(--er)',9],PENDING:['var(--ln)',4],UNKNOWN:['var(--ln2)',3]};
+function hoCar(L,x,pick,open,stages){
+  var i=L.indexOf(x), n=L.length, w=stages&&stages.length?360/stages.length:0, ring=w?stages.map(function(s,k){ var g=HO_SEG[s.state]||HO_SEG.UNKNOWN; return hoP(hoArc(210,210,196,k*w+2,(k+1)*w-2),g[0],g[1],s.state==='UNKNOWN'?'stroke-dasharray="3 7"':''); }).join(''):'<circle cx="210" cy="210" r="196" stroke="var(--ln2)" stroke-width="2"/>';
+  var box=el('div',{'class':'h-car',role:'group','aria-label':'Vitrin: '+n+' kayıt','data-ho':'vitrin'},[hoSvg(420,420,ring)]);
+  L.forEach(function(j,k){ var o=k-i; if(o>n/2) o-=n; else if(-o>=n/2&&n>2) o+=n; if(Math.abs(o)>4) return; var b=el('button',{type:'button','class':j===x?'on':'','data-ho-item':j.id,title:j.t,'aria-label':j.t+(j===x?', seçili':''),onclick:function(){ if(j===x){ if(open) open(j); } else pick(j); }},[j.pic()]); b.style.setProperty('--o',String(o)); b.style.setProperty('--a',String(Math.abs(o))); box.appendChild(b); });
+  box.addEventListener('keydown',function(e){ var s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!s||n<2) return; e.preventDefault(); pick(L[(i+s+n)%n]); setTimeout(function(){ var on=document.querySelector('#view .h-car .on'); if(on) on.focus({preventScroll:true}); },0); });
+  return box;
+}
+function hoStages(st){ return el('div',{'class':'h-stg',role:'img','aria-label':'Üretim aşamaları: '+st.map(function(s){ return (BF_ST[s.key]||s.key)+' '+(BF_TX[s.state]||BF_TX.UNKNOWN)[0]; }).join(', ')},st.map(function(s){ return el('i',{'class':{DONE:'d',ACTIVE:'w',WAITING:'h',BLOCKED:'x'}[s.state]||'',title:(BF_ST[s.key]||s.key)+': '+(BF_TX[s.state]||BF_TX.UNKNOWN)[0]}); })); }
+/** Open jobs of the production line, each with its own approved cover. */
+function hoJobs(p){ var F=p.flow; return !F||F.error?[]:(F.items||[]).map(function(x){ var t=bfTitle(x); return {id:x.job,x:x,t:t,pic:function(){ var c=bvCover(p,x.job); return c.id?bfImg(c.id,''):hoNoCov(t,c.why); }}; }); }
+function hoSel(L,key){ return L.filter(function(x){ return x.id===HO.sel[key]; })[0]||L[0]; }
+function hoPick(key){ return function(j){ HO.sel[key]=j.id; render(); }; }
+function hoStep9(x){ var k=x.stages.map(function(s){ return s.key; }).indexOf(x.current); return x.current&&k>=0?'Aşama '+(k+1)+'/'+x.stages.length+' · '+(BF_ST[x.current]||x.current):'Aşama kaydı yok'; }
+/** The books of the studio's own catalogue, one per language, with the verified cover of that edition. */
+function hoBooks(p){ var by={}, G={EN:'İngilizce',DE:'Almanca',ES:'İspanyolca'}, out=[]; (p.books||[]).forEach(function(b){ var a=bkAsin(b); (by[a]=by[a]||[]).push(b); });
+  BOOK_FAM.forEach(function(f){ f.eds.forEach(function(e){ var rs=by[e[2]]||[], link=rs.map(function(b){ return b.link; }).filter(safeHttps)[0]||''; out.push({id:e[2],t:f.title+' · '+G[e[0]],n:f.title,lang:G[e[0]],fam:f.id,link:link,rec:rs.length,pic:function(){ var c=bCover(rs.length?rs:[{asin:e[2]}],f.title); return c; }}); }); }); return out; }
+/** Views of the last period per platform, exactly as the performance screen counts them; a missing value stays missing. */
+function hoPerf(p){ return PLATS.map(function(pl){ var m=bMetric(p,pl), part=!!(m.acc&&m.acc.mstate==='PARTIAL'), no=m.val===null||(part&&+m.val===0); return {pl:pl,v:no?null:+m.val,part:part,sub:[m.af?bLine(m.af,pl,bfNum):'',part?'kısmi veri':'',m.ref&&m.ref.stale?'eski':''].filter(Boolean).join(' · ')}; }); }
+function hoWeek(p){
+  var today=dKeyM(Date.now()), wk=weekStartOf(today), end=addDays(wk,6), R={err:4,warn:3,info:2,ok:1,mute:0}, out=[];
+  bdsGroups(p).forEach(function(g){ var by={}; g.items.forEach(function(x){ if(x.ms===null) return; var k=dKeyM(x.ms); if(k<wk||k>end) return; (by[k]=by[k]||[]).push(x); });
+    Object.keys(by).forEach(function(k){ var L=by[k], w=L.reduce(function(a,x){ return R[hoTone(BST[x.st][1])]>R[hoTone(BST[a.st][1])]?x:a; },L[0]); out.push({ms:L[0].ms,k:k,t:g.title,go:g.key,pl:L.map(function(x){ return x.plat; }),s:BST[w.st]}); }); });
+  return out.sort(function(a,b){ return a.ms-b.ms; });
+}
+
+function hoStuHome(v,d,p,root){
+  var ok=hoOk(p), J=ok?hoJobs(p):[], x=hoSel(J,'job'), no=d.partial?'Yükleniyor':'Okunamadı; yok anlamına gelmez', tab=function(t){ return function(){ ui.bt=t; ui.bsel=''; render(); window.scrollTo(0,0); }; }, W=ok?soft('hafta',function(){ return hoWeek(p); },[]):[], M;
+  if(x){ var card=hoQ(root,'[data-bv]').filter(function(n){ return n.getAttribute('data-bv')===x.id; })[0], go_=card&&card.querySelector('.btn'), X=x.x;
+    M=[hoCar(J,x,hoPick('job'),go_?hoClick(go_):null,X.stages),el('div',{'class':'h-job'},[el('h2',{'class':'h-t20',text:x.t}),hoTagOf(card),hoStages(X.stages),el('p',{text:hoStep9(X)}),el('p',{'class':'h-mu',text:X.wait&&X.wait.text?'Beklenen: '+X.wait.text:(X.stale?'Kayıt eski · ':'')+'Son kayıt '+(natAgo(X.asOf)||'zamanı bilinmiyor')}),go_?hoBtn(go_.textContent,hoClick(go_),1):null])]; }
+  else { var B=hoBooks(p), b=hoSel(B,'book'); M=[hoCar(B,b,hoPick('book'),function(){ ui.blib='kitap'; tab('lib')(); }),el('div',{'class':'h-job'},[el('h2',{'class':'h-t20',text:b.n}),el('p',{'class':'h-mu',text:b.lang+' baskı · '+(ok?'Üretimde açık iş yok':'Üretim kaydı: '+no.toLocaleLowerCase('tr'))})])]; }
+  var D=hoQ(root,'[data-bv-dec]').map(function(n){ var b=n.querySelector('.g b'), s=n.querySelector('.g .sm'); return hoRo(b?b.textContent:n.textContent,s?s.textContent:'',hoTag('','warn'),hoClick(n)); }), P=ok?hoPerf(p):[], S=soft('sayi',function(){ return bdsState(d).total; },null);
+  /* what is stuck or came back today is said on the picture itself, with the module's own numbers */
+  var bad=hoQ(root,'.pi-stat.err').map(function(n){ var c=(n.querySelector('.num')||n).textContent.trim(), h3=n.querySelector('h3'), sm=n.querySelector('.sm'); return c&&c!=='0'?hoRo(h3?h3.textContent:'',sm?sm.textContent:'',c,tab('hat')):null; }).concat(hoQ(root,'.pi-row').filter(function(n){ return /^Bugün başarısız/.test(n.textContent)&&!/^(0|—)$/.test((n.querySelector('b')||n).textContent.trim()); }).map(function(n){ return hoRo('Outreach',n.querySelector('.g').textContent,n.querySelector('b').textContent,tab('out')); })).filter(Boolean);
+  var act=hoQ(root,':scope>.afstack').filter(function(n){ return n.querySelector('[data-bact]'); })[0], h=act&&act.previousElementSibling, rep=root.querySelector('.od-rep');
+  return [hoHud(hoPn('Bu hafta',W.length?W.slice(0,7).map(function(e){ var a=e.k.split('-'), n=(new Date(e.k+'T00:00:00Z').getUTCDay()+6)%7; return hoRo(DAYS_TR[n]+' '+(+a[2])+' · '+e.t,hmM(e.ms)+' · '+(e.pl.length>2?e.pl.length+' platform':e.pl.join(', ')),hoTag(e.s[0],hoTone(e.s[1])),bOpen(e.go)); }):[el('p',{'class':'h-mu',text:ok?'Bu hafta için yayın kaydı yok.':no})],{key:'hafta',go:tab('plan'),gt:'Plan'}),M,
+      [hoPn('Karar',D.length||bad.length?D.concat(bad):[el('p',{'class':'h-mu',text:!ok?no:S?S+' karar Onaylar bölümünde.':'Bekleyen karar yok.'})],{r:1,key:'karar',go:tab('onay'),gt:S>D.length?'Tümü '+S:'Aç'}),
+       hoPn('Son 7 gün',P.length?P.map(function(m){ return hoRo(m.pl,m.sub||(m.v===null?'Veri alınamadı':'görüntülenme'),m.v===null?'—':bfNum(m.v),tab('perf')); }):[el('p',{'class':'h-mu',text:no})],{r:1,key:'yedi'})],'show'),
+    hoLow([act?hoMove(el('section',{'class':'h-prt'}),[h&&h.matches('h2')?h:null,act]):null,rep])];
+}
+
+/* ---- the approval room: what waits, the real video or picture, the decision ---- */
+function hoStuDec(v,d,p,root){
+  var box=root.querySelector(':scope>.bt-dec'), ct=hoQ(root,':scope>.bt-3>.ct'), list=box&&box.querySelector('.bt-list'), host=box&&box.querySelector('.bt-host'), P=hoParts(root,box?[box]:[]);
+  var nums=ct.map(function(n){ var q=function(s){ var k=n.querySelector(s); return k?k.textContent:''; }; return hoRo(q('h3'),q('.sm'),q('.num'),hoClick(n)); }), low=hoQ(root,':scope>div').filter(function(n){ return n!==box&&(n.matches('[data-bds-approved],[data-revisions]')||n.querySelector('[data-bds-credit]')); }).concat([root.querySelector(':scope>[data-decision-history]')]), msg=hoQ(root,':scope>.bt-empty,:scope>p.sm');
+  if(!box) return [hoList([],'0','bekleyen karar',[hoMove(el('div',{'class':'h-lst'}),msg),hoPn('Stüdyo sayıları',nums,{r:1})]),hoLow(low)];
+  return [hoGrid('top0 dec',[hoPn('Bekleyen',[list?hoMove(el('div',{'class':'h-q'}),[list]):hoRo((host.querySelector('h4')||{textContent:'1 karar'}).textContent,'Tek karar')],{sc:1,key:'bekleyen'}),hoPn('Stüdyo',nums,{key:'sayi'})],host),hoLow(low)];
+}
+
+function hoStuLine(v,d,p,root){
+  var J=hoJobs(p), x=hoSel(J,'job'); if(!x) return hoListOf(root,[],'açık iş','[data-flow]');
+  var card=hoQ(root,'[data-flow]').filter(function(n){ return n.getAttribute('data-flow')===x.id; })[0], sum=hoQ(root,'[data-flow-sum],[data-flow-noreport],[data-flow-old]');
+  return hoTwo([hoCar(J,x,hoPick('job'),card&&card.querySelector('.btn')?hoClick(card.querySelector('.btn')):null,x.x.stages),hoMove(el('div',{'class':'h-job'}),[el('h2',{'class':'h-t20',text:x.t}),hoStages(x.x.stages),el('p',{text:hoStep9(x.x)})].concat(sum))],
+    [hoPn('Seçili içerik',[hoMove(el('div',{'class':'h-one'}),[card])],{r:1,key:'secili'}),hoPn('Açık işler',J.map(function(j){ var X=j.x, k=X.stages.map(function(s){ return s.key; }).indexOf(X.current); return hoRo(j.t,(X.wait&&X.wait.text)||(BF_ST[X.current]||''),k>=0?(k+1)+'/'+X.stages.length:'',function(){ hoPick('job')(j); },j===x?'on':'',{'aria-pressed':j===x?'true':'false'}); }),{r:1,key:'isler'})]);
+}
+
+function hoStuPlan(v,d,p,root,tabs){
+  if(ui.bsel){ return hoOne(hoMove(el('div',{'class':'h-det'}),[].slice.call(root.children).filter(function(n){ return tabs.indexOf(n)<0; })),'wide'); }
+  var wk=root.querySelector(':scope>.bt-7'); if(!wk) return hoListOf(root,tabs,ui.bplan==='gecmis'?'yayınlanan içerik':'planlanan içerik','.bt-c');
+  var P=hoParts(root,[wk]), q=function(s){ return hoQ(root,':scope>'+s); }, nw=q('section.afc').filter(function(n){ return n.querySelector('[data-nextweek]'); });
+  wk.classList.add('h-wk'); return [hoOne([].concat(q('[data-pubwait]'),q('[data-pubheld]'),q('.bt-wk'),[wk],q('[data-weekplan]'),nw),'wide'),hoLow(P.map(function(x){ return x.take(); }))];
+}
+
+function hoStuLib(v,d,p,root,tabs){
+  if((ui.lib||{}).fam&&(ui.blib||'kitap')==='kitap') return hoOne(hoMove(el('div',{'class':'h-det'}),hoQ(root,':scope>.bt-host')),'wide');
+  if((ui.blib||'kitap')==='kitap'){ var B=hoBooks(p), b=hoSel(B,'book'), open=function(){ ui.lib={fam:b.fam,ed:''}; render(); window.scrollTo(0,0); };
+    return hoTwo([hoCar(B,b,hoPick('book'),open),el('p',{'class':'h-cap h-mu',text:'Kapaklar kitapların kendi baskı kayıtlarındandır.'})],[hoPn('Baskı',[el('h2',{'class':'h-t20',text:b.n}),el('p',{'class':'h-mu',text:b.lang+' · Boyama ve öğrenme kitabı'}),hoFact('ASIN',b.id),hoFact('Satış bağlantısı',b.link?'Kayıtlı':'Kayıtta yok'),el('div',{'class':'h-acts'},[hoBtn('Baskılar ve satış linkleri',open,1),b.link?el('a',{'class':'h-btn',href:b.link,target:'_blank',rel:'noopener noreferrer',text:'Satış sayfası ↗'}):null])],{r:1,key:'baski'}),hoPn('Kitaplar',B.map(function(k){ return hoRo(k.n,k.lang,'',function(){ hoPick('book')(k); },k===b?'on':'',{'aria-pressed':k===b?'true':'false'}); }),{r:1,key:'kitaplar'})]); }
+  if(ui.blib==='thumb'){ var T=(p.content||[]).filter(function(c){ return isThumb(c)&&!c.superseded_by&&driveId(c.preview); }).map(function(c){ return {id:c.id,t:protoTitle(c),pic:function(){ return bfImg(driveId(c.preview),''); }}; }), t=hoSel(T,'thumb'); if(t) return [hoCar(T,t,hoPick('thumb')),el('p',{'class':'h-cap',text:t.t}),hoListOf(root,tabs,'kapak','.afc')]; }
+  return hoListOf(root,tabs,'kayıt','.afc');
+}
+
+/* ---- performance: one ring per platform; the website as a skyline of days ---- */
+function hoStuPerf(v,d,p,root,tabs){
+  var cards=hoQ(root,':scope>.bt-perf')[0], P=hoParts(root,cards?[cards]:[]), info=hoQ(root,':scope>.afb');
+  if(ui.bperf==='web'){
+    var W=(state.web||{})['d'+(ui.webDays===30?30:7)], r=W&&W.data, T=r&&r.trend; if(!cards||!T||T.length<2) return hoOne(hoMove(el('div',{'class':'h-det'}),[].slice.call(root.children).filter(function(n){ return tabs.indexOf(n)<0; })));
+    var mx=Math.max.apply(null,T.map(function(x){ return x.sessions||0; }))||1, name=r.source==='CLOUDFLARE'?'ziyaret':'oturum', g2=root.querySelector(':scope>.g2'), parts=g2?[].slice.call(g2.children):[], note=hoQ(root,':scope>p.sm'), chart=hoPart(P,/^Günlük/);
+    var sky=el('div',{'class':'h-sky web',role:'group','aria-label':'Günlük '+name},T.map(function(x){ var k=x.sessions, n=el('div',{title:afDay(x.d)+': '+(k==null?'bilinmiyor':k)},[el('b',{text:k==null?'—':bfNum(k)})]); n.style.setProperty('--v',String((k||0)/mx*100)); return n; }));
+    return [hoTwo([el('div',{'class':'h-mid'},[r.now&&r.now.sessions!=null?bfNum(r.now.sessions)+' '+name:'Dönem toplamı bilinmiyor']),sky,el('div',{'class':'h-px'},[el('span',{text:afDay(T[0].d)}),el('span',{text:afDay(T[T.length-1].d)})]),hoMove(el('div',{'class':'h-kpi'}),[].slice.call(cards.children)),hoMove(el('div'),note)],parts.slice(0,3).map(function(n){ var h=n.querySelector('h2'); return hoPn(h?h.textContent:'',[].slice.call(n.children).filter(function(k){ return k!==h; }),{r:1}); })),hoLow(parts.slice(3).concat(P.filter(function(x){ return x!==chart&&!x.L.some(function(n){ return n===g2; }); }).map(function(x){ x.L=x.L.filter(function(n){ return note.indexOf(n)<0; }); return x.take(); })))];
+  }
+  if(!cards) return hoListOf(root,tabs,'platform','.afc');
+  var M=hoPerf(p), max=Math.max.apply(null,M.map(function(m){ return m.v||0; }))||1, C=['var(--ac)','var(--el)','var(--tx)','#8fb8ff'], known=M.filter(function(m){ return m.v!==null; }), sum=known.reduce(function(a,m){ return a+m.v; },0), part=known.length<M.length||M.some(function(m){ return m.part; });
+  var st=hoStage('platform',M.map(function(m,i){ var R=250-i*46; return hoC(R,'stroke-opacity=".5"'+(m.v===null?' stroke-dasharray="4 8"':''))+(m.v?hoA(R,0,Math.max(2,m.v/max*330),C[i%4],22):''); }).join(''),M.map(function(m,i){ var n=hoXY(el('span',{'class':'num',style:'white-space:nowrap;font-size:14px',text:m.pl+(m.v===null?': bilinmiyor':'')}),48.5,(300-(250-i*46))/6); n.style.transform='translate(-100%,-50%)'; return n; }),[el('div',{'class':'h-mid',text:known.length?bfNum(sum):'—'}),el('p',{'class':'h-mu',text:'görüntülenme'}),part?el('p',{'class':'h-warn',text:known.length+' / '+M.length+' platform'+(M.some(function(m){ return m.part; })?' · kısmi':'')}):null],'Platformlara göre görüntülenme');
+  return [hoTwo([st,hoMove(el('div',{'class':'h-cap'}),info)],hoMove(el('div',{'class':'h-plt'}),[].slice.call(cards.children)),'perf'),hoLow(P.filter(function(x){ return x.L.length>1&&x.L.indexOf(cards)<0; }).map(function(x){ return x.take(); }))];
+}
+
+/* ---- Outreach ---- */
+function hoBub(L,key,mid,fn){
+  var N=L.slice(0,7), mx=Math.max.apply(null,N.map(function(x){ return x[1]; }).concat([1])), n=N.length-1;
+  return hoStage(key,hoC(284,'stroke-dasharray="2 10"')+hoTicks(284,48)+hoC(188,'stroke-opacity=".35"'),N.map(function(x,i){ var s=84+Math.sqrt(x[1]/mx)*(n>5?96:124), b=el('button',{type:'button','class':'h-nd h-'+(x[2]||'info')+' bub',title:x[0]+': '+x[1]+' '+mid,'aria-label':x[0]+': '+x[1]+' '+mid,onclick:function(){ fn(x[0]); }},[el('span',null,[x[0].replace('Birleşik ','B. '),el('br'),String(x[1])])]); b.style.width=b.style.height=(s/6).toFixed(1)+'%'; return hoAt(b,i?188:0,n?(i-1)*360/n-45:0); }),N.length?null:[el('div',{'class':'h-mid',text:'0'}),el('p',{'class':'h-mu',text:mid})],'Ülkelere göre '+mid);
+}
+function hoOut(v,d,p,root,tabs){
+  var o=d.outreach||{}, ok=hoOk(o), tab=OT[ui.ot]?ui.ot:'ov', rest=[].slice.call(root.children).filter(function(n){ return tabs.indexOf(n)<0; }), whole=function(){ return hoOne(hoMove(el('div',{'class':'h-det'}),rest),'wide'); };
+  if(tab==='daily'||!ok) return whole();
+  var L=oLists(d), P=odPast(L), sent=odTally(P.ok,function(r){ return odCtry(r.country); }), toHist=function(c){ ui.ohc=sent.some(function(x){ return x[0]===c; })?c:''; openOut('history',''); }, W=o.weekPlan;
+  if(tab==='ov'){
+    var tiles=function(s){ return hoQ(root,s).map(function(n){ var q=function(k){ var z=n.querySelector(k); return z?z.textContent:''; }; return hoRo(q('h3'),q('.sm'),q('.num'),hoClick(n)); }); }, parts=hoParts(root), chan=hoPart(parts,/Yanıt kanalı/), T=o.today||{}, rep=root.querySelector('.od-rep');
+    return [hoHud([hoPn('Gönderim kuyruğu',tiles('[data-od-queue] .od-t'),{key:'kuyruk'})],[hoBub(sent,'ulkeler','doğrulanmış gönderim',toHist),el('p',{'class':'h-cap h-mu',text:sent.length?'Balon: ülkeye doğrulanmış gönderim sayısı.':'Doğrulanmış gönderim kaydı yok.'})],
+      [hoPn('Bugün',[hoFact('Gönderilen / planlanan',(T.sent==null?'—':T.sent)+' / '+(T.planned==null?'—':T.planned)),hoFact('Yanıt',T.replied==null?'—':String(T.replied)),hoFact('Geri dönen',T.bounced==null?'—':String(T.bounced))],{r:1,key:'bugun'}),hoPn('Başlangıçtan bugüne',tiles('.bt-3 .ct'),{r:1,key:'toplam'})]),hoLow([rep,chan?chan.take():null])];
+  }
+  if(tab==='plan'){
+    var up=L.drafts.filter(function(r){ return r.plannedAt&&!L.late(r)&&!oStop(r); }), pl=odTally(up,function(r){ return odCtry(r.country); }), use=pl.length?pl:sent, R=((W||{}).countries||[]).map(function(c){ return [odCtry(c.code),c.note]; }), n=function(X,c){ var h=X.filter(function(x){ return x[0]===c; })[0]; return h?h[1]:0; }, names=R.length?R:use.map(function(x){ return [x[0],'Planda kural notu yok']; }), segs=hoParts(root), low=hoQ(root,':scope>section.afc').filter(function(x){ return !x.querySelector('[data-od-countries]'); }).concat(segs.map(function(x){ return x.take(); }));
+    return [hoTwo([hoBub(use,'ulkeler',pl.length?'planlanan kurum':'doğrulanmış gönderim',toHist),el('p',{'class':'h-cap h-mu',text:pl.length?'Balon: tarihi belli planlanan kurum sayısı.':'Tarihi belli planlı kurum yok; balonlar doğrulanmış gönderimi gösterir.'})],hoPn('Ülke kuralları',names.length?names.map(function(x){ return hoRo(x[0],x[1],n(pl,x[0])+' planlı · '+n(sent,x[0])+' gönderildi',function(){ toHist(x[0]); }); }):[el('p',{'class':'h-mu',text:'Ülke kaydı yok.'})],{r:1,key:'ulke'})),hoLow(low)];
+  }
+  if(tab==='history'&&!ui.oid){
+    var by={}, C=ui.ohc||'', H=C?P.ok.filter(function(r){ return odCtry(r.country)===C; }):P.ok; H.forEach(function(r){ var k=odSentDay(r); by[k]=(by[k]||0)+1; }); var D=Object.keys(by).filter(Boolean).sort().slice(-14), mx=Math.max.apply(null,D.map(function(k){ return by[k]; }).concat([1])), back=P.ok.filter(function(r){ return r.status==='BOUNCED'; }).length;
+    if(!D.length) return whole();
+    return hoOne([el('div',{'class':'h-mid'},[H.length+' gönderim ',el('small',{'class':'h-mu',style:'font-size:17px',text:(C||'tüm ülkeler')+(back&&!C?' · '+back+' geri dönen':'')})]),el('div',{'class':'h-sky big',role:'group','aria-label':'Güne göre gönderim'},D.map(function(k){ var b=el('button',{type:'button',title:odDay(k)+': '+by[k]+' gönderim','aria-label':odDay(k)+': '+by[k]+' gönderim',onclick:function(){ ui.ohd=k; render(); var n=document.querySelector('[data-od-sent="'+k+'"]'); if(n) n.scrollIntoView({block:'center'}); }},[el('b',{text:String(by[k])})]); b.style.setProperty('--v',String(by[k]/mx*100)); return b; })),el('div',{'class':'h-px'},D.map(function(k){ return el('span',{text:hoDayShort(k+'T12:00:00+08:00')}); })),hoMove(el('div',{'class':'h-det h-lst'}),rest)],'wide');
+  }
+  var split=root.querySelector(':scope>.afsplit'), g=root.querySelector(':scope>.od-gq'); if(!split) return whole();
+  var left=split.children[0], det=split.children[1], why=root.querySelector('[data-odq-why]'), keep=rest.filter(function(n){ return n!==split&&n!==g&&n!==why&&!n.matches('details')&&!n.querySelector('[data-bt=tools]'); });
+  return hoGrid('top0 dec',[g?hoPn('Kuyruk',hoQ(g,'.od-t').map(function(n){ var h=n.querySelector('h3'), c=n.querySelector('.num'); return hoRo(h.textContent,'',c.textContent,hoClick(n),n.getAttribute('aria-pressed')==='true'?'on':'',{'aria-pressed':n.getAttribute('aria-pressed')||'false'}); }).concat([why]),{key:'kuyruk'}):null,hoPn(OT[tab]||'Kayıtlar',[hoMove(el('div',{'class':'h-q'}),[left])],{sc:1,key:'liste'})],keep.concat([hoMove(el('div',{'class':'h-let flat'}),[det])]));
+}
+HO.paint[BDS_V]=function(v,d){
+  var root=v.querySelector('.af.stu'); if(!root){ hoScene(v,{}); return; }
+  var bars=hoQ(root,':scope>.aft').filter(function(n){ return !n.querySelector('[data-ohc]'); }), sub=root.querySelector(':scope>.od-sub'), t=BT[ui.bt]?ui.bt:'ozet', p=d.pimo||{state:'NONE'}; if(sub&&bars.indexOf(sub)<0) bars.push(sub); bars.slice(1).forEach(function(n){ n.classList.add('h-lo'); });
+  var wait=hoOk(p)?soft('sayi',function(){ return bdsState(d).total; },0):0, ob=bars[0]&&bars[0].querySelector('[data-bt=onay]'); if(ob&&wait) ob.setAttribute('data-n',wait);
+  if(ui.bt==='tools'){ hoScene(v,{tabs:bars}); return; }
+  var F={ozet:hoStuHome,onay:hoStuDec,hat:hoStuLine,plan:hoStuPlan,lib:hoStuLib,perf:hoStuPerf,out:hoOut}[t];
+  hoScene(v,{tabs:bars,root:root,rkey:'~'+t+(t==='out'?ui.ot||'':''),solo:t==='onay',main:function(){ return F(v,d,p,root,bars); }});
+};
+PCCM.ok('54-holo-studio');
+</script>
+<script data-mod="55-holo-rest">
+'use strict';
+/* ===== B - Holo, part 5: Finance, News, Flights, Projects, Operations and Settings in the layout of the original prototype: layered price chart and gauges, news map, route globe with a price skyline, readiness rose, automation constellation and wheel. Every number, link and button is the module's own; what has no record is said, never drawn. docs/HOLO.md ===== */
+
+/* ---- one line of real points: scale and dates in words around it, so that nothing is stretched ---- */
+function hoLine(P,o){
+  o=o||{}; var V=P.map(function(p){ return p.v; }), mn=Math.min.apply(null,V), mx=Math.max.apply(null,V), rg=mx-mn||Math.abs(mx)*.02||1, lo=mn-rg*.12, hi=mx+rg*.12, f=o.fmt||finFmt;
+  var X=function(i){ return i/(P.length-1)*1000; }, Y=function(v){ return (1-(v-lo)/(hi-lo))*300; }, d=P.map(function(p,i){ return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1); }).join(''), c=o.c||'var(--ac)', g='';
+  if(!o.back) for(var i=1;i<4;i++) g+=hoP('M0 '+i*75+'H1000','var(--ln)',1,'stroke-dasharray="3 8" vector-effect="non-scaling-stroke"');
+  var s=hoSvg(1000,300,g+'<path d="'+d+'L1000 300L0 300Z" fill="'+c+'" opacity="'+(o.back?'.07':'.13')+'"/>'+hoP(d,c,o.back?1.6:2.6,'vector-effect="non-scaling-stroke" stroke-linejoin="round"'),{preserveAspectRatio:'none'}), n=el('div',{'class':'plot'+(o.back?' bk':'')},[s]);
+  if(o.back) return n; n.setAttribute('role','img'); n.setAttribute('aria-label',(o.label||'')+' grafiği: '+P.length+' gözlem, '+finDate(P[0].d)+' ile '+finDate(P[P.length-1].d)+' arası, en düşük '+f(mn)+', en yüksek '+f(mx));
+  [['hi',mx],['lo',mn]].forEach(function(x){ var t=el('span',{'class':'h-pv',text:f(x[1])}); t.style.top=(Y(x[1])/3).toFixed(1)+'%'; if(x[0]==='lo'&&mx===mn) return; n.appendChild(t); });
+  var end=el('i',{'class':'h-pe'}); end.style.top=(Y(V[V.length-1])/3).toFixed(1)+'%'; end.style.color=c; n.appendChild(end);
+  /* the value under the pointer: the recorded day, never a point between two days */
+  var tip=el('span',{'class':'h-pt',hidden:'hidden'}); n.appendChild(tip); n.addEventListener('pointermove',function(e){ var r=n.getBoundingClientRect(), k=Math.max(0,Math.min(P.length-1,Math.round((e.clientX-r.left)/r.width*(P.length-1)))); tip.hidden=false; tip.textContent=finDate(P[k].d)+' · '+f(P[k].v); tip.style.left=(k/(P.length-1)*100).toFixed(1)+'%'; tip.style.top=(Y(P[k].v)/3).toFixed(1)+'%'; tip.classList.toggle('e',k>P.length*.7); }); n.addEventListener('pointerleave',function(){ tip.hidden=true; });
+  return n;
+}
+function hoAxis(P){ var D=[P[0],P[Math.floor((P.length-1)/2)],P[P.length-1]]; return el('div',{'class':'h-px'},(P.length>2?D:[P[0],P[P.length-1]]).map(function(p){ return el('span',{text:finDate(p.d)}); })); }
+
+/* ---- Finance ---- */
+function hoTrend(c){ return c.change==null||!isFinite(c.change)?'mute':c.change>0?'ok':c.change<0?'err':'info'; }
+/** Six months of nothing are not a flat line: too few points are said. */
+function hoSer(c){ return (c.series||[]).slice(-30); }
+function hoGauge(c){
+  var n=c.change, ok=n!=null&&isFinite(n), t=hoTrend(c), a=ok?Math.max(-1,Math.min(1,n/2))*110:0, s=hoP(hoArc(50,50,42,-110,110),'var(--ln)',5)+(ok?hoP(hoArc(50,50,42,Math.min(0,a),Math.max(1,a)),HO_SV[t],5):'');
+  return [hoSvg(100,76,s),el('b',{'class':'num h-'+t,text:ok?(n>=0?'+':'−')+Math.abs(n).toFixed(2).replace('.',',')+(c.changeUnit?'':'%'):'—'}),el('span',{text:c.label+(ok&&c.changeUnit?' ('+c.changeUnit+')':'')})];
+}
+function hoFinMid(r){
+  var M=(r.market||[]).filter(function(c){ return c.state==='LIVE'||c.state==='STALE'; }).sort(function(a,b){ return hoMk(a)-hoMk(b); }), x=M.filter(function(c){ return c.id===HO.sel.fin; })[0]||M.filter(function(c){ return hoSer(c).length>1; })[0]||M[0], lost=(r.market||[]).length-M.length; if(!x) return [hoNote('Gösterge kaynaklarına erişilemedi; değer gösterilmiyor.','warn')];
+  var P=hoSer(x), t=hoTrend(x), back=M.filter(function(c){ return c!==x&&hoSer(c).length>1; }).slice(0,2);
+  var lay=P.length>1?el('div',{'class':'h-lay','data-ho':'finans'},back.map(function(c,i){ var n=hoLine(hoSer(c),{back:1,c:'var(--el)'}); n.style.setProperty('--z',String(back.length-i)); return n; }).concat([(function(){ var n=hoLine(P,{label:x.label,c:HO_SV[t==='mute'?'info':t]}); n.style.setProperty('--z','0'); return n; })(),hoAxis(P)])):hoNote('Bu gösterge için çizilecek kadar kayıt yok.');
+  return [el('div',{'class':'h-fh'},[el('h2',{text:x.label}),el('span',{'class':'h-big',text:x.text}),el('span',{'class':'num h-'+t,text:x.change!=null&&isFinite(x.change)?(x.change>=0?'+':'−')+Math.abs(x.change).toFixed(2).replace('.',',')+(x.changeUnit?' '+x.changeUnit:'%'):'değişim bilinmiyor'}),el('span',{'class':'h-mu',text:[x.unit,'Gözlem '+finDate(x.asOf)+(x.state==='STALE'?' · eski kopya':'')].filter(Boolean).join(' · ')})]),lay,
+    back.length&&P.length>1?el('p',{'class':'h-mu h-lg',text:'Önde '+x.label+'. Arkadaki soluk çizgiler: '+back.map(function(c){ return c.label; }).join(', ')+' (kendi ölçeğinde).'}):null,
+    el('div',{'class':'h-gau',role:'group','aria-label':'Göstergeler'},M.map(function(c){ return el('button',{type:'button','class':c===x?'on':'','aria-pressed':c===x?'true':'false','data-ho-fin':c.id,title:c.label+': '+c.text,onclick:function(){ HO.sel.fin=c.id; render(); }},hoGauge(c)); })),
+    lost?el('p',{'class':'h-mu',text:lost+' gösterge okunamadı; değer gösterilmiyor.'}):null].filter(Boolean);
+}
+function hoEvs(r){ return ((r.calendar||{}).events||[]).slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); }); }
+/** The calendar's sources may be down: an empty list is then not "no event". */
+function hoEvNone(r){ var c=(r.sources||[]).filter(function(s){ return s.group==='calendar'; }); var bad=c.filter(function(s){ return s.status==='FAILED'; }).length; return c.length&&bad===c.length?'Takvim kaynaklarına erişilemedi; olay olup olmadığı bilinmiyor.':'Önümüzdeki 7 günde doğrulanmış olay yok.'+(bad?' '+c.length+' takvim kaynağından '+bad+' tanesi okunamadı; liste eksik olabilir.':''); }
+/** The calendar has no importance field in PCC, so none is shown. */
+function hoEvRo(e){ return hoRo(e.title,finDate(e.date),''); }
+function hoFtGo(t){ return function(){ ui.ft=t; render(); window.scrollTo(0,0); }; }
+var HO_AST={IMPORTANT:'warn',UPCOMING:'info',NO_NEWS:'mute',DATA_MISSING:'err'};
+HO.paint['Economy & Markets']=function(v){
+  var r=(state.fin||{}).data, cur=ui.ft||'sum', root=v.querySelector('.af'), tabs=root&&root.querySelector(':scope>.aft'); if(!r) return hoScene(v,{tabs:[tabs]});
+  if(cur==='all') return hoScene(v,{tabs:[tabs],root:v,rest:'Göstergelerin tam listesi',main:function(){
+    var C=[].slice.call(v.children).filter(function(n){ return n.matches('.card,details'); }), e=hoEvs(r);
+    return [hoTwo(hoFinMid(r),[hoPn('Takvim',e.length?e.slice(0,6).map(hoEvRo):[el('p',{'class':'h-mu',text:hoEvNone(r)})],{r:1,go:hoFtGo('cal')}),hoPn('Gelir ve gider',[el('p',{'class':'h-mu',text:'Kayıt kaynağı bağlı değil. Tutarlar bilinmiyor, sıfır değil.'})],{r:1})]),hoLow(C)]; }});
+  if(cur==='sum') return hoScene(v,{tabs:[tabs],root:root,rest:'Finans özeti ve bütün kayıtlar',main:function(){
+    var ov=root.querySelector('[data-overview=finance]'), A=hoParts(ov||root), B=hoParts(root,[tabs,ov]), e=hoEvs(r), W=(r.assets||[]), low=[hoPart(A,/Şimdi ne/),hoPart(B,/Önemli geliş/)].filter(Boolean).map(function(x){ return x.take(); });
+    return [hoTwo(hoFinMid(r),[hoPn('Takvim',e.length?e.slice(0,5).map(hoEvRo):[el('p',{'class':'h-mu',text:hoEvNone(r)})],{r:1,go:hoFtGo('cal')}),
+      hoPn('İzleme listesi',W.length?W.slice().sort(function(a,b){ return 'IMPORTANT,UPCOMING,DATA_MISSING,NO_NEWS'.indexOf(a.state)-'IMPORTANT,UPCOMING,DATA_MISSING,NO_NEWS'.indexOf(b.state); }).slice(0,5).map(function(a){ return hoRo(a.t,a.name||'',hoTag(a.stateLabel||'',HO_AST[a.state]||'mute'),hoFtGo('port')); }):[el('p',{'class':'h-mu',text:'Varlık verisi yok.'})],{r:1,go:hoFtGo('port'),gt:'Tümü'})]),hoLow(low)]; }});
+  if(cur==='port') return hoScene(v,{tabs:[tabs],root:root,main:function(){ return [hoListOf(root,[tabs],'sembol','.fa'),el('p',{'class':'h-fut',text:'Portföy dağılımı ve tutarlar gösterilmiyor: tutar kaynağı bağlı değil.'})]; }});
+  if(cur==='cal') return hoScene(v,{tabs:[tabs],root:root,main:function(){
+    var E=hoEvs(r), L=root.querySelector('.afstack'), day=864e5, t0=Date.parse((r.today||dKeyM(Date.now()))+'T00:00:00Z'), end=Math.max(7,E.length?Math.ceil((Date.parse(E[E.length-1].date)-t0)/day):7), rows=el('div',{'class':'h-lst'},[]);
+    if(!E.length) return [hoOne([hoNote(hoEvNone(r))])]; if(L) rows.appendChild(L); var last={};
+    var tl=el('div',{'class':'h-tl',role:'group','aria-label':'Takvim çizgisi','data-ho':'takvim'},[hoSvg(1000,300,hoP('M0 150H1000','var(--ac)',2)+hoP('M0 150H1000','var(--ac)',26,'stroke-opacity=".12"'),{preserveAspectRatio:'none'})]);
+    E.forEach(function(e,i){ var x=8+Math.max(0,Math.min(1,(Date.parse(e.date)-t0)/day/end))*82, up=i%2; if(last[up]!==undefined&&x-last[up]<21) x=Math.min(92,last[up]+21); last[up]=x;
+      tl.appendChild(hoXY(hoPip('info',e.title+' · '+finDate(e.date)),x,50)); tl.appendChild(hoXY(el('span',{'class':'h-lb bare h-tle'},[el('b',{'class':'num',text:finDate(e.date)}),el('br'),e.title]),x,up?22:78)); });
+    return [hoOne([tl,rows],'wide')]; }});
+  hoScene(v,{tabs:[tabs],root:root,main:function(){
+    var F=hoQ(root,'.afc.fg'), I={}; (r.econNews||[]).forEach(function(n){ I[n.url]=n; });
+    var L=F.map(function(n,i){ var U=hoQ(n,'a[href]').map(function(a){ return I[a.getAttribute('href')]; }).filter(Boolean), h=n.querySelector('h3'); return {id:'g'+i,n:n,t:h?h.textContent:'',s:U.map(function(u){ return u.publisher; })[0]||'',ts:Math.max.apply(null,[0].concat(U.map(function(u){ return Date.parse(u.published)||0; }))),w:Math.max.apply(null,[0].concat(U.map(function(u){ return u.impact||0; }))),tone:U.some(function(u){ return u.breaking; })?'err':'info'}; });
+    return L.length?[hoMap(L,'gel','↑ PCC etki puanı')]:[hoOne(hoMove(el('div'),hoQ(root,':scope>section.afc')))]; }});
+};
+
+/* ---- the news map: to the right newer, upwards more important; the marks are only as exact as the record ---- */
+function hoMap(L,key,yl){
+  var x=hoSel(L,key), now=Date.now(), age=function(n){ return n.ts?Math.max(0,(now-n.ts)/36e5):null; }, mxA=Math.max.apply(null,[6].concat(L.map(function(n){ return age(n)||0; }))), W=L.map(function(n){ return n.w; }), lo=Math.min.apply(null,W), hi=Math.max.apply(null,W);
+  var N=L.map(function(n,i){ var a=age(n), k=hi>lo?(n.w-lo)/(hi-lo):.5; return {n:n,i:i+1,x:a===null?11:93-a/mxA*78,y:86-k*68,s:30+k*18}; });
+  for(var q=0;q<24;q++) N.forEach(function(a,i){ N.slice(i+1).forEach(function(b){ var dx=(a.x-b.x)*6, dy=(a.y-b.y)*4.5, D=Math.sqrt(dx*dx+dy*dy), need=(a.s+b.s)/2+8; if(D<need){ var m=(need-D)/4.5/2+.3, up=dy>0||(dy===0&&i%2)?1:-1; a.y=Math.max(17,Math.min(88,a.y+m*up)); b.y=Math.max(17,Math.min(88,b.y-m*up)); } }); });
+  var st=el('div',{'class':'h-st h-map',role:'group','aria-label':'Haber haritası: sağa doğru yeni, yukarı doğru önemli','data-ho':'harita'},[hoSvg(600,450,hoP('M46 12V408H590')+[100,200,300].map(function(y){ return hoP('M46 '+y+'H590','var(--ln)',1,'stroke-dasharray="3 7"'); }).join('')+'<rect x="390" y="12" width="200" height="190" fill="var(--ac)" opacity=".07"/>')].concat(N.map(function(p){ var b=hoXY(hoNd(p.i,p.n.tone,p.n.t,p.n===x,function(){ HO.sel[key]=p.n.id; render(); }),p.x,p.y); b.style.width=b.style.height=p.s.toFixed(0)+'px'; b.setAttribute('data-ho-item',p.n.id); return b; })).concat([[82,96.5,'yeni →'],[19,96.5,mxA<48?Math.round(mxA)+' saat önce':Math.round(mxA/24)+' gün önce'],[24,4,yl||'↑ senin için önemli']].map(function(t){ return hoXY(el('span',{'class':'h-mu',style:'white-space:nowrap',text:t[2]}),t[0],t[1]); })));
+  var i=L.indexOf(x)+1, rows=L.map(function(n,k){ return n===x?null:el('button',{type:'button','class':'h-ro k',onclick:function(){ HO.sel[key]=n.id; render(); }},[el('span',{'class':'h-rk',text:String(k+1)}),el('b',{text:n.t}),el('small',{text:n.ts?agoTr(new Date(n.ts).toISOString()):'zamanı yok'})]); }).filter(Boolean);
+  return hoTwo([st],[hoPn(i+(x.s?' · '+x.s:''),[x.n],{r:1,key:'haber'}),rows.length?hoPn('Diğerleri',rows,{r:1,sc:1}):null],'map');
+}
+HO.paint['World News & Breaking News']=function(v){
+  var root=v.querySelector('.af'), tabs=root&&root.querySelector(':scope>.aft'), r=(state.news||{}).data; if(!r) return hoScene(v,{tabs:[tabs]});
+  var I={}; (r.items||[]).forEach(function(n){ I[n.url]=n; }); var U=root.querySelector('[data-url]')?'[data-url]':'.afc.nc', P=newsPrefs(), Q=piInterests();
+  var L=hoQ(root,U).map(function(n,i){ var h=n.querySelector('h3'), a=n.querySelector('a[href]'), u=n.getAttribute('data-url')||(a&&a.getAttribute('href'))||'', it=I[u]; return {id:u||'n'+i,n:n,t:h?h.textContent:'',s:it?it.publisher:'',ts:it?Date.parse(it.published)||it.ts||0:0,w:it?piNewsMatch(it,P,Q).score:0,tone:it&&it.breaking?'err':it&&it.stale?'mute':'info'}; }).filter(function(x){ return x.t; });
+  hoScene(v,{tabs:[tabs],root:root,rest:'Bütün haberler, ilgi alanları ve kaynak durumu',rkey:ui.nt||'',main:function(){ var pr=root.querySelector(':scope>.pi-fresh'); return L.length?[hoMap(L,'haber'),pr]:[hoOne(hoMove(el('div'),[].slice.call(root.children).filter(function(n){ return n!==tabs&&n.matches('section.afc'); }))||hoNote('Bu konuda yeni haber yok.'))]; }});
+};
+
+/* ---- Flights: a true projection of the globe and the great circle between the airports of the fare ---- */
+var HO_AIR={IST:[41.26,28.74],SAW:[40.9,29.31],DPS:[-8.75,115.17],CAN:[23.39,113.3],DOH:[25.27,51.61],DXB:[25.25,55.36],AUH:[24.43,54.65],SHJ:[25.33,55.52],SIN:[1.36,103.99],KUL:[2.75,101.71],CGK:[-6.13,106.66],HKG:[22.31,113.91],PVG:[31.14,121.81],PEK:[40.08,116.58],BKK:[13.69,100.75],ICN:[37.46,126.44],MCT:[23.59,58.28],JED:[21.68,39.16]}, HO_CTY={IST:'İstanbul',SAW:'İstanbul',DPS:'Bali'};
+function hoGlobe(f,dir){
+  var R=332, cx=300, cy=354, k=Math.PI/180, la0=-20*k, lo0=78*k, pr=function(la,lo){ la*=k; lo=lo*k-lo0; return [cx+R*Math.cos(la)*Math.sin(lo),cy-R*(Math.cos(la0)*Math.sin(la)-Math.sin(la0)*Math.cos(la)*Math.cos(lo)),Math.sin(la0)*Math.sin(la)+Math.cos(la0)*Math.cos(la)*Math.cos(lo)]; };
+  var line=function(P){ var s='', on=false; P.forEach(function(q){ if(q[2]<0){ on=false; return; } s+=(on?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); on=true; }); return s; }, g='', i, j, P;
+  for(i=-60;i<=75;i+=15){ P=[]; for(j=-20;j<=176;j+=4) P.push(pr(i,j)); g+=line(P); } for(i=-15;i<=172;i+=15){ P=[]; for(j=-80;j<=88;j+=4) P.push(pr(j,i)); g+=line(P); }
+  var A=f?f.from:dir==='DPS-IST'?'DPS':'IST', B=f?f.to:dir==='DPS-IST'?'IST':'DPS', via=f&&f.via&&f.stops===1&&HO_AIR[f.via]?[f.via]:[], C=[A].concat(via,[B]).filter(function(c){ return HO_AIR[c]; }), v3=function(c){ var a=c[0]*k, o=c[1]*k; return [Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)]; }, way='';
+  C.slice(1).forEach(function(c,n){ var a=v3(HO_AIR[C[n]]), b=v3(HO_AIR[c]), w=Math.acos(Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])), P=[]; for(var i=0;i<=28;i++){ var t=i/28, x=Math.sin((1-t)*w)/Math.sin(w), y=Math.sin(t*w)/Math.sin(w), q=[0,1,2].map(function(m){ return x*a[m]+y*b[m]; }); P.push(pr(Math.asin(q[2])/k,Math.atan2(q[1],q[0])/k)); } way+=line(P); });
+  var nodes=[]; C.forEach(function(c,n){ var p=pr(HO_AIR[c][0],HO_AIR[c][1]), mid=n>0&&n<C.length-1; nodes.push(hoXY(hoPip(mid?'mute':n?'ok':'info',c),p[0]/6,p[1]/3.3)); nodes.push(hoXY(el('span',{'class':'h-lb'},[el('b',{'class':'num',text:c}),el('br'),mid?'Aktarma':HO_CTY[c]||'']),p[0]/6+(mid?0:-8.5),mid?p[1]/3.3-13:p[1]/3.3+3)); });
+  return el('div',{'class':'h-st h-globe',role:'group','aria-label':'Rota: '+C.join(' – '),'data-ho':'rota'},[hoSvg(600,330,'<defs><radialGradient id="hoSea" cx=".42" cy=".3" r=".75"><stop offset="0" stop-color="#1b5fb8" stop-opacity=".42"/><stop offset=".7" stop-color="#0a2c5e" stop-opacity=".3"/><stop offset="1" stop-color="#38d5ff" stop-opacity=".2"/></radialGradient></defs><circle cx="300" cy="354" r="332" fill="url(#hoSea)" stroke="var(--ln2)"/>'+hoP(g,'var(--ln)')+hoP(way,'var(--ac)',12,'stroke-opacity=".16"')+hoP(way,'var(--ac)',3))].concat(nodes));
+}
+function hoFly(f){ HO.sel.fly=f.id; render(); }
+HO.paint['Flight Radar']=function(v){
+  var r=(state.fl||{}).data, cur=(ui.fl||{}).tab||'firsat', root=v.querySelector('#flights')||v.querySelector('.af'), tabs=root&&root.querySelector(':scope>.aft'); if(!r) return hoScene(v,{tabs:[tabs]});
+  var dir=FLD.some(function(x){ return x[0]===HO.dir; })?HO.dir:(FLD.filter(function(x){ return r.best[x[0]]; })[0]||FLD[0])[0], X=FLD.filter(function(x){ return x[0]===dir; })[0], best=r.best[dir];
+  var sw=function(){ return el('div',{'class':'h-seg',role:'group','aria-label':'Yön'},FLD.map(function(x){ return el('button',{type:'button','data-ho-dir':x[0],'aria-pressed':x[0]===dir?'true':'false',onclick:function(){ HO.dir=x[0]; HO.sel.fly=''; render(); }},[x[1]]); })); }, st=root.querySelector(':scope>[role=status]');
+  if(cur==='alarm') return hoScene(v,{tabs:[tabs],root:root,main:function(){ return [hoListOf(root,[tabs],'alarm','[data-alert]')]; }});
+  if(cur==='seyir') return hoScene(v,{tabs:[tabs],root:root,rest:'Bütün yönlerin fiyat seyri',main:function(){
+    var H=(r.history||{})[dir], P=((H||{}).points||[]).map(function(p){ return {d:p.d,v:p.p}; }), V=P.map(function(p){ return p.v; }), z=P[P.length-1], low=z&&z.v===Math.min.apply(null,V);
+    return [st,hoOne([sw(),z?el('div',{'class':'h-fh'},[el('span',{'class':'h-big',text:flMoney(z.v,H.cur)}),el('span',{'class':low?'h-ok':'h-mu',text:low&&P.length>1?P.length+' gözlem gününün en düşüğü':'En düşük '+flMoney(Math.min.apply(null,V),H.cur)}),el('span',{'class':'h-mu',text:X[1]+' · '+X[2]})]):null,
+      P.length>=5?el('div',{'class':'h-solo','data-ho':'seyir'},[hoLine(P,{label:X[1],fmt:function(n){ return flMoney(n,H.cur); }}),hoAxis(P)]):hoNote(P.length?'Grafik için en az 5 ayrı gün gerekir; şu an '+P.length+' gün var.':'Bu yön için doğrulanmış fiyat geçmişi yok.'),P.length>=5?el('p',{'class':'h-mu',text:'Her gün için görülen en düşük doğrulanmış fiyat ('+H.cur+').'}):null])]; }});
+  hoScene(v,{tabs:[tabs],root:root,rest:'Bütün yönler ve seçenekler',main:function(){
+    var all=r.options.filter(function(f){ return f.key===dir; }); if(best&&!all.some(function(f){ return f.id===best.id; })) all.unshift(best); var cu=best?best.cur:(all[0]||{}).cur, D={};
+    all.forEach(function(f){ if(f.cur!==cu||!(f.price>0)||!f.dep) return; if(!D[f.dep]||f.price<D[f.dep].price) D[f.dep]=f; }); var L=Object.keys(D).sort().map(function(k){ return D[k]; }), P=L.map(function(f){ return f.price; }), mn=Math.min.apply(null,P), mx=Math.max.apply(null,P), x=all.filter(function(f){ return f.id===HO.sel.fly; })[0]||(best?all.filter(function(f){ return f.id===best.id; })[0]:L[0]), on=function(f){ return !!x&&f.id===x.id; }, lo=L.filter(function(f){ return f.price===mn; })[0];
+    var sky=L.length?[el('div',{'class':'h-sky',role:'group','data-ho':'gunler','aria-label':'Kalkış gününe göre en düşük kayıtlı fiyat'},L.map(function(f,i){ var ind=f.state!=='VERIFIED', b=el('button',{type:'button','class':(ind?'in':f===lo?'lo':'')+(on(f)?' on':''),'data-ho-day':f.dep,title:afDay(f.dep)+' · '+flMoney(f.price,f.cur)+(ind?' · gösterge fiyat':' · doğrulanmış')+(f.airline?' · '+f.airline:''),'aria-pressed':on(f)?'true':'false',onclick:function(){ hoFly(f); }},[L.length<=12||f===lo||on(f)||i===0||i===L.length-1?el('b',{text:Number(f.price).toLocaleString('tr-TR',{maximumFractionDigits:0})}):null]); b.setAttribute('aria-label',b.title); b.style.setProperty('--v',String(mx>mn?22+(f.price-mn)/(mx-mn)*70:60)); return b; })),
+      el('div',{'class':'h-px'},[el('span',{text:afDay(L[0].dep)}),el('span',{text:afDay(lo.dep)+' en ucuz: '+flMoney(lo.price,lo.cur)}),el('span',{text:afDay(L[L.length-1].dep)})]),L.some(function(f){ return f.state!=='VERIFIED'; })?el('p',{'class':'h-mu',text:'Sarı sütun: satın alma ekranında doğrulanmamış gösterge fiyat.'}):null]:[hoNote('Bu yön için güncel fiyat kaydı yok.')];
+    var card=x&&hoQ(root,'[data-fare]').filter(function(n){ return n.getAttribute('data-fare')===x.id; })[0], al=hoQ(root,'[data-alert]').map(function(n){ return n; }), others=all.filter(function(f){ return !on(f); }).sort(function(a,b){ return a.cur===b.cur?a.price-b.price:a.cur===cu?-1:1; }).slice(0,14);
+    return [st,hoTwo([sw(),hoGlobe(x,dir)].concat(sky),[hoPn(x&&best&&x.id===best.id?'En iyi doğrulanmış fiyat':'Seçilen uçuş',card?[el('div',{'class':'h-big',text:flMoney(x.price,x.cur)}),card]:[el('p',{'class':'h-mu',text:'Bu yön için güncel doğrulanmış fiyat yok.'})],{r:1,key:'ucus'}),al.length?hoPn('Aktif fiyat uyarıları',al,{r:1}):null,others.length?hoPn('Diğer uçuşlar',others.map(function(f){ return hoRo(flWhen(f),flFacts(f),el('span',{'class':'num'+(f.state==='VERIFIED'?'':' h-warn'),text:flMoney(f.price,f.cur)}),function(){ hoFly(f); }); }),{r:1,sc:1}):null],'fly')].filter(Boolean); }});
+};
+
+/* ---- Projects: the readiness rose of the project's own report ---- */
+var HO_RD={DONE:['ok',1],IN_PROGRESS:['info',.5],WAITING:['warn',.25],BLOCKED:['err',.25],NOT_STARTED:['mute',.12],DRAFT:['info',.35]};
+function hoRose(s){
+  var K=Object.keys(PRR), w=360/K.length, n=K.filter(function(k){ return s.readiness[k]==='DONE'; }).length, un=K.filter(function(k){ return prW(s.readiness[k])==='Bilinmiyor'; }).length, g=s.stage||{};
+  return hoStage('proje',hoC(286,'stroke-opacity=".5"')+hoTicks(276,72)+K.map(function(k,i){ var x=HO_RD[s.readiness[k]], a=i*w-w/2+2; return hoA(222,a,a+w-4,x?'var(--ln)':'var(--ln2)',26,x?'':'stroke-dasharray="3 7"')+(x?hoA(222,a,a+(w-4)*x[1],HO_SV[x[0]],26):''); }).join('')+hoP('M300 118l22 160 160 22-160 22-22 160-22-160-160-22 160-22z','var(--ln)',1,'stroke-opacity=".55"'),
+    K.map(function(k,i){ return hoAt(el('span',{'class':'h-lb bare',style:'white-space:normal;width:96px',title:PRR[k]+': '+prW(s.readiness[k])},[PRR[k],el('br'),el('span',{'class':'h-'+(HO_RD[s.readiness[k]]||['mute'])[0],text:prW(s.readiness[k])})]),158,i*w); }),
+    [el('div',{'class':'h-mid',text:n+' / '+K.length}),el('p',{'class':'h-mu',text:'adım tamam'}),g.target_date?el('p',{text:afDay(g.target_date)}):null,un?el('p',{'class':'h-mu',text:un+' adım bilinmiyor'}):null].filter(Boolean),s.name+': yayına hazırlık');
+}
+HO.paint['Projects']=function(v){
+  var root=v.querySelector('#projects'), L=((((state.prj||{}).data)||{}).projects||[]), p=L.filter(function(x){ return x.id===HO.sel.prj; })[0]||L[0], box=p&&root&&hoQ(root,'[data-project]').filter(function(n){ return n.getAttribute('data-project')===p.id; })[0];
+  if(!box) return hoScene(v,{}); var bar=L.length>1?el('div',{'class':'aft',role:'tablist','aria-label':'Projeler'},L.map(function(x){ return el('button',{type:'button',role:'tab','data-ho-prj':x.id,'aria-selected':x===p?'true':'false',onclick:function(){ HO.sel.prj=x.id; render(); }},[(x.status||{}).name||x.name||x.id]); })):null;
+  if(bar) v.insertBefore(bar,v.firstChild);
+  hoScene(v,{tabs:[bar],root:root,rkey:p.id,rest:'Diğer projeler',main:!p.status||!p.status.readiness?null:function(){
+    var P=hoParts(box), T=function(re){ var x=hoPart(P,re); if(!x) return null; var n=x.L.slice(1); P.splice(P.indexOf(x),1); return n; }, mine=T(/Senden bek/), work=T(/Diğer açık/), test=T(/^Testler/), bugs=T(/hatalar/), head=box.querySelector(':scope>section.afc');
+    return [hoHud([hoPn('Test',test),hoPn('Bilinen hatalar',bugs)],[hoRose(p.status),head?hoMove(el('div',{'class':'h-job'}),[head]):null],[hoPn('Senden bekleyenler',mine,{r:1}),work?hoPn('Diğer açık işler',work,{r:1}):null]),hoLow(P.map(function(x){ return x.take(); })),hoMove(el('div',{'class':'h-src'}),hoQ(box,':scope>p'))].filter(Boolean); }});
+};
+
+/* ---- Operations: the constellation of departments and stations ---- */
+var HO_OPT={running:'info',scheduled:'info',idle:'ok',blocked:'err',failed:'err',unknown:'mute'};
+function hoOpTone(a){ var t=HO_OPT[a.status]||'mute'; return t==='ok'&&a.ev==='stale'?'mute':t; }
+function hoConst(m){
+  var n=m.depts.length, sel=opsSel||{}, g=hoC(284,'stroke-dasharray="2 10"')+hoC(186,'stroke-opacity=".5"'), nodes=[];
+  m.depts.forEach(function(d,i){ var a=i*360/n, p=hoPol(300,300,186,a), k=d.agents.length, on=sel.dept===d.id; g+=hoP('M300 300L'+p[0].toFixed(1)+' '+p[1].toFixed(1),on?'var(--ac)':'var(--ln2)',on?2:1,'stroke-opacity=".6"');
+    d.agents.forEach(function(x,j){ var st=k>5?38:k>3?46:52, q=hoPol(p[0],p[1],k>4&&j%2?86:62,a+(j-(k-1)/2)*st), t=hoOpTone(x), ox=sel.agent===x.id; g+=hoP('M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'L'+q[0].toFixed(1)+' '+q[1].toFixed(1),HO_SV[t],1,'stroke-opacity=".6"'); var b=hoXY(hoPip(t,x.name+': '+OPS_ST[x.status]+(x.age?', '+x.age:''),function(){ opsSelect({dept:d.id,agent:x.id}); }),q[0]/6,q[1]/6); b.setAttribute('data-ho-ag',x.id); if(ox) b.classList.add('on'); nodes.push(b); });
+    nodes.push(hoXY(hoLb(d.short,'',function(){ opsSelect({dept:d.id}); },on?'on':''),p[0]/6,p[1]/6)); });
+  var all=opsAll(m), core=el('button',{type:'button','class':'h-core','aria-label':'PCC Core genel görünümü',onclick:function(){ opsSelect(null); }},[el('b',{'class':'h-mid',text:String(all.length)}),el('span',{'class':'h-mu',text:'istasyon'})]);
+  return hoStage('evren',g+'<circle cx="300" cy="300" r="66" fill="#061a38" stroke="var(--ac)"/>',nodes,[core],'Departmanlar ve istasyonlar');
+}
+function hoOpsRows(L){ return L.map(function(a){ return hoRo(a.name,a.status==='blocked'||a.status==='failed'?(a.errors[0]||{}).text||OPS_ST[a.status]:[a.age,OPS_ENV[a.env]].filter(Boolean).join(' · '),hoTag(OPS_ST[a.status],hoOpTone(a)),function(){ opsSelect({dept:a.dept,agent:a.id}); }); }); }
+/** Drawn again whenever the module draws or selects, so that the picture never shows an older answer than the list. */
+function hoOpsFill(){
+  var h=opsRoot&&opsRoot.querySelector('.h-opsc'); if(!h) return; var m=opsNow(), A=opsAll(m), bad=A.filter(function(a){ return a.status==='failed'||a.status==='blocked'; }), run=A.filter(function(a){ return a.status==='running'||a.status==='scheduled'||a.status==='idle'; }), l=opsRoot.querySelector('.h-opsl'), r=opsRoot.querySelector('.h-opsr'), f=document.activeElement, id=f&&f.getAttribute&&f.getAttribute('data-ho-ag');
+  h.textContent=''; h.appendChild(hoConst(m)); l.textContent=''; r.textContent='';
+  l.appendChild(hoPn('Müdahale',bad.length?hoOpsRows(bad):[el('p',{'class':'h-mu',text:m.unread.length?'Bazı kaynaklar okunamadı; sorun olmadığı söylenemez.':'Kanıtlanmış engelli ya da başarısız istasyon yok.'})]));
+  r.appendChild(hoPn('Çalışan',run.length?hoOpsRows(run):[el('p',{'class':'h-mu',text:'Çalıştığına dair kanıt yok.'})],{r:1,sc:1}));
+  if(id){ var b=h.querySelector('[data-ho-ag="'+id+'"]'); if(b) b.focus({preventScroll:true}); }
+}
+if(typeof opsFocus==='function'){ var opsFocusHo=opsFocus; opsFocus=function(){ opsFocusHo.apply(null,arguments); if(hoOn()) soft('evren',hoOpsFill,null); }; } /* a damaged Universe costs only itself */
+HO.paint[OPS_V]=function(v){
+  hoScene(v,{tabs:[hoSysTabs()],root:opsRoot,rest:'İstasyon haritası ve tam liste',main:function(){ var C=hoHud([el('div',{'class':'h-opsl'})],[el('div',{'class':'h-opsc'})],[el('div',{'class':'h-opsr'}),opsRoot.querySelector('.ops-panel')],'ops-h'); return [C]; }});
+  hoOpsFill();
+};
+/** A system list: the ring counts what the module itself counted, its rows stand beside it. */
+function hoSysList(v,L,big,mid,low){ hoScene(v,{tabs:[hoSysTabs()],root:v,main:function(){ var N=[].slice.call(v.children).filter(function(n){ return !n.matches('.h-tabs,.aft,.err-box,[data-soft-fail]')&&n.textContent.trim(); }); return [hoList(L,big,mid,hoMove(el('div',{'class':'h-lst h-sys'}),N))]; }}); }
+HO.paint['System Health']=function(v,d){ var H=d.partial?[]:d.health||[]; if(!H.length) return hoScene(v,{tabs:[hoSysTabs()]}); var L=H.map(function(h){ return {t:healthTone(h.status)}; }); hoSysList(v,L,L.filter(function(x){ return x.t==='ok'; }).length+' / '+L.length,'kontrol sağlam'); };
+HO.paint['Daily Action Center']=function(v,d){ if(d.partial) return hoScene(v,{tabs:[hoSysTabs()]}); var x=derived(d); hoSysList(v,x.open.map(function(a){ return {t:x.overdue.indexOf(a)!==-1?'err':x.dueToday.indexOf(a)!==-1?'warn':'info'}; }),String(x.open.length),'açık iş'+(x.overdue.length?' · '+x.overdue.length+' gecikmiş':'')); };
+HO.paint['AI Command Center']=function(v,d){ if(d.partial) return hoScene(v,{tabs:[hoSysTabs()]}); var x=derived(d); hoSysList(v,[].concat(x.awaiting.map(function(){ return {t:'warn'}; }),x.running.map(function(){ return {t:'info'}; }),x.queued.map(function(){ return {t:'mute'}; })),String(x.inflight),'açık komut'); };
+/** The words of the run log decide the colour; only a verified run is green. */
+function hoRunT(r){ var t=r.verified?'ok':stTr(r.operational_status)[1]; return !r.verified&&t==='ok'?'warn':t; }
+/** Runs of one automation, newest outside; a scheduler that finished is not a verified result. */
+function hoWheel(A,sel){ var n=A.length, w=360/n; return hoStage('kosu',A.map(function(a,i){ return a.R.slice(0,12).map(function(r,k){ var t=hoRunT(r); return hoA(262-k*15,i*w+1.5,(i+1)*w-1.5,t==='mute'?'var(--ln2)':HO_SV[t],11,t==='mute'?'stroke-dasharray="4 5"':''); }).join(''); }).join('')+hoC(276,'stroke-opacity=".4"'),A.map(function(a,i){ var b=hoAt(el('button',{type:'button','class':'h-wn num'+(a===sel?' on':''),title:a.name,'aria-label':(i+1)+': '+a.name,text:String(i+1),onclick:function(){ HO.sel.auto=a.id; render(); }}),291,(i+.5)*w); return b; }),[el('p',{'class':'h-mu'},['Dış: son',el('br'),'İç: eski'])],'Otomasyon çalışmaları'); }
+HO.paint['Automation Control']=function(v,d){
+  var a=d.automation||{}, L=a.automations||[]; if(!L.length) return hoScene(v,{tabs:[hoSysTabs()]});
+  var A=L.map(function(x){ var R=(a.runs||[]).filter(function(r){ return (r.automation_id&&r.automation_id===x.id)||r.automation_name===x.name; }); if(!R.length&&x.latest) R=[x.latest]; return {id:x.id,name:x.name,l:x.latest||{},R:R}; }), s=A.filter(function(x){ return x.id===HO.sel.auto; })[0]||A[0];
+  hoScene(v,{tabs:[hoSysTabs()],root:v,rest:'Bütün çalışmalar ve kayıtlar',main:function(){ var card=hoQ(v,':scope>.card').filter(function(n){ var h=n.querySelector('h3'); return h&&hoFold(h.textContent)===hoFold(s.name); })[0]; return [hoTwo([hoWheel(A,s)],[hoPn(s.name,card?[card]:[],{r:1}),hoPn('Otomasyonlar',A.map(function(x,i){ return el('button',{type:'button','class':'h-ro k'+(x===s?' on':''),onclick:function(){ HO.sel.auto=x.id; render(); }},[el('span',{'class':'h-rk',text:String(i+1)}),el('b',{text:x.name}),hoTag(x.l.verified?'Doğrulandı':stTr(x.l.operational_status)[0],hoRunT(x.l))]); }),{r:1,sc:1})],'auto')]; }});
+};
+HO.paint['Overview']=function(v,d){
+  if(d.partial) return hoScene(v,{tabs:[hoSysTabs()]}); var x=derived(d), H=d.health||[], L=H.map(function(h){ return {t:healthTone(h.status)}; }), bad=x.bad.concat(x.warn), hg=function(){ go('System Health'); }, C=(d.commands||[]).filter(function(c){ return !c.test; }).sort(function(a,b){ return String(b.created_at).localeCompare(String(a.created_at)); }).slice(0,6);
+  hoScene(v,{tabs:[hoSysTabs()],root:v,main:function(){ var k=v.querySelector(':scope>.grid'); return [hoHud(hoPn('Şimdi bakılacak',bad.length?bad.slice(0,6).map(function(h){ return hoRo(h.component,h.message||'',hoTag('',healthTone(h.status)),hg); }):[el('p',{'class':'h-mu',text:H.length?'Hata veya uyarı kaydı yok.':'Kontrol kaydı yok; durum bilinmiyor.'})],{go:hg}),hoCore(L,L.filter(function(q){ return q.t==='ok'; }).length+' / '+L.length,'kontrol sağlam','genel'),hoPn('Son komutlar',C.length?C.map(function(c){ return hoRo(c.command_text||c.command_id,fmtTs(c.created_at),hoTag(c.status,{Done:'ok',Failed:'err','Awaiting approval':'warn','In progress':'info'}[c.status]||'mute'),function(){ go('AI Command Center'); }); }):[el('p',{'class':'h-mu',text:'Kuyrukta komut kaydı yok.'})],{r:1})),k?hoMove(el('div',{'class':'h-low h-kp'}),[].slice.call(k.children)):null]; }});
+};
+/* ---- Settings: the module's own cards as panels ---- */
+HO.paint['Settings']=function(v){ hoScene(v,{root:v,solo:1,main:function(){ return [hoMove(el('div',{'class':'h-set'}),[].slice.call(v.children).filter(function(n){ return !n.matches('.err-box,[data-soft-fail]'); }))]; }}); };
+/* one name over all sections of the module: the tab says the rest */
+var headerHo=header;
+header=function(){ headerHo.apply(null,arguments); var t=$('title'); if(t&&hoOn()&&state.data&&state.view==='Economy & Markets') t.textContent='Finans'; };
+PCCM.ok('55-holo-rest');
 </script>
 <script data-mod="99-boot">
 'use strict';

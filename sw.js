@@ -1,10 +1,10 @@
 /* PCC service worker: offline SHELL only.
  * Never touches API calls, Gmail/CV/finance data, Drive media or tokens: it answers only same-origin GET requests
- * for the app shell below. The session token lives in localStorage (page), never in a cache. A URL #fragment
+ * for the app shell below and the page's own public book covers and typefaces (covers/, fonts/). The session token lives in localStorage (page), never in a cache. A URL #fragment
  * (the Google sign-in return) is never sent to a service worker.
  * Bump SW_VERSION when this file's logic changes; the page polls for new frontend builds and asks before reloading. */
 'use strict';
-var SW_VERSION = '3';
+var SW_VERSION = '4';
 var CACHE = 'pcc-shell-v' + SW_VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var BASE = new URL('./', self.location).href;
@@ -50,6 +50,17 @@ self.addEventListener('fetch', function (e) {
   }
   if (SHELL.some(function (u) { return new URL(u, BASE).href === key; })) {             // static shell files: cache first
     e.respondWith(caches.open(CACHE).then(function (c) { return c.match(key).then(function (r) { return r || fetch(req).then(function (n) { if (n.ok) c.put(key, n.clone()); return n; }); }); }));
+    return;
+  }
+  // The page's own public files (typefaces, verified book covers): from the saved copy at once. A typeface never changes under its name;
+  // a cover is asked for again behind the picture, so that a corrected one is there at the next opening.
+  if (/^(covers\/[A-Z0-9]+\.jpg|fonts\/[a-z0-9-]+\.woff2)$/.test(key.slice(BASE.length))) {
+    e.respondWith(caches.open(CACHE).then(function (c) { return c.match(key).then(function (hit) {
+      if (hit && /\.woff2$/.test(key)) return hit;
+      var net = fetch(key, { credentials: 'omit' }).then(function (n) { return n.ok ? c.put(key, n.clone()).then(function () { return n; }) : n; });
+      if (!hit) return net;
+      e.waitUntil(net.catch(function () { })); return hit;
+    }); }));
   }
 });
 

@@ -994,9 +994,11 @@ textarea.cwsfull{max-height:none!important;overflow:hidden!important;resize:none
 /* opening screens */
 .cwi{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(0,213,245,.10);color:var(--mo-cyan2)}.cwi svg{width:19px;height:19px}
 .cwk .cwk1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:0;align-items:center;align-content:center;padding:14px 16px}.cwk .cwk1 .cwi{grid-column:1;grid-row:1/4;width:42px;height:42px}.cwk .cwk1>*:not(.cwi):not(.tg):not(.num){grid-column:2/-1}.cwk .cwk1 .num{grid-column:2;grid-row:1}.cwk .cwk1 .tg{grid-column:3;grid-row:1;justify-self:end;align-self:start}.cwk .cwk1 .num{line-height:1.15}
+@media(min-width:821px) and (max-width:1279px){.cwk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1319px){.cwls .cwrow .g b{white-space:normal;overflow:visible;text-overflow:clip}}
 .cwov .afhd{display:flex;align-items:center;gap:10px}.cwov .afhd h3{flex:1;min-width:0;margin:0}.cwov .afhd .btn{background:none;border-color:transparent;color:var(--mo-cyan2);padding:0 6px}.cwov .afhd .btn:hover{border-color:rgba(0,213,245,.4)}
 .cwth{display:none}.cwls .cwrow .g .sm:empty{display:none}.cwls .cwrow:hover{background:rgba(0,213,245,.05)}
-@media(min-width:1180px){.cwth,.cwls .cwrow{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(96px,auto);column-gap:12px;align-items:center}.cwls .cwrow .g{display:contents}.cwls .cwrow .g .sm:empty{display:block}.cwls .cwrow .tg{justify-self:end}
+@media(min-width:1320px){.cwth,.cwls .cwrow{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(96px,auto);column-gap:12px;align-items:center}.cwls .cwrow .g{display:contents}.cwls .cwrow .g .sm:empty{display:block}.cwls .cwrow .tg{justify-self:end}
  .cwth{margin-top:10px;padding-bottom:6px;border-bottom:1px solid var(--border);color:var(--muted);font-size:11.5px;font-weight:600}.cwth span:last-child{text-align:right}.cwls .cwul{margin-top:0}
  .cwg:not(.cwg2) .cwth,.cwg:not(.cwg2) .cwls .cwrow{grid-template-columns:minmax(0,1.9fr) minmax(0,1.1fr) minmax(70px,.7fr) minmax(84px,auto)}
  [data-cwl=replies] .cwth,[data-cwl=replies] .cwrow,[data-cwl=portal] .cwth,[data-cwl=portal] .cwrow,[data-cwl=done] .cwth,[data-cwl=done] .cwrow{grid-template-columns:minmax(0,2.2fr) 0 minmax(0,1.2fr) minmax(84px,auto)!important}}

@@ -2855,6 +2855,7 @@ function protoCard(item,video){
   } else if(c.awaiting&&fid){
     var note=el('textarea',{rows:3,placeholder:'Revizyon / red notu','aria-label':thumb?'Thumbnail revizyon notu':'Revizyon notu'}), count=el('div',{class:'m',text:'0 / '+NOTE_MAX});
     note.addEventListener('input',function(){ var n=note.value.trim().length; count.textContent=n+' / '+NOTE_MAX+(n>NOTE_MAX?' · çok uzun, gönderilmez':''); count.style.color=n>NOTE_MAX?'var(--danger)':''; }); // no maxlength: a paste is never cut silently
+    if(!thumb&&typeof bcCostBox==='function') kids.push(soft('kredi tahmini',function(){ return bcCostBox((state.data||{}).pimo,c); },softBox('Kredi tahmini okunamadı; onaydan önce Teknik ayrıntılar bölümüne bak.')));
     ndBind(note,c.id); kids.push(note,count,el('div',{class:'inline'},[['ONAYLA',thumb?'Thumbnail\'i onayla':'Prototipi onayla (G1)'],['REVIZE',thumb?'Thumbnail revizyonu iste':'Revizyon iste'],['RED','Reddet / beklet']].map(function(dd){ var b=el('button',{class:'btn sm'+(dd[0]==='ONAYLA'?' primary':''),type:'button',text:dd[1]});
       b.onclick=function(){ var n=note.value.replace(/\r\n?/g,'\n').replace(/\|/g,' ').trim(); if(n.length>NOTE_MAX){ toast('Not '+NOTE_MAX+' karakteri aşıyor; hiçbir şey gönderilmedi.'); note.focus(); return; } if(dd[0]==='REVIZE'&&!n){ toast('Revizyon notu gerekli.'); note.focus(); return; } pimoDecide(c,dd[0],dd[1],b,n); }; return b; })),
       el('div',{class:'m',text:thumb?'Yalnızca thumbnail kararıdır; videoyu etkilemez, yayın yetkisi vermez.':'G1 onayı standart üretimi de yetkilendirir: Kling hareketli sahneler ve ElevenLabs anlatımı kredi harcar, ayrıca sorulmaz. Standart dışı harcama, thumbnail ve yayın (G2) ayrı karar ister.'}));
@@ -4181,6 +4182,7 @@ function bdsPostCard(c,kind){
   }
   right.appendChild(ready);
   if(acts){
+    if(pk.format==='CAROUSEL'&&typeof bcCostBox==='function') right.appendChild(soft('kredi tahmini',function(){ return bcCostBox(p0||(state.data||{}).pimo,c); },softBox('Kredi tahmini okunamadı.')));
     var chips=bdsScopeChips(c), note=el('textarea',{rows:3,placeholder:'Revizyon / red notu (neyin değişmesi gerektiğini yazın)','aria-label':'Revizyon notu'}), cnt=el('div',{class:'m',text:'0 / '+NOTE_MAX});
     note.addEventListener('input',function(){ var n=note.value.trim().length; cnt.textContent=n+' / '+NOTE_MAX+(n>NOTE_MAX?' · çok uzun, gönderilmez':''); });
     ndBind(note,c.id); right.appendChild(el('div',{class:'m'},[el('b',{text:'Revizyon kapsamı '}),'(seçilenler vurgulanır; hiçbiri seçilmezse tüm paket):'])); right.appendChild(chips.node); right.appendChild(note); right.appendChild(cnt);
@@ -5742,6 +5744,21 @@ function bcStop(x){ return !!(x.scope&&x.can.indexOf('RESUME')!==-1); }
 function bcScope(p,x){
   var S=x.scope, go=x.can.indexOf('REVOKE')!==-1?'REVOKE':bcStop(x)?'RESUME':'', b=go?el('button',{type:'button',class:'btn','data-bc-scope':go,text:go==='REVOKE'?'Bu üretimi durdur':'Yeniden izin ver'}):null; if(b) b.onclick=function(){ bcSend(x,go,b); };
   return el('div',{class:'bq','data-credit':x.id,'data-scope-state':x.authority==='SCOPE'?'on':'off'},[el('div',{class:'grow'},[el('div',{class:'t',text:bcName(x)}),el('div',{class:'m',text:[x.authority==='SCOPE'?'Onayladığın üretim standardı kapsamında; ayrı karar gerekmez':x.reason==='FINISHED'?'üretim bitti':bcStop(x)?'sen durdurdun; yeni harcama yapılamaz':BC_WHY[x.reason]||'kapsam geçerli değil',S.clips.length?S.clips.length+' kısa hareket':(S.scenes||[]).length?S.scenes.length+' sahne anlatımı'+(S.voice?' · '+S.voice:''):'',S.est?'tahmin ~'+bcNum(S.est)+' kredi':'',x.reported?'kullanılan '+bcNum(x.spent)+' kredi':'kullanım bildirilmedi'].filter(Boolean).join(' · ')})]),b]);
+}
+/** What an approval costs, read from the record itself, else from its row in the week plan; the week's total and ceiling come from the week plan. Nothing is computed or assumed: an unwritten amount is said to be unwritten, never 0. */
+function bcCost(p,c){
+  var L=(p||{}).content||[], job=bJob(c), pl=L.filter(function(x){ return /^PLAN-/.test(x.id||'')&&!x.superseded_by&&bJob(x)===job; }).pop(), own=[c.caption,c.notes].join('\n'), est=pl?((/(?:^|\n)Tahmini kredi:([^\n]*)/.exec(String(pl.caption||''))||[])[1]||''):'', num=function(re,t){ var m=re.exec(t); return m?+m[1]:null; };
+  var K=num(/Kling tahmini\s+(\d+)\s*kredi/i,own), E=num(/ElevenLabs tahmini\s+(\d+)\s*kredi/i,own), n=num(/Kling tahmini\s+\d+\s*kredi\s*\((\d+)\s*klip\)/i,own), none=K===null&&E===null&&(/(?:^|[\s.])Kredi:\s*0(?!\d|[.,]\d)/.test(own)||/^\s*0(?!\d|[.,]\d)/.test(est));
+  if(K===null&&!none) K=num(/Kling\s+(\d+)/i,est); if(E===null&&!none) E=num(/ElevenLabs\s+~?(\d+)/i,est);
+  var d=/_(\d{4})(\d\d)(\d\d)$/.exec(job), wk=d&&!isNaN(Date.parse(d.slice(1).join('-')+'T00:00:00Z'))?weekStartOf(d.slice(1).join('-')):'', w=wk?((p||{}).plans||[]).filter(function(x){ return String(x.week_start||'').slice(0,10)===wk; }).sort(function(a,b){ return String(a.as_of||'').localeCompare(String(b.as_of||'')); }).pop():null, t=w?/Kling\s+(\d+)\s*\/\s*\d+\s*\(tavan\s+(\d+)\)/i.exec(String(w.strategy||'')):null;
+  return {kling:none?0:K,eleven:none?0:E,clips:n,none:none,plan:t?+t[1]:null,cap:t?+t[2]:null};
+}
+/** The amounts beside the approval button, before the owner decides. */
+function bcCostBox(p,c){
+  var x=bcCost(p,c), r=function(k,v){ return el('div',null,[el('span',{text:k}),el('b',{text:v})]); }, no='kayıtta yazılı değil';
+  return el('div',{class:'bf-rep bc-cost','data-cost':c.id},[el('h5',{text:x.none?'Bu onay kredi harcamaz':'Onaylarsan harcanacak kredi (tahmin)'}),el('div',{class:'affs'},[
+    r('Kling · bu içerik',x.kling===null?no:bcNum(x.kling)+' kredi'+(x.clips?' ('+x.clips+' klip)':'')),x.none?null:r('ElevenLabs · bu içerik',x.eleven===null?no:bcNum(x.eleven)+' kredi'),
+    x.plan!==null?r('Kling · haftanın toplam planı',bcNum(x.plan)+' kredi'):null,x.cap!==null?r('Kling · haftanın tavanı',bcNum(x.cap)+' kredi'):null].filter(Boolean))]);
 }
 function bcProv(p,k){ return (((p||{}).credit||{}).providers||{})[k]||k||''; }
 function bcNum(n){ return Number(n).toLocaleString('tr-TR'); }

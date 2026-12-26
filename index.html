@@ -6296,7 +6296,7 @@ function orWork(r,d,tab,L,t){
   var from=b?b.from||b.account:t.account||'', K=[], why=b&&b.via==='OTHER'&&!ansd;
   if(fol){ K.push(evKv([['Alıcı',x.to||r.email||'Doğrulanmadı'],['Konu',x.subject||r.subject||'Kayıtlı değil'],['Planlanan',r.plannedAt?evAt(r.plannedAt):'Belirlenmedi']]),x.loading?el('div',{class:'sm',role:'status',text:'Metin yükleniyor…'}):x.available?evText(x.body):evGap('Takip metni PCC’de yok',x.error?'Metin okunamadı: '+x.error:'Bu kayıt için hazırlanan metin aktarılmadı.')); }
   else { K.push(evKv([['Gönderen',from||'Bilinmiyor'],['Alıcı',orTo(t,m)||r.email||'Bilinmiyor'],['Konu',orSubj(r,m)],['Ek','Yok']]));
-    if(can){ ta=el('textarea',{rows:'8','aria-label':'Yanıt metni','data-or-text':'1',maxlength:'8000',disabled:busy?'disabled':false}); done=keepText(ta,'or:'+orKey(r,m)); if(!ta.value) ta.value=pre; evGrow(ta); K.push(ta);
+    if(can){ ta=el('textarea',{rows:'8','aria-label':'Yanıt metni','data-or-text':'1',maxlength:'8000',disabled:busy?'disabled':false}); done=keepText(ta,'or:'+orKey(r,m)); if(!ta.value) ta.value=pre; ta._kept=pre; /* the prepared text comes back after a reload: untouched, it never holds a page update back */ evGrow(ta); K.push(ta);
       if(orTo(t,m)!==orAddr(m.from)) K.push(el('p',{class:'sm','data-reply-to':'1',text:'İleti '+orAddr(m.from)+' adresinden geldi; kurum yanıtların '+orTo(t,m)+' adresine gelmesini istiyor.'})); }
     else if(!t.loading) K.push(el('p',{class:'sm','data-reply-done':'1',text:ansd?'Son gelen iletiye yanıtın kayıtlı'+(S.sentAt||t.conv&&t.conv.lastOutAt?' · '+evAt(S.sentAt||t.conv.lastOutAt):'')+'. Yeni bir ileti gelirse yanıt alanı yeniden açılır.':out?'Listeden çıkan kuruma yanıt hazırlanmaz.':c?'Bu yanıt için cevap ve onay gerekmiyor.':S.st==='QUEUED'||S.st==='UNKNOWN'?'Yanıtın kayda geçti; metin kilitli.':'Özgün ileti gelmeden yanıt hazırlanmaz.'}));
     /* what was really handed over stays readable, from the queue row itself */
@@ -7415,6 +7415,10 @@ function ppRecog(w,c){ return w.recognize(c,{},{blocks:true,text:false}).then(fu
 function ppSee(c,step){ return ppOcr().then(function(w){ return ppRecog(w,c).then(function(a){ if(a.conf>=55&&a.items.length>5) return a; step('Yazı yönü deneniyor…'); return [90,270,180].reduce(function(p,d){ return p.then(function(best){ return best.conf>=70?best:ppRecog(w,ppTurn(c,d)).then(function(x){ return x.items.length>=3&&x.conf>best.conf?x:best; }); }); },Promise.resolve(a)); }); }); }
 function ppPhoto(file){ return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){ throw new Error('Fotoğraf açılamadı. JPG veya PNG olarak kaydedip yeniden dene.'); }).then(function(b){ var k=Math.min(1,2400/Math.max(b.width,b.height)), c=document.createElement('canvas'), g; c.width=Math.max(1,Math.round(b.width*k)); c.height=Math.max(1,Math.round(b.height*k)); g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(b,0,0,c.width,c.height); return c; }); }
 function ppBlob(c,q){ return new Promise(function(res){ c.toBlob(res,'image/jpeg',q||.86); }); }
+/** A scan is drawn at 200 dpi, at most 2300 px long: larger letters are read worse, not better (docs/PRIVATE-VAULT.md). */
+function ppScale(vp){ return Math.min(200/72,2300/Math.max(vp.width,vp.height)); }
+/** pdf.js smooths a scan or not depending on the zoom of the screen, so one paper gave two numbers on two screens. Here every scan is smoothed. */
+function ppEven(g){ g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; Object.defineProperty(g,'imageSmoothingEnabled',{get:function(){ return true; },set:function(){}}); return g; }
 /**
  * file -> { pages:[{ n, lines, method }], method:'TEXT'|'OCR', blob, mime, name }. step(text) tells the owner what happens; ask(wrong) answers with the password of a locked PDF, which is used here only and never kept.
  */
@@ -7429,7 +7433,7 @@ function ppRead(file,step,ask){
       if(doc.numPages>40){ task.destroy(); throw new Error('Belge 40 sayfadan uzun; daha kısa bir dönem seç.'); } var P=[], one=function(n){ if(n>doc.numPages) return Promise.resolve(); return doc.getPage(n).then(function(pg){ return pg.getTextContent().then(function(tc){
         var vp=pg.getViewport({scale:1}), it=tc.items.filter(function(i){ return i.str&&i.str.trim(); }).map(function(i){ var m=lib.Util.transform(vp.transform,i.transform), h=Math.hypot(m[2],m[3])||8; return {t:i.str,x:m[4],y:m[5]-h*.35,w:i.width,h:h}; });
         if(it.reduce(function(s,i){ return s+i.t.trim().length; },0)>=40){ P.push({n:n,lines:ppLines(it),method:'TEXT'}); return; }
-        step('Taranmış sayfa okunuyor: '+n+' / '+doc.numPages); var k=Math.min(4,2300/Math.max(vp.width,vp.height)), v2=pg.getViewport({scale:k}), c=document.createElement('canvas'); c.width=Math.round(v2.width); c.height=Math.round(v2.height); return pg.render({canvasContext:c.getContext('2d'),viewport:v2}).promise.then(function(){ return ppSee(c,step); }).then(function(s){ P.push({n:n,lines:ppLines(s.items),method:'OCR',conf:s.conf}); });
+        step('Taranmış sayfa okunuyor: '+n+' / '+doc.numPages); var v2=pg.getViewport({scale:ppScale(vp)}), c=document.createElement('canvas'); c.width=Math.round(v2.width); c.height=Math.round(v2.height); return pg.render({canvasContext:ppEven(c.getContext('2d')),viewport:v2}).promise.then(function(){ return ppSee(c,step); }).then(function(s){ P.push({n:n,lines:ppLines(s.items),method:'OCR',conf:s.conf}); });
       }); }).then(function(){ return one(n+1); }); };
       return one(1).then(function(){ task.destroy(); return {pages:P,method:P.some(function(p){ return p.method==='OCR'; })?'OCR':'TEXT',blob:file,mime:'application/pdf',name:file.name}; });
     }); }).finally(ppOcrEnd);

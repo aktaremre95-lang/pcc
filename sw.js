@@ -1,10 +1,11 @@
 /* PCC service worker: offline SHELL only.
  * Never touches API calls, Gmail/CV/finance data, Drive media or tokens: it answers only same-origin GET requests
- * for the app shell below and the page's own public book covers and typefaces (covers/, fonts/). The session token lives in localStorage (page), never in a cache. A URL #fragment
+ * for the app shell below and the page's own public book covers and typefaces (covers/, fonts/). A studio film (bm/<id>) is only handed
+ * through: the page that plays it holds the bytes, this file asks it for one piece at a time and stores nothing. The session token lives in localStorage (page), never in a cache. A URL #fragment
  * (the Google sign-in return) is never sent to a service worker.
  * Bump SW_VERSION when this file's logic changes; the page polls for new frontend builds and asks before reloading. */
 'use strict';
-var SW_VERSION = '4';
+var SW_VERSION = '5';
 var CACHE = 'pcc-shell-v' + SW_VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var BASE = new URL('./', self.location).href;
@@ -28,6 +29,8 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin || url.href.indexOf(BASE) !== 0) return;      // API, Drive, fonts: straight to the network
   var key = url.href.slice(0, url.href.length - url.search.length - url.hash.length);
+  var film = /^bm\/([A-Za-z0-9_-]{20,80})$/.exec(key.slice(BASE.length));
+  if (film) { e.respondWith(req.mode === 'navigate' ? new Response('', { status: 404 }) : filmPiece(e.clientId, film[1], req.headers.get('range'))); return; }
   if (req.mode === 'navigate') {
     var page = new URL('./', BASE).href;
     // Ordinary opening of the app page: the saved shell at once, a fresh copy fetched behind it for the next opening (the page offers
@@ -63,6 +66,24 @@ self.addEventListener('fetch', function (e) {
     }); }));
   }
 });
+
+/* One piece of a film for the player of the same page. The page answers through its own channel; no page, no bytes. */
+function filmPiece(client, id, range) {
+  var none = function (s) { return new Response('', { status: s, headers: { 'Cache-Control': 'no-store' } }); }, m = /^bytes=(\d+)-(\d*)$/.exec(range || 'bytes=0-'), from = m ? Number(m[1]) : -1;
+  if (!client || from < 0) return Promise.resolve(none(416));
+  return self.clients.get(client).then(function (c) {
+    if (!c) return none(404);
+    return new Promise(function (res) {
+      var ch = new MessageChannel(), h = setTimeout(function () { res(none(504)); }, 90000);
+      ch.port1.onmessage = function (ev) {
+        clearTimeout(h); var d = ev.data || {}; ch.port1.close(); if (d.out) return res(new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + d.total, 'Cache-Control': 'no-store' } })); if (!d.buf) return res(none(404));
+        var buf = d.buf, to = m[2] ? Number(m[2]) : Infinity; if (from + buf.byteLength - 1 > to) buf = buf.slice(0, to - from + 1);
+        res(new Response(buf, { status: 206, headers: { 'Content-Type': d.mime, 'Content-Length': String(buf.byteLength), 'Content-Range': 'bytes ' + from + '-' + (from + buf.byteLength - 1) + '/' + d.total, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' } }));
+      };
+      c.postMessage({ type: 'BM_PIECE', id: id, from: from }, [ch.port2]);
+    });
+  });
+}
 
 /* ---------- Web Push (phase 2): payload = {c: category, n: count} only; text comes from fixed templates, never from the server ---------- */
 var PUSH_TXT = { career: ['Yeni kariyer fırsatı', 'fırsat'], recruiter: ['Yeni recruiter yanıtı', 'yanıt'], bds: ['Onay bekleyen içerik', 'içerik'], outreach: ['Yeni outreach yanıtı', 'yanıt'], failure: ['Otomasyon uyarısı', 'uyarı'], flight: ['Uçuş fiyatı düştü', 'fırsat'], briefing: ['Günlük brifing hazır', ''], command: ['Komut güncellemesi', 'komut'], publish: ['Yayın uyarısı', 'yayın'], test: ['Test bildirimi', ''] };

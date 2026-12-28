@@ -90,7 +90,8 @@ var PUSH_TXT = { career: ['Yeni kariyer fırsatı', 'fırsat'], recruiter: ['Yen
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   var c = PUSH_TXT[d.c] ? d.c : 'briefing', n = Math.max(0, Math.min(999, Number(d.n) || 0)), t = PUSH_TXT[c];
-  e.waitUntil(self.registration.showNotification('PCC', { body: d.r === 1 && c === 'failure' ? 'Otomasyon uyarısı giderildi' : t[0] + (n && t[1] ? ' · ' + n + ' ' + t[1] : ''), tag: 'pcc-' + c, renotify: true, icon: new URL('icons/icon-192.png', BASE).href, badge: new URL('favicon.svg', BASE).href, data: { c: c } }));
+  var K = c === 'failure' && { cs: ['Collector: bazı kaynaklar taranmadı', 'Collector: eksik taramalar tamamlandı'], cy: ['Collector: Pazartesi Yahoo taraması yapılmadı', 'Collector: eksik taramalar tamamlandı'] }[d.k];
+  e.waitUntil(self.registration.showNotification('PCC', { body: K ? K[d.r === 1 ? 1 : 0] : d.r === 1 && c === 'failure' ? 'Otomasyon uyarısı giderildi' : t[0] + (n && t[1] ? ' · ' + n + ' ' + t[1] : ''), tag: 'pcc-' + (K ? 'collector' : c), renotify: true, icon: new URL('icons/icon-192.png', BASE).href, badge: new URL('favicon.svg', BASE).href, data: { c: c } }));
 });
 self.addEventListener('notificationclick', function (e) {
   var c = (e.notification.data && e.notification.data.c) || 'briefing'; e.notification.close();

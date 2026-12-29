@@ -1497,7 +1497,7 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V214'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V215'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -4396,7 +4396,7 @@ function pwaHold(){
 function pwaApply(){ PWA.applying=true; var w=PWA.reg&&PWA.reg.waiting; if(w){ w.postMessage({type:'SKIP_WAITING'}); setTimeout(function(){ location.reload(); },1500); } else location.reload(); }
 function pwaTake(){
   if(!PWA.next||PWA.applying||Date.now()-PWA.last<(document.visibilityState==='hidden'?PWA.away:PWA.idle)||pwaHold()) return false;
-  try{ if(sessionStorage.getItem('pcc_took')===PWA.next) return false; sessionStorage.setItem('pcc_took',PWA.next); if(sessionStorage.getItem('pcc_took')!==PWA.next) return false; }catch(e){ return false; }
+  try{ var had=sessionStorage.getItem('pcc_took')||''; if(had.split('\n').indexOf(PWA.next)>=0) return false; had=(had?had+'\n':'')+PWA.next; sessionStorage.setItem('pcc_took',had); if(sessionStorage.getItem('pcc_took')!==had) return false; }catch(e){ return false; } /* every tag taken so far: two that take turns never make a loop */
   pwaApply(); return true;
 }
 /* update prompt: waits while a write is pending or text has been typed. A field that keeps its own copy (mail editor: `_kept` = the text a reload brings back) does not block it. */
@@ -4413,12 +4413,16 @@ function pwaShowUpdate(tag){
     el('button',{class:'btn',type:'button',text:'Sonra',onclick:function(){ bar.remove(); }})]);
   document.body.appendChild(bar);
 }
+/** Is the published release the one of this window? Not readable = not known = false: then the tag alone decides, as before. */
+function pwaSame(){ return fetch('surum.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return !!j&&j.yayin===PAGE_RELEASE; }).catch(function(){ return false; }); }
 function pwaCheck(){
   if(PWA.offline) return;
   fetch('./',{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){
     var t=r.headers.get('etag')||r.headers.get('last-modified'); if(!t) return;
     var lm=Date.parse(r.headers.get('last-modified')||''), own=Date.parse(document.lastModified); /* this page may be the saved shell: older than the published one? */
-    if(PWA.etag===null){ PWA.etag=t; if(lm&&own&&lm-own>1500&&!pwaFresh()) pwaShowUpdate(t); return; } if(t!==PWA.etag) pwaShowUpdate(t);
+    var first=PWA.etag===null, seen=first?lm&&own&&lm-own>1500:t!==PWA.etag; if(first) PWA.etag=t; if(!seen) return;
+    /* the hosts that serve the page give one and the same file dates and tags some seconds apart (seen 29 Dec): the release number decides, the tag only raises the question */
+    return pwaSame().then(function(same){ if(same){ PWA.etag=t; if(PWA.next&&PWA.next!=='sw'){ PWA.next=''; var b=$('updbar'); if(b) b.remove(); } return; } if(!first||!pwaFresh()) pwaShowUpdate(t); });
   }).catch(function(){});
   if(PWA.reg) PWA.reg.update().catch(function(){});
 }
@@ -7053,7 +7057,7 @@ function prCard(p){
 /* The project's own closed trial on this computer. PCC only opens its address: no name, record, key or sign-in goes with it, and nothing comes back. Whether it is open is the project's own word; without it, it is not called ready. */
 var PRB={crewcompass:'http://localhost:3420/'};
 function prBeta(p){ var u=PRB[p.id], s=p.status, on=!!(s&&s.beta==='OPEN'); if(!u) return null;
-  return el('section',{class:'afc','data-beta':on?'OPEN':(s&&s.beta)||'UNKNOWN',style:'margin-bottom:14px'},[el('div',{class:'afhd'},[el('div',{class:'g'},[el('h3',{text:p.name+' Owner Beta'}),el('div',{class:'sm',text:'Boş hesapla, ilk kez gelen bir denizci gibi dene. PCC’deki bilgilerin aktarılmaz.'})]),on?tg('Açık','ok'):tg('Hazır değil','warn')]),
+  return el('section',{class:'afc','data-beta-of':p.id,'data-beta':on?'OPEN':(s&&s.beta)||'UNKNOWN',style:'margin-bottom:14px'},[el('div',{class:'afhd'},[el('div',{class:'g'},[el('h3',{text:p.name+' Owner Beta'}),el('div',{class:'sm',text:'Boş hesapla, ilk kez gelen bir denizci gibi dene. PCC’deki bilgilerin aktarılmaz.'})]),on?tg('Açık','ok'):tg('Hazır değil','warn')]),
     on?el('p',{style:'margin:10px 0 0'},[el('a',{class:'btn',href:u,target:'_blank',rel:'noopener noreferrer',text:'Beta’yı aç'})]):null,
     el('p',{class:'sm',style:'margin:10px 0 0',text:on?'Yalnız bu bilgisayarda ve CrewCompass Beta programı açıkken çalışır. İlk girişte hesabını programın kendi penceresinde kurarsın.':s&&s.beta==='CLOSED'?'Beta kapalı.':'Beta henüz kabulden geçmedi. Hazır olunca düğme burada açılır.'})]); }
 function vProjects(v){
@@ -10358,8 +10362,8 @@ HO.paint['Projects']=function(v){
   if(!box) return hoScene(v,{}); var bar=L.length>1?el('div',{'class':'aft',role:'tablist','aria-label':'Projeler'},L.map(function(x){ return el('button',{type:'button',role:'tab','data-ho-prj':x.id,'aria-selected':x===p?'true':'false',onclick:function(){ HO.sel.prj=x.id; render(); }},[(x.status||{}).name||x.name||x.id]); })):null;
   if(bar) v.insertBefore(bar,v.firstChild);
   hoScene(v,{tabs:[bar],root:root,rkey:p.id,rest:'Diğer projeler',main:!p.status||!p.status.readiness?null:function(){
-    var P=hoParts(box), T=function(re){ var x=hoPart(P,re); if(!x) return null; var n=x.L.slice(1); P.splice(P.indexOf(x),1); return n; }, mine=T(/Senden bek/), work=T(/Diğer açık/), test=T(/^Testler/), bugs=T(/hatalar/), head=box.querySelector(':scope>section.afc');
-    return [hoHud([hoPn('Test',test),hoPn('Bilinen hatalar',bugs)],[hoRose(p.status),head?hoMove(el('div',{'class':'h-job'}),[head]):null],[hoPn('Senden bekleyenler',mine,{r:1}),work?hoPn('Diğer açık işler',work,{r:1}):null]),hoLow(P.map(function(x){ return x.take(); })),hoMove(el('div',{'class':'h-src'}),hoQ(box,':scope>p'))].filter(Boolean); }});
+    var P=hoParts(box), T=function(re){ var x=hoPart(P,re); if(!x) return null; var n=x.L.slice(1); P.splice(P.indexOf(x),1); return n; }, mine=T(/Senden bek/), work=T(/Diğer açık/), test=T(/^Testler/), bugs=T(/hatalar/), head=box.querySelector(':scope>section.afc'), beta=root.querySelector('[data-beta-of="'+p.id+'"]');
+    return [hoHud([hoPn('Test',test),hoPn('Bilinen hatalar',bugs)],[hoRose(p.status),head?hoMove(el('div',{'class':'h-job'}),[head]):null],[beta?hoMove(el('div',{'class':'h-job'}),[beta]):null,hoPn('Senden bekleyenler',mine,{r:1}),work?hoPn('Diğer açık işler',work,{r:1}):null]),hoLow(P.map(function(x){ return x.take(); })),hoMove(el('div',{'class':'h-src'}),hoQ(box,':scope>p'))].filter(Boolean); }});
 };
 
 /* ---- Operations: the constellation of departments and stations ---- */
@@ -13173,7 +13177,7 @@ var SI_MOD=[['Home','Ana sayfa'],['Career','Kariyer'],['BDS','Studio'],['Outreac
 /** Release in which each area of the page last changed; written by scripts/module-versions.js from the published pages themselves. */
 function siMods(m){ return m&&typeof m==='object'?SI_MOD.map(function(x){ return [x[1],/^V\d{1,4}[a-z]?$/.test(m[x[0]]||'')?m[x[0]]:'']; }).filter(function(x){ return x[1]; }):[]; }
 function siRelease(){ return Promise.all([siGet('surum.json',8000),fetch('./',{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){ return Date.parse(r.headers.get('last-modified')||''); })]).then(function(a){
-    var j=a[0]||{}, own=Date.parse(document.lastModified); if(!/^V\d{1,4}[a-z]?$/.test(j.yayin||'')) throw new Error('kayıt'); SI.rel={no:j.yayin,at:Date.parse(j.zaman||'')||0,page:/^[0-9a-f]{12}$/.test(j.sayfa||'')?j.sayfa:'',desk:/^\d+\.\d+\.\d+$/.test(j.desktop||'')?j.desktop:'',old:!!(a[1]&&own&&a[1]-own>1500),mods:siMods(j.moduller)}; SI.relWhy=''; })['catch'](function(){ SI.rel=null; SI.relWhy=PWA.offline?'Çevrimdışı; okunamadı':'Bu yayın numarasını bildirmiyor'; }); }
+    var j=a[0]||{}, own=Date.parse(document.lastModified); if(!/^V\d{1,4}[a-z]?$/.test(j.yayin||'')) throw new Error('kayıt'); SI.rel={no:j.yayin,at:Date.parse(j.zaman||'')||0,page:/^[0-9a-f]{12}$/.test(j.sayfa||'')?j.sayfa:'',desk:/^\d+\.\d+\.\d+$/.test(j.desktop||'')?j.desktop:'',old:!!(a[1]&&own&&a[1]-own>1500)&&j.yayin!==PAGE_RELEASE,mods:siMods(j.moduller)}; SI.relWhy=''; })['catch'](function(){ SI.rel=null; SI.relWhy=PWA.offline?'Çevrimdışı; okunamadı':'Bu yayın numarasını bildirmiyor'; }); }
 /** The browser may ask the owner before a page speaks to this computer. That question is never raised by only opening Settings: then a button stands here instead. */
 function siMay(){ if(!navigator.permissions||!navigator.permissions.query) return Promise.resolve('granted'); var N=['loopback-network','local-network-access'], step=function(i){ return i>=N.length?'granted':navigator.permissions.query({name:N[i]}).then(function(p){ return p.state; },function(){ return step(i+1); }); }; return Promise.resolve().then(function(){ return step(0); }); }
 function siService(asked){ return siMay().then(function(m){ if(m==='denied'){ SI.svc=null; SI.svcWhy='denied'; return; } if(m==='prompt'&&!asked){ SI.svc=null; SI.svcWhy='ask'; return; }
@@ -13189,7 +13193,7 @@ function siState(){ var r=SI.rel, L=siWait(); if(!r) return SI.relWhy||'Okunuyor
 /** The release the server names, and beside it the version, commit and time its upload was stamped with (backend/Release.gs). */
 function siServer(d){ var x=d&&d.serverBuild; return d&&d.release||x?[d.release,x?'Version '+x.no+' · kod '+x.commit+(Date.parse(x.at)?' · '+siDay(Date.parse(x.at)):''):''].filter(Boolean).join(' · '):'Sunucu bildirmedi'; }
 function siRows(d){ var r=SI.rel, s=SI.svc, wait=!SI.at||(!r&&!SI.relWhy), wsv=!s&&!SI.svcWhy, W='Okunuyor…', off={off:'Bağlı değil: bu cihazda çalışan servis yok',ask:'Denetlenmedi: tarayıcı izni gerekiyor',denied:'Tarayıcı bu sayfanın bilgisayardaki servise erişimini engelliyor'}[SI.svcWhy]||'';
-  return [['Desktop sürümü',wsv?W:s?(s.desk||'Kurulu uygulama sürümünü bildirmiyor'):'Okunamadı: yerel servis yanıt vermiyor'],['PCC canlı yayını',wait?W:r?r.no+(r.old?' yayında; bu pencere daha eski sayfayı gösteriyor':''):SI.relWhy],
+  return [['Desktop sürümü',wsv?W:s?(s.desk||'Kurulu uygulama sürümünü bildirmiyor'):SI.svcWhy==='off'?'Okunamadı: yerel servis yanıt vermiyor':'Denetlenmedi'],['PCC canlı yayını',wait?W:r?r.no+(r.old?' yayında; bu pencere daha eski sayfayı gösteriyor':''):SI.relWhy],
     ['Bu pencerenin sürümü',PAGE_RELEASE+(r&&r.page&&!r.old?' · yapı '+r.page:'')],['Sunucu sürümü',siServer(d)],['JARVIS yerel servis sürümü',wsv?W:s?(s.v||'Servis sürümünü bildirmiyor'):'Okunamadı'],
     ['Son güncelleme',wait?W:r&&r.at?siDay(r.at)+' (canlı yayın)':'Okunamadı'],['Güncelleme durumu',wait?W:siState()],['Bekleyen yeni sürüm',wait?W:!r?'Okunamadı':siWait().map(function(x){ return x[0]+' '+x[1]; }).join(' · ')||'Yok'],['Desktop kurulum tarihi',s&&s.deskAt?siDay(s.deskAt):''],['Yerel servis bağlantısı',wsv?W:s?'Çalışıyor, yanıt veriyor':off]]; }
 function siMore(b,d){ var M=SI.rel&&SI.rel.mods||[], P=d&&d.pendingWork; if(M.length) b.appendChild(el('details',{class:'afold','data-si':'modul',open:''},[el('summary',{text:'Modül sürümleri'}),kvTable(M),el('p',{class:'sm',text:'Modülün en son değiştiği yayın.'})]));

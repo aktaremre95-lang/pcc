@@ -1,0 +1,56 @@
+// Speech to text on this device (Whisper, WebGPU, else WebAssembly). A module worker, so the page never waits for it. The sound arrives as numbers, is turned into text and forgotten:
+// nothing is stored, nothing is sent. The only things it ever fetches are the library and the model, once, after the owner's click, each from one pinned version and against its SHA-256.
+// The library is not in our repository: it comes unchanged from its publisher's npm package and runs only when the checksum is the one written here.
+// in: {id, op:'state'|'get'|'load'|'say'|'drop', ...}  out: {id, ok, ...} and {op:'progress', got, all}
+import { pull } from './indir.mjs';
+const HERE = new URL('./', self.location.href).href, HUB = 'https://huggingface.co/';
+export const MODELS = {
+  iyi: { repo: 'onnx-community/whisper-large-v3-turbo', rev: '360ebcde2559d60bb474678be3c1de9ef347d01a', dtype: { encoder_model: 'q4f16', decoder_model_merged: 'q4f16' }, small: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json'],
+    big: { 'onnx/encoder_model_q4f16.onnx': [369974078, 'aafd3383f1aa372db0825a885730ebbbae7e34871ec0460428663c69641a63d0'], 'onnx/decoder_model_merged_q4f16.onnx': [193505017, '45981cdd958a4c8e1447839850d2e6e27e30974ccbe31b4a1e5ebe9ad8965a5f'] } },
+  hafif: { repo: 'onnx-community/whisper-small', rev: '36050c46d777d46dc4b5f43f6d90574fc38f8732', dtype: { encoder_model: 'q4', decoder_model_merged: 'q4' }, small: ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json'],
+    big: { 'onnx/encoder_model_q4.onnx': [66182104, '9f088ad0fe15ba2cf094c9fb22ac7fe1111fc9ef317c1e4d1f6a3bca38a931ba'], 'onnx/decoder_model_merged_q4.onnx': [233149327, '795c61b344576719c2b249cc9911c78b4cc552c8c6a5407be21a3380a0791b13'] } }
+};
+const LIB = ['https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', [587917, '8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb']];
+const store = () => caches.open('pcc-ses-1'), addr = (m, f) => `${HUB}${m.repo}/resolve/${m.rev}/${f}`;
+// The library reads only what has been checked and stored; a file that is not there is never fetched behind the owner's back.
+const find = k => { k = String(k); const m = Object.values(MODELS).find(x => k.includes(x.repo + '/')); return m ? addr(m, k.split(m.repo + '/').pop().replace(/^resolve\/[^/]+\//, '')) : k; };
+/** The library out of the store, checked once more before it runs. Without the owner's download there is none, and nothing is fetched here. */
+let kit = null;
+async function lib() {
+  if (kit) return kit; const r = await (await store()).match(LIB[0]); if (!r) throw new Error('model yok'); const b = await r.arrayBuffer(); if ([...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('') !== LIB[1][1]) { await (await store()).delete(LIB[0]); throw new Error('kitaplık doğrulanamadı; konuşma modelini yeniden indir'); }
+  const u = URL.createObjectURL(new Blob([b], { type: 'text/javascript' })); let m; try { m = await import(u); } finally { URL.revokeObjectURL(u); } const env = m.env;
+  env.allowLocalModels = false; env.useBrowserCache = false; env.useCustomCache = true; env.customCache = { match: async k => (await store()).match(find(k)), put: async () => { } }; env.fetch = async () => new Response(null, { status: 404 });
+  env.backends.onnx.wasm.wasmPaths = { mjs: HERE + 'ort-wasm-simd-threaded.asyncify.mjs', wasm: HERE + 'ort-wasm-simd-threaded.asyncify.wasm' }; kit = m; return m;
+}
+let run = null, name = '', where = '';
+async function have(m) { const c = await store(); if (!await c.match(LIB[0])) return false; for (const f of [...m.small, ...Object.keys(m.big)]) if (!await c.match(addr(m, f))) return false; return true; }
+async function get(m) {
+  const c = await store(), all = Object.values(m.big).reduce((s, x) => s + x[0], 0); let got = 0; const tell = () => postMessage({ op: 'progress', got, all }); tell();
+  if (!await c.match(LIB[0])) { const buf = await pull(c, LIB[0], LIB[1], () => { }); await c.put(LIB[0], new Response(buf, { headers: { 'Content-Type': 'text/javascript' } })); }
+  for (const f of [...m.small, ...Object.keys(m.big)]) {
+    const u = addr(m, f), big = m.big[f]; if (await c.match(u)) { if (big) { got += big[0]; tell(); } continue; }
+    if (!big) { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error('indirilemedi: ' + f); await c.put(u, new Response(await r.arrayBuffer(), { headers: { 'Content-Type': 'application/json' } })); continue; }
+    let last = 0; const buf = await pull(c, u, big, n => { got += n; if (n < 0 || Date.now() - last > 250) { last = Date.now(); tell(); } });
+    await c.put(u, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(buf.length) } })); tell();
+  }
+  if (self.navigator.storage && navigator.storage.persisted) return navigator.storage.persisted(); return false;
+}
+async function gpu() { try { const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); return !!a && a.features.has('shader-f16'); } catch (e) { return false; } }
+async function load(k, device) {
+  if (run && name === k) return where; const m = MODELS[k]; if (!await have(m)) throw new Error('model yok'); if (run) await run.dispose(); run = null; const { pipeline } = await lib();
+  where = device || (await gpu() ? 'webgpu' : 'wasm'); run = await pipeline('automatic-speech-recognition', m.repo, { revision: m.rev, device: where, dtype: m.dtype }); name = k;
+  await run(new Float32Array(16000), { language: 'turkish', task: 'transcribe', max_new_tokens: 2 }); return where;   // the shaders are built now, not at the first sentence
+}
+let chain = Promise.resolve();
+self.onmessage = e => { chain = chain.then(async () => {
+  const q = e.data, t = performance.now(), out = x => postMessage({ id: q.id, ok: true, ms: Math.round(performance.now() - t), ...x });
+  try {
+    const k = q.model || 'iyi';
+    if (q.op === 'state') return out({ have: await have(MODELS[k]), loaded: name === k && !!run, where, bytes: Object.values(MODELS[k].big).reduce((s, x) => s + x[0], 0) });
+    if (q.op === 'get') return out({ kept: await get(MODELS[k]) });
+    if (q.op === 'load') return out({ where: await load(k, q.device) });
+    if (q.op === 'drop') { if (run) await run.dispose(); run = null; name = ''; return out({}); }
+    if (q.op === 'say') { await load(k, q.device); const r = await run(q.pcm, { language: q.lang === 'en' ? 'english' : 'turkish', task: 'transcribe', chunk_length_s: q.pcm.length > 29 * 16000 ? 30 : 0 }); return out({ text: String(r.text || '').trim(), where }); }
+    throw new Error('taninmayan istek');
+  } catch (x) { postMessage({ id: q.id, ok: false, why: String(x && x.message || x) }); }
+}); };

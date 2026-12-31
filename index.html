@@ -1501,7 +1501,7 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V223'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V224'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -7598,6 +7598,7 @@ function bgrView(root){
   var D=r.gunluk, h=el('div',{'data-bin':'buyume'}), full=D.bugun_kalan<1, add=function(n){ if(n) h.appendChild(n); }; root.appendChild(h);
   add(el('h2',{class:'afs',text:'Bugünün takip listesi · '+afDay(D.tarih)})); add(binP('PCC kimseyi takip etmez. Ad profili açar; takibi sen yaparsın, işaret yalnız ne yaptığını kaydeder.'));
   if(B.late) add(el('div',{class:'banner',role:'status',text:'Güncel kayıt okunamadı; son okunan liste gösteriliyor.'})); if(state.bgrErr) add(el('div',{class:'err-box',role:'alert','data-grow-err':state.bgrErr.key,text:state.bgrErr.text}));
+  if(r.engel&&!r.engel.ok) add(el('div',{class:'err-box',role:'alert','data-grow-hold':'0',text:'İşaretlerin kayıtlı, ama Outreach göndericisinin okuduğu takip listesine yazılamadı. Gönderici yeni takip ettiğin kurumu göremeyebilir. PCC 30 dakikada bir yeniden dener.'}));
   if(!r.hedef){ add(el('section',{class:'afc','data-grow-none':'1'},[el('p',{style:'margin:0',text:'Takip adayları henüz yazılmadı.'})])); }
   else {
     add(el('section',{class:'afc','data-grow-sum':'1',style:'margin-top:12px'},[el('b',{text:full?'Bugünün takip sınırı doldu':'Bugün '+D.bugun_kalan+' takip daha yapabilirsin'}),binP('Bu hafta '+D.hafta_takip+' / '+D.hafta_tavan+' · '+D.platform.map(function(p){ return p.platform+' '+p.hafta+'/'+p.tavan+(p.duraklatildi?' (uyarı nedeniyle durdu)':''); }).join(' · ')),r.skipped?binP(r.skipped+' kayıt okunamadı ve gösterilmiyor.'):null].filter(Boolean)));
@@ -13269,7 +13270,7 @@ function jlPut(o){ var s=Object.assign(jlSet(),o); piSave('jarvis_ses',s); }
 /** The leave the owner gave once in the service's own window. It belongs to this browser and this computer, not to an account: it stays over a release, a sign-out, an expired session and a change between the two sign-ins, and goes when the owner removes it or closes every session. */
 function jlTie(v){ var K='pcc_jarvis_bag', x=null; if(v!==undefined){ store(K,v?JSON.stringify(v):null); piSave('jarvis_dil',null); return v||{}; } try{ x=JSON.parse(fetchStore(K)||'null'); }catch(e){} if(x&&x.t) return x; x=piLoad('jarvis_dil',{}); return x.t?jlTie(x):{}; }
 function jlKey(){ return jlTie().t||''; }
-function jlDraw(){ if(state.view===JV_V&&(ui.jv==='gelistirme'||!ui.jv||ui.jv==='konus')){ var c=$('jl-card'); if(c) c.replaceWith(jlCard()); } if(JT.panel) JT.panel.load(); }
+function jlDraw(){ if(state.view===JV_V&&(ui.jv==='gelistirme'||!ui.jv||ui.jv==='konus')){ var c=$('jl-card'); if(c) c.replaceWith(jlCard()); } else if(state.view===JV_V&&ui.jv==='modeller'&&typeof jmDraw==='function'){ if(JL.link==='on') JM.why=''; jmDraw(); } /* the models screen shows the same link: it stayed at "not linked" after the leave was given (H-117) */ if(JT.panel) JT.panel.load(); }
 /* ---- one worker of vendor/ses: questions with a number, answers with the same number ---- */
 function jlWorker(file,tell){
   var W=null, wait={}, n=0; function fail(why){ var L=wait; wait={}; if(W) W.terminate(); W=null; Object.keys(L).forEach(function(k){ L[k][1](new Error(why)); }); }
@@ -13377,7 +13378,7 @@ function jmRules(){
 }
 function jmJobs(){ if(!JM.jobs.length) return null; var R=JVC('./router'); return jvSec('modelis','Başka modele verilen geliştirme işleri',JM.jobs.map(function(j){ return jvRow((R.PROV[j.who]||{name:j.who}).name+' · '+j.files.map(function(f){ return f.split('/').pop(); }).join(', '),opsWhen(j.at)+' · '+jmSec(j.ms)+(j.ok?' · '+j.found+' bulgu'+(j.kept==null?', henüz doğrulanmadı':', '+j.kept+' tanesi gerçek çıktı'):' · '+(j.why||'tamamlanmadı')),j.ok?'Bitti':'Olmadı',j.ok?'ok':'warn'); })); }
 function jmAll(){
-  var on=JL.link==='on', L=(JM.L||[]).concat({id:'kural',ok:true,model:''}); if(on&&!JM.L&&!JM.why) Promise.resolve().then(function(){ jmLoad(); });
+  var on=JL.link==='on', L=(on&&JM.L||[]).concat({id:'kural',ok:true,model:''}); if(on&&!JM.L&&!JM.why) Promise.resolve().then(function(){ jmLoad(); });
   return el('div',{id:'jm-all','data-jv':'modeller'},[el('section',{class:'afc'},[el('div',{class:'afhd'},[el('div',{class:'g'},[el('h2',{class:'afs',style:'margin:0',text:'Modeller'}),el('div',{class:'sm',id:'jm-stat',role:'status',text:JM.why||(on?JM.L?'Bir soru tek modele gider: Claude. Başka bir modele yalnız sen o soru için istersen gider; kişisel soru hiç gitmez. Durumlar '+jmWhen(JM.at)+' okundu.':'Durumlar okunuyor':'Dil servisi bağlı değil. Bağlanınca Claude, ChatGPT, Antigravity, Gemini ve Abacus.AI durumu burada görünür.')})]),on?el('button',{type:'button',class:'btn sm',onclick:function(){ jmLoad(true); }},['Yeniden oku']):el('button',{type:'button',class:'btn sm',onclick:jlJoin},['Bu bilgisayara bağla'])])]),
     el('div',{class:'jd-g'},L.map(jmOne)),jmRules(),jmJobs()]);
 }
@@ -13609,8 +13610,8 @@ function siGet(u,ms){ var c=new AbortController(), h=setTimeout(function(){ c.ab
 var SI_MOD=[['Home','Ana sayfa'],['Career','Kariyer'],['BDS','Studio'],['Outreach','Outreach'],['News','Haber ve finans'],['Flights','Uçuşlar'],['Personal','Kişisel'],['System','Sistem, JARVIS ve Crew'],['Kernel','Ortak çekirdek']];
 /** Release in which each area of the page last changed; written by scripts/module-versions.js from the published pages themselves. */
 function siMods(m){ return m&&typeof m==='object'?SI_MOD.map(function(x){ return [x[1],/^V\d{1,4}[a-z]?$/.test(m[x[0]]||'')?m[x[0]]:'']; }).filter(function(x){ return x[1]; }):[]; }
-function siRelease(){ return Promise.all([siGet('surum.json',8000),fetch('./',{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){ return Date.parse(r.headers.get('last-modified')||''); })]).then(function(a){
-    var j=a[0]||{}, own=Date.parse(document.lastModified); if(!/^V\d{1,4}[a-z]?$/.test(j.yayin||'')) throw new Error('kayıt'); SI.rel={no:j.yayin,at:Date.parse(j.zaman||'')||0,page:/^[0-9a-f]{12}$/.test(j.sayfa||'')?j.sayfa:'',desk:/^\d+\.\d+\.\d+$/.test(j.desktop||'')?j.desktop:'',old:!!(a[1]&&own&&a[1]-own>1500)&&j.yayin!==PAGE_RELEASE,mods:siMods(j.moduller)}; SI.relWhy=''; })['catch'](function(){ SI.rel=null; SI.relWhy=PWA.offline?'Çevrimdışı; okunamadı':'Bu yayın numarasını bildirmiyor'; }); }
+function siRelease(again){ return Promise.all([siGet('surum.json',again?20000:8000),fetch('./',{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){ return Date.parse(r.headers.get('last-modified')||''); })]).then(function(a){
+    var j=a[0]||{}, own=Date.parse(document.lastModified); if(!/^V\d{1,4}[a-z]?$/.test(j.yayin||'')) throw new Error('kayıt'); SI.rel={no:j.yayin,at:Date.parse(j.zaman||'')||0,page:/^[0-9a-f]{12}$/.test(j.sayfa||'')?j.sayfa:'',desk:/^\d+\.\d+\.\d+$/.test(j.desktop||'')?j.desktop:'',old:!!(a[1]&&own&&a[1]-own>1500)&&j.yayin!==PAGE_RELEASE,mods:siMods(j.moduller)}; SI.relWhy=''; })['catch'](function(e){ var told=/^(kayıt|HTTP 404)$/.test(e&&e.message); if(!told&&!again&&!PWA.offline) return siRelease(true); SI.rel=null; SI.relWhy=PWA.offline?'Çevrimdışı; okunamadı':told?'Bu yayın numarasını bildirmiyor':'Şu an okunamadı; Yeniden oku ile bak'; }); }
 /** The browser may ask the owner before a page speaks to this computer. That question is never raised by only opening Settings: then a button stands here instead. */
 function siMay(){ if(!navigator.permissions||!navigator.permissions.query) return Promise.resolve('granted'); var N=['loopback-network','local-network-access'], step=function(i){ return i>=N.length?'granted':navigator.permissions.query({name:N[i]}).then(function(p){ return p.state; },function(){ return step(i+1); }); }; return Promise.resolve().then(function(){ return step(0); }); }
 /** How far the update of the desktop package is, as the service of this computer tells it; anything damaged is not shown. */

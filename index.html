@@ -1502,7 +1502,7 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V227'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V228'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -6004,8 +6004,18 @@ function bmSmall(id){ var m=((state.data||{}).pimo||{}).media; return /s$/.test(
 function bmBytes(b64){ var s=atob(b64), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
 function bmHex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
 /* ---- Fast path (edge/media-worker.mjs): the same copies, with the ticket that came with the records; the hash is PCC's own. Anything unexpected = the ordinary road, and a place that does not answer is left alone for a minute. */
-var BM_EDGE={off:0,bad:{},size:675000};
-function bmEdge(id,v){ var E=((state.data||{}).pimo||{}).edge, f=E&&E.files&&E.files[id]&&E.files[id][v]; if(!f||GAS||BM_EDGE.bad[v+':'+id]||Date.now()<BM_EDGE.off||E.exp*1000<Date.now()+30000) return null; return {url:E.base+'/m/'+id+(v==='s'?'?v=s':''),t:E.t,sha:f[0],bytes:f[1],mime:f[2]}; }
+var BM_EDGE={off:0,bad:{},size:675000,fresh:null,given:{},asking:null,asked:0,used:0,timer:0};
+/** The ticket in force: the one of the records, or a newer one asked for while the page stayed open. */
+function bmEdgeNow(){ var E=((state.data||{}).pimo||{}).edge, F=BM_EDGE.fresh; return E&&F&&F.exp>E.exp?F:E; }
+/** A ticket lasts ten minutes. While the media of the studio are in use and the page is seen, a new one is asked for before the old one ends. */
+function bmEdgeRenew(){ var E=bmEdgeNow(), ses=state.session; if(!E||!ses||GAS||BM_EDGE.asking||document.hidden||E.exp*1000>Date.now()+90000||Date.now()<BM_EDGE.asked+30000) return; BM_EDGE.asked=Date.now();
+  BM_EDGE.asking=call('api_getBdsMedia','','edge',0).then(function(r){ if(state.session!==ses||!r||!r.ok||r.state!=='EDGE') return; if(r.edge) BM_EDGE.fresh=r.edge; else BM_EDGE.off=Date.now()+600000; })['catch'](function(){}).then(function(){ BM_EDGE.asking=null; }); }
+function bmEdgeWatch(){ if(BM_EDGE.timer) return; BM_EDGE.timer=setInterval(function(){ if(Date.now()-BM_EDGE.used<900000) bmEdgeRenew(); },30000); }
+if(document.addEventListener) document.addEventListener('visibilitychange',function(){ if(!document.hidden&&BM_EDGE.used) bmEdgeRenew(); });
+function bmEdge(id,v){ var E=bmEdgeNow(), f=E&&E.files&&E.files[id]&&E.files[id][v]; if(!f||GAS||BM_EDGE.bad[v+':'+id]||Date.now()<BM_EDGE.off) return null; BM_EDGE.used=Date.now(); bmEdgeWatch(); bmEdgeRenew(); if(E.exp*1000<Date.now()+20000) return null; BM_EDGE.given[E.t]={base:E.base,until:E.exp*1000}; return {url:E.base+'/m/'+id+(v==='s'?'?v=s':''),t:E.t,sha:f[0],bytes:f[1],mime:f[2]}; }
+/** Sign-out withdraws every ticket this page has used and that still runs (best effort; each ends by itself anyway). */
+function bmEdgeRevoke(){ var G=BM_EDGE.given; BM_EDGE.given={}; BM_EDGE.fresh=null; BM_EDGE.used=0; BM_EDGE.asked=0; if(BM_EDGE.timer){ clearInterval(BM_EDGE.timer); BM_EDGE.timer=0; }
+  Object.keys(G).forEach(function(t){ if(G[t].until>Date.now()) try{ fetch(G[t].base+'/revoke',{method:'POST',headers:{Authorization:'Bearer '+t},credentials:'omit',cache:'no-store',keepalive:true})['catch'](function(){}); }catch(e){ /* offline: it ends by itself */ } }); }
 /** c parts from i on, in the same shape the script answers with (the bytes already decoded). */
 function bmEdgeAsk(E,i,c){ var from=i*BM_EDGE.size, to=Math.min(E.bytes,(i+c)*BM_EDGE.size)-1, stop=window.AbortController?new AbortController():null, late=stop&&setTimeout(function(){ stop.abort(); },20000);
   return fetch(E.url,{headers:{Authorization:'Bearer '+E.t,Range:'bytes='+from+'-'+to},credentials:'omit',cache:'no-store',signal:stop?stop.signal:undefined}).then(function(r){ if(r.status!==206){ var x=new Error('edge '+r.status); x.gone=r.status===404; throw x; } return r.arrayBuffer(); }).then(function(b){ clearTimeout(late); if(b.byteLength!==to-from+1) throw new Error('edge short');
@@ -6092,7 +6102,7 @@ function bmWarm(host,ids,tell){ var todo=ids.filter(function(id){ return bmHas(i
   var sm=ids.filter(function(id){ return bmHas(id)==='i'&&bmSmall(id); }), j=0, few=function(){ if(j>=sm.length||BM_HOLD!==W||!host.isConnected) return; return bmLoad(sm[j++],'s').then(null,function(){}).then(few); };
   if(tell) tell(0,all); setTimeout(function(){ Promise.all([few(),few(),few()]).then(function(){ lane(); lane(); }); },0); }
 /** The session ends: no picture or film of the studio stays in this page. */
-function bmClear(){ BM_EDGE.off=0; BM_EDGE.bad={}; Object.keys(BM_CACHE).forEach(bmDropKey); BM_HOLD=null; BM_LIVE={}; BM_AHEAD.seen={}; BM_SEE.seen={}; BM_SEE.run=false; BM_OPEN={}; }
+function bmClear(){ bmEdgeRevoke(); BM_EDGE.off=0; BM_EDGE.bad={}; Object.keys(BM_CACHE).forEach(bmDropKey); BM_HOLD=null; BM_LIVE={}; BM_AHEAD.seen={}; BM_SEE.seen={}; BM_SEE.run=false; BM_OPEN={}; }
 /* A redraw behind an open film (new records) hands the same player to the new card: it neither closes nor starts again, and goes on if it was playing. */
 var BM_LIVE={};
 function bmLive(id){ var H=BM_LIVE[id]; return H&&!H.at().isConnected?H:null; }

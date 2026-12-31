@@ -86,7 +86,7 @@ function filmPiece(client, id, range) {
 }
 
 /* ---------- Web Push (phase 2): payload = {c: category, n: count} only; text comes from fixed templates, never from the server ---------- */
-var PUSH_TXT = { career: ['Yeni kariyer fırsatı', 'fırsat'], recruiter: ['Yeni recruiter yanıtı', 'yanıt'], bds: ['Onay bekleyen içerik', 'içerik'], outreach: ['Yeni outreach yanıtı', 'yanıt'], failure: ['Otomasyon uyarısı', 'uyarı'], flight: ['Uçuş fiyatı düştü', 'fırsat'], briefing: ['Günlük brifing hazır', ''], command: ['Komut güncellemesi', 'komut'], publish: ['Yayın uyarısı', 'yayın'], test: ['Test bildirimi', ''] };
+var PUSH_TXT = { career: ['Yeni kariyer fırsatı', 'fırsat'], recruiter: ['Yeni recruiter yanıtı', 'yanıt'], bds: ['Onay bekleyen içerik', 'içerik'], outreach: ['Yeni outreach yanıtı', 'yanıt'], failure: ['Otomasyon uyarısı', 'uyarı'], flight: ['Uçuş fiyatı düştü', 'fırsat'], briefing: ['Günlük brifing hazır', ''], command: ['Komut güncellemesi', 'komut'], publish: ['Yayın uyarısı', 'yayın'], docs: ['Süresi yaklaşan belge', 'belge'], test: ['Test bildirimi', ''] };
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   var c = PUSH_TXT[d.c] ? d.c : 'briefing', n = Math.max(0, Math.min(999, Number(d.n) || 0)), t = PUSH_TXT[c];

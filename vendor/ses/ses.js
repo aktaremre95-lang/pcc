@@ -9,7 +9,7 @@ function sesEngine(o){
   var CODE='registerProcessor("ses",class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})';
   return {
     state:function(){ return ask({op:'state'}); },
-    get:function(f){ prog=f; if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); return ask({op:'get'}).then(function(r){ prog=null; return r; },function(e){ prog=null; throw e; }); },
+    get:function(f,at){ prog=f; if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); return ask(Object.assign({op:'get'},at)).then(function(r){ prog=null; return r; },function(e){ prog=null; throw e; }); },
     warm:function(){ return ask({op:'load'}); },
     start:function(level){
       if(cap) return Promise.resolve(false); var c=cap={on:true,tracks:[],parts:[],len:0};

@@ -1,5 +1,5 @@
 // Text to speech on this device: Supertonic 3 (Supertone Inc., OpenRAIL-M; inference after its MIT sample code) on ONNX Runtime Web, WebGPU first, else WebAssembly. A module worker, so the page never waits for it.
-// The text is turned into sound here and forgotten: nothing is stored, nothing is sent. The one thing it ever fetches is the model, once, after the owner's click, from one pinned revision, each file against its SHA-256.
+// The text is turned into sound here and forgotten: nothing is stored, nothing is sent. The one thing it ever fetches is the model, once, from one pinned revision or from the linked service of this computer that keeps the same files, each file against its SHA-256.
 // in: {id, op:'state'|'get'|'load'|'say'|'drop', ...}  out: {id, ok, ...} and {op:'progress', got, all}
 import * as ort from './ort.webgpu.bundle.min.mjs';
 import { pull } from './indir.mjs';
@@ -12,14 +12,14 @@ export const FILES = {
   'onnx/vocoder.onnx': [101424195, '085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba'], 'onnx/vector_estimator.onnx': [256534781, '883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c']
 };
 const ALL = Object.values(FILES).reduce((s, x) => s + x[0], 0), store = () => caches.open(CACHE);
-let S = null, where = '', styles = {}, src = BASE;
+let S = null, where = '', styles = {};
 async function have() { const c = await store(); for (const f of Object.keys(FILES)) if (!await c.match(BASE + f)) return false; return true; }
 /** Large files are checked while they arrive as one piece of memory; a file that is already there is not fetched again, so a broken download goes on at the next file. */
-async function get() {
+async function get(from, key) {
   const c = await store(); let got = 0; const tell = () => postMessage({ op: 'progress', got, all: ALL }); tell();
   for (const [f, [size, sum]] of Object.entries(FILES)) {
     if (await c.match(BASE + f)) { got += size; tell(); continue; }
-    let last = 0; const buf = await pull(c, src + f, [size, sum], n => { got += n; if (n < 0 || Date.now() - last > 250) { last = Date.now(); tell(); } });
+    let last = 0; const buf = await pull(c, BASE + f, [size, sum], n => { got += n; if (n < 0 || Date.now() - last > 250) { last = Date.now(); tell(); } }, from ? { at: from + f, headers: { 'x-jarvis': key } } : {});
     await c.put(BASE + f, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(size) } })); tell();
   }
   return self.navigator.storage && navigator.storage.persisted ? navigator.storage.persisted() : false;
@@ -51,7 +51,7 @@ self.onmessage = e => { chain = chain.then(async () => {
   const q = e.data, t = performance.now(), out = (x, tr) => postMessage({ id: q.id, ok: true, ms: Math.round(performance.now() - t), ...x }, tr || []);
   try {
     if (q.op === 'state') return out({ have: await have(), loaded: !!S, where, bytes: ALL });
-    if (q.op === 'get') { if (q.from) src = q.from; return out({ kept: await get() }); }
+    if (q.op === 'get') return out({ kept: await get(q.from, q.key) });
     if (q.op === 'load') return out({ where: await load(q.device) });
     if (q.op === 'drop') { if (S) for (const k of ['dp', 'te', 've', 'vo']) await S[k].release(); S = null; styles = {}; return out({}); }
     if (q.op === 'say') { await load(q.device); const pcm = edges(await say(q.text, q.lang, q.voice, q.steps, q.speed), S.sr); trim(pcm, S.sr); return out({ pcm, rate: S.sr, where }, [pcm.buffer]); }

@@ -44,6 +44,19 @@ async function load(k, device) {
   where = device || (await gpu() ? 'webgpu' : 'wasm'); run = await pipeline('automatic-speech-recognition', m.repo, { revision: m.rev, device: where, dtype: m.dtype }); name = k;
   await run(new Float32Array(16000), { language: 'turkish', task: 'transcribe', max_new_tokens: 2 }); return where;   // the shaders are built now, not at the first sentence
 }
+/** Names and terms the owner uses, handed over the way Whisper takes earlier text: it then writes them as they are spelled, English ones inside a Turkish sentence too. null = this could not be done, the plain way is used. */
+let mark = null;
+async function hinted(pcm, lang, hint) {
+  try {
+    const T = run.tokenizer, M = run.model, one = t => { const x = T.encode(t, { add_special_tokens: false }); if (x.length !== 1) throw new Error('isaret'); return x[0]; };
+    if (!mark) mark = { prev: one('<|startofprev|>'), sot: one('<|startoftranscript|>'), tr: one('<|tr|>'), en: one('<|en|>'), say: one('<|transcribe|>'), no: one('<|notimestamps|>') };
+    const words = T.encode(' ' + String(hint).trim(), { add_special_tokens: false }).slice(-200), init = [mark.prev, ...words, mark.sot, mark[lang], mark.say, mark.no], { input_features } = await run.processor(pcm);
+    const o = await M.generate({ inputs: input_features, decoder_input_ids: init, max_new_tokens: Math.min(440 - init.length, 24 + Math.ceil(pcm.length / 16000 * 9)) }), ids = (o.sequences || o)[0].tolist().map(Number); o.dispose && o.dispose(); return T.decode(ids.slice(init.length), { skip_special_tokens: true }).trim();
+  } catch (e) { if (self.SES_SOYLE) console.log('ipucu', e && e.message); return null; }
+}
+const low = t => String(t || '').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** Out of near silence a hinted model may recite the hint, or fall into a loop: such a text is thrown away and the sound is read once more without help. */
+function echo(text, hint) { if (!hint) return false; const t = low(text), w = t.split(' '), n = {}; if (w.length > 2 && low(hint).includes(t)) return true; const H = new Set(low(hint).split(' ')); if (w.length > 2 && w.every(x => H.has(x))) return true; w.forEach(x => { n[x] = (n[x] || 0) + 1; }); return w.length > 12 && Math.max(...Object.values(n)) > w.length * 0.4; }
 let chain = Promise.resolve();
 self.onmessage = e => { chain = chain.then(async () => {
   const q = e.data, t = performance.now(), out = x => postMessage({ id: q.id, ok: true, ms: Math.round(performance.now() - t), ...x });
@@ -53,7 +66,7 @@ self.onmessage = e => { chain = chain.then(async () => {
     if (q.op === 'get') return out({ kept: await get(MODELS[k], k === 'iyi' ? q.from : '', q.key) });
     if (q.op === 'load') return out({ where: await load(k, q.device) });
     if (q.op === 'drop') { if (run) await run.dispose(); run = null; name = ''; return out({}); }
-    if (q.op === 'say') { await load(k, q.device); const r = await run(q.pcm, { language: q.lang === 'en' ? 'english' : 'turkish', task: 'transcribe', chunk_length_s: q.pcm.length > 29 * 16000 ? 30 : 0 }); return out({ text: String(r.text || '').trim(), where }); }
+    if (q.op === 'say') { await load(k, q.device); const l = q.lang === 'en' ? 'en' : 'tr', plain = async () => String((await run(q.pcm, { language: l === 'en' ? 'english' : 'turkish', task: 'transcribe', chunk_length_s: q.pcm.length > 29 * 16000 ? 30 : 0 })).text || '').trim(); let text = q.hint && q.pcm.length <= 29 * 16000 ? await hinted(q.pcm, l, q.hint) : null; if (text == null || echo(text, q.hint)) text = await plain(); return out({ text, where }); }
     throw new Error('taninmayan istek');
   } catch (x) { postMessage({ id: q.id, ok: false, why: String(x && x.message || x) }); }
 }); };

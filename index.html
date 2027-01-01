@@ -1497,12 +1497,12 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 </form>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","21c-bds-media","21d-bds-works","21e-bds-film-time","22-startup","23-outreach","23a-outreach-desk","23b-outreach-reply","23c-outreach-decide","23d-reply-text","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","28a-flight-req","28b-career-offer","29-bds-performance","29a-bds-insights","29b-bds-growth","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","34a-paper","34b-statement","34c-certs","34d-pages","34e-groups","35-pi-finance","35a-spend","36-pi-home","37-router","38-store","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","48a-career-docs","48b-career-groups","49-home-simple","50-career-review","51-holo-kit","52-holo-shell","53-holo-stages","54-holo-studio","55-holo-rest","56-personal-holo","57-jarvis-core","57a-jarvis","57b-jarvis-panel","57c-jarvis-chat","57d-jarvis-center","57e-jarvis-local","57f-jarvis-models","57g-jarvis-dispatch","58-weather","59-ready","60-system-info","61-portal-chrome","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
+<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","21c-bds-media","21d-bds-works","21e-bds-film-time","22-startup","23-outreach","23a-outreach-desk","23b-outreach-reply","23c-outreach-decide","23d-reply-text","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","28a-flight-req","28b-career-offer","29-bds-performance","29a-bds-insights","29b-bds-growth","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","34a-paper","34b-statement","34c-certs","34d-pages","34e-groups","35-pi-finance","35a-spend","36-pi-home","37-router","38-store","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","48a-career-docs","48b-career-groups","49-home-simple","50-career-review","51-holo-kit","52-holo-shell","53-holo-stages","54-holo-studio","55-holo-rest","56-personal-holo","57-jarvis-core","57a-jarvis","57b-jarvis-panel","57c-jarvis-chat","57d-jarvis-center","57e-jarvis-local","57f-jarvis-models","57g-jarvis-dispatch","58-weather","59-ready","59a-request-time","60-system-info","61-portal-chrome","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
 <script data-mod="00-core">
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V230'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V231'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -13835,24 +13835,27 @@ PCCM.ok('58-weather');
  * Before: a screen asked the server only when it was opened, so each first visit waited for a round trip of several seconds, and a renewed answer first threw the old one away.
  * Now: 1 the last answer of the account is put in place at the start (IndexedDB, wiped with the session like the rest of the read model); 2 after the records are live the readings are made two at a time, the likely ones first;
  * 3 the same question on its way is asked once; 4 a kept answer says how old it is until the live one stands there; 5 one reading that fails stays its own fault.
+ * 6 V231: neighbours go out together (rdPack), because the server's start costs more than most readings.
  * Private papers, spending and flight requests are read ahead too, but stay in this page's memory only (keep is empty). Nothing here decides, sends or writes. */
-var RD={kept:{},at:{},fly:{},place:{},ses:'',busy:0,q:[],t:0,ms:{},bad:{},gen:0,AGAIN:600000,LATER:120000,LANES:2,WAIT:60000};
-/* fn = what it reads, v = screens that show it, keep = its place in the read model ('' = memory only), has = is an answer there, put = place a kept one, run = the module's own loader */
+var RD={kept:{},at:{},fly:{},place:{},ses:'',busy:0,q:[],t:0,ms:{},bad:{},gen:0,AGAIN:600000,LATER:120000,LANES:2,WAIT:60000,pack:null,alone:0};
+/* fn = what it reads, v = screens that show it, keep = its place in the read model ('' = memory only), has = is an answer there, put = place a kept one, run = the module's own loader, g = readings that go out in one request */
 var RD_L=[
   {fn:'api_getNews',v:['World News & Breaking News','Daily Briefing'],has:function(){ return (state.news||{}).data; },run:function(){ loadNews(false); }},
   {fn:'api_getFinance',v:['Economy & Markets'],has:function(){ return (state.fin||{}).data; },run:function(){ loadFin(false); }},
-  {fn:'api_getFlights',v:[FL_V],has:function(){ return (state.fl||{}).data; },run:function(){ flLoad(); }},
-  {fn:'api_getFlightReqs',v:[FL_V],has:function(){ return (state.fq||{}).data; },run:function(){ fqLoad(); }},
-  {fn:'api_getCareerDocs',v:[CAREER_V],has:function(){ return (state.cd||{}).data; },run:function(){ cdLoad(); }},
-  {fn:'api_getSpend',v:['Economy & Markets'],has:function(){ return (state.sw||{}).data; },run:function(){ swLoad(); }},
-  {fn:'api_getProjects',v:[PRJ_V],keep:'v:prj',has:function(){ return (state.prj||{}).data; },put:function(r){ (state.prj=state.prj||{}).data=r; },run:function(){ prLoad(); }},
-  {fn:'api_getYoutubeStats',v:[BDS_V],keep:'v:yt',has:function(){ return (state.ytb||{}).data; },put:function(r){ (state.ytb=state.ytb||{}).data=r; },run:function(){ ytLoad(); }},
-  {fn:'api_getPerfInsights',v:[BDS_V],keep:'v:ins',has:function(){ return (state.bins||{}).data; },put:function(r){ (state.bins=state.bins||{}).data=r; },run:function(){ binLoad(); }},
-  {fn:'api_getWebAnalytics',arg:7,v:[BDS_V],keep:'v:web7',has:function(){ return ((state.web||{}).d7||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d7=W.d7||{}).data=r; },run:function(){ webLoad(7); }},
-  {fn:'api_getWebAnalytics',arg:30,v:[BDS_V],keep:'v:web30',has:function(){ return ((state.web||{}).d30||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d30=W.d30||{}).data=r; },run:function(){ webLoad(30); }},
-  {fn:'api_getBdsCommercial',v:[OUT_V],has:function(){ return (state.comm||{}).d; },run:function(){ ocLoad(); }},
-  {fn:'api_getSystemIssues',v:['System Health'],has:function(){ return piSysData(); },run:function(){ piSysLoad(); }}
+  {fn:'api_getFlights',g:'a',v:[FL_V],has:function(){ return (state.fl||{}).data; },run:function(){ flLoad(); }},
+  {fn:'api_getFlightReqs',g:'a',v:[FL_V],has:function(){ return (state.fq||{}).data; },run:function(){ fqLoad(); }},
+  {fn:'api_getCareerDocs',g:'b',v:[CAREER_V],has:function(){ return (state.cd||{}).data; },run:function(){ cdLoad(); }},
+  {fn:'api_getSpend',g:'b',v:['Economy & Markets'],has:function(){ return (state.sw||{}).data; },run:function(){ swLoad(); }},
+  {fn:'api_getProjects',g:'a',v:[PRJ_V],keep:'v:prj',has:function(){ return (state.prj||{}).data; },put:function(r){ (state.prj=state.prj||{}).data=r; },run:function(){ prLoad(); }},
+  {fn:'api_getYoutubeStats',g:'c',v:[BDS_V],keep:'v:yt',has:function(){ return (state.ytb||{}).data; },put:function(r){ (state.ytb=state.ytb||{}).data=r; },run:function(){ ytLoad(); }},
+  {fn:'api_getPerfInsights',g:'a',v:[BDS_V],keep:'v:ins',has:function(){ return (state.bins||{}).data; },put:function(r){ (state.bins=state.bins||{}).data=r; },run:function(){ binLoad(); }},
+  {fn:'api_getWebAnalytics',g:'c',arg:7,v:[BDS_V],keep:'v:web7',has:function(){ return ((state.web||{}).d7||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d7=W.d7||{}).data=r; },run:function(){ webLoad(7); }},
+  {fn:'api_getWebAnalytics',g:'c',arg:30,v:[BDS_V],keep:'v:web30',has:function(){ return ((state.web||{}).d30||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d30=W.d30||{}).data=r; },run:function(){ webLoad(30); }},
+  {fn:'api_getBdsCommercial',g:'b',v:[OUT_V],has:function(){ return (state.comm||{}).d; },run:function(){ ocLoad(); }},
+  {fn:'api_getSystemIssues',g:'b',v:['System Health'],has:function(){ return piSysData(); },run:function(){ piSysLoad(); }}
 ];
+/* a loader that runs for a common request leaves its question here instead of sending it */
+function rdHold(A){ var j={f:A[0],a:Array.prototype.slice.call(A,1)}; j.p=new Promise(function(y,n){ j.res=y; j.rej=n; }); RD.pack.push(j); return j.p; }
 function rdId(x){ return x.fn+(x.arg?'|'+x.arg:''); }
 function rdOf(fn,a){ return RD_L.filter(function(x){ return x.fn===fn&&(!x.arg||(a&&Number(a.days)===x.arg)); })[0]||null; }
 /* one question at a time: the same reading, already on its way for the same session, is shared */
@@ -13861,7 +13864,7 @@ var callRd=call; call=function(fn){
   var ses=state.session, id=rdId(x), k=id+'|'+ses, t0=performance.now(); if(RD.fly[k]) return RD.fly[k];
   /* an answer that comes after the sign-out reaches nobody: its module would write it into the memory that was just emptied */
   var gen=RD.gen, late=function(ok){ return function(r){ if(RD.gen!==gen) return new Promise(function(){}); if(ok) return r; throw r; }; };
-  var p=RD.fly[k]=callRd.apply(null,A).then(late(true),late(false)), off=function(){ if(RD.fly[k]===p) delete RD.fly[k]; };
+  var p=RD.fly[k]=(RD.pack?rdHold(A):callRd.apply(null,A)).then(late(true),late(false)), off=function(){ if(RD.fly[k]===p) delete RD.fly[k]; };
   p.then(function(r){ off(); if(state.session!==ses) return; if(!r||!r.ok){ RD.bad[id]=Date.now(); return; } delete RD.bad[id]; RD.at[id]=Date.now(); RD.ms[id]=Math.round(performance.now()-t0); delete RD.kept[id]; if(x.keep) rcViewSave(x.keep,r); setTimeout(rcInfo,0); },function(){ off(); if(state.session===ses) RD.bad[id]=Date.now(); }); return p; };
 /* read a short while ago, or just refused: the queue leaves it alone (the screen's own button still asks) */
 function rdHas(x){ var id=rdId(x), t=Date.now(); return !!(RD.at[id]&&t-RD.at[id]<RD.AGAIN||RD.bad[id]&&t-RD.bad[id]<RD.LATER); }
@@ -13876,8 +13879,18 @@ function rdNext(){
   if(!RD.q.length&&!RD.busy&&!rdStop()&&typeof bmAhead==='function') soft('hazir',bmAhead,null); /* all readings done: now the files of the waiting cards */
   if(RD.busy>=RD.LANES||!RD.q.length) return; if(rdStop()){ RD.q=[]; return; }
   var x=RD.q.shift(), id=rdId(x), ses=state.session; if(rdHas(x)) return rdNext();
+  if(x.g&&!RD.alone){ var G=RD.q.filter(function(y){ return y.g===x.g&&!rdHas(y); }); if(G.length) return rdPack([x].concat(G),ses); }
   soft('hazir',x.run,null); var p=RD.fly[id+'|'+ses], left=false, gen=RD.gen, on=function(){ if(left||RD.gen!==gen) return; left=true; RD.busy--; setTimeout(rdNext,60); }; if(!p) return setTimeout(rdNext,0); /* the module says it is not needed now */
   RD.busy++; p.then(on,on); setTimeout(on,RD.WAIT); /* a reading that hangs does not hold the others */ rdNext();
+}
+/* Readings of one group go out in one request (backend/ReadMany.gs): the start of the server is paid once. Each module still runs its own loader and gets its own answer;
+   what the server left out, refused or does not know is asked alone, exactly as before. */
+function rdPack(L,ses){
+  var P=RD.pack=[], gen=RD.gen; RD.q=RD.q.filter(function(y){ return L.indexOf(y)<0; }); L.forEach(function(x){ soft('hazir',x.run,null); }); RD.pack=null; if(!P.length) return setTimeout(rdNext,0);
+  var left=false, on=function(){ if(left||RD.gen!==gen) return; left=true; RD.busy--; setTimeout(rdNext,60); }, alone=function(j){ if(state.session!==ses||RD.gen!==gen) return; callRd.apply(null,[j.f].concat(j.a)).then(j.res,j.rej); };
+  RD.busy++; if(P.length===1) alone(P[0]); else callRd('api_getMany',P.map(function(j){ return {f:j.f,a:j.a}; })).then(function(r){ var A=r&&r.ok&&Array.isArray(r.res)&&r.res.length===P.length?r.res:null; if(!A&&r&&r.error==='Bad request') RD.alone=1; /* an older server */
+    P.forEach(function(j,i){ var a=A&&A[i]; if(a&&typeof a==='object'&&a.error!=='AUTH') j.res(a); else alone(j); }); },function(e){ if(e&&e.message==='AUTH') P.forEach(function(j){ j.rej(e); }); else P.forEach(alone); });
+  Promise.all(P.map(function(j){ return j.p.then(function(){},function(){}); })).then(on); setTimeout(on,RD.WAIT); rdNext();
 }
 function rdPlan(list){ list.forEach(function(x){ if(RD.q.indexOf(x)<0&&!rdHas(x)) RD.q.push(x); }); rdNext(); }
 /* once the records are live; the screen the owner stands on comes first */
@@ -13893,6 +13906,28 @@ var goRd=go; go=function(m){
 var signedOutRd=signedOut; signedOut=function(m){ RD.gen++; RD.fly={}; RD.busy=0; clearTimeout(RD.t); RD.t=0; RD.q=[]; RD.kept={}; RD.at={}; RD.bad={}; RD.place={}; ['prj','ytb','bins','web','comm','news','fin','fl'].forEach(function(k){ delete state[k]; }); signedOutRd(m); };
 if(window.__pcc) window.__pcc.rd=RD;
 PCCM.ok('59-ready');
+</script>
+<script data-mod="59a-request-time">
+'use strict';
+/* ===== How long the server takes to answer, as the owner's own use shows it (docs/PERFORMANCE.md, V231). Kept on this device only: the last 400 requests as name, time, place and hour; no content, no argument, no address; nothing is sent.
+   It only listens: the answer goes on to its reader first, and a fault here cannot hold or change a request. ===== */
+var RQT={K:'pcc_istek_sure',MAX:400,L:null,h:0}, RQT_NAME={api_bootstrap:'Kayıtlar (açılış, yenileme)',api_getMany:'Toplu arka plan okuması',api_getNews:'Haberler',api_getFinance:'Finans',api_getCareerInbox:'Gelen yanıtlar',api_getCareerThreads:'Kariyer yazışmaları',api_getCareerDocs:'Belgeler listesi',api_getVaultFile:'Belge parçası',api_getBdsMedia:'Studio medyası',api_deviceChallenge:'Cihaz yenileme, 1. adım',api_refreshDevice:'Cihaz yenileme, 2. adım'};
+function rqList(){ if(RQT.L) return RQT.L; var L=null; try{ L=JSON.parse(fetchStore(RQT.K)||'[]'); }catch(e){ /* a damaged row counts as none */ } return (RQT.L=(Array.isArray(L)?L:[]).filter(function(x){ return x&&/^api_\w{1,40}$/.test(x.f)&&x.ms>=0&&x.ms<600000&&x.at>0; }).slice(-RQT.MAX)); }
+function rqAdd(f,ms,ok,srv){ var L=rqList(), o={f:f,ms:Math.round(ms),at:Date.now(),w:typeof ftWhere==='function'?ftWhere():'web'}; if(!ok) o.bad=1; if(srv>=0) o.s=Math.round(srv); L.push(o); if(L.length>RQT.MAX) L.splice(0,L.length-RQT.MAX); if(!RQT.h) RQT.h=setTimeout(function(){ RQT.h=0; store(RQT.K,JSON.stringify(RQT.L)); },3000); }
+var transportRq=transport; transport=function(fn){
+  var t=performance.now(), off=document.hidden, p=transportRq.apply(null,arguments), note=function(ok){ return function(r){ if(!off&&!document.hidden) soft('hazir',function(){ rqAdd(fn,performance.now()-t,ok&&!!r&&r.ok!==false,r&&typeof r.ms==='number'?r.ms:-1); },null); }; };
+  p.then(note(true),note(false)); return p; };
+/** Nearest rank: a value that was really measured. */
+function rqAt(a,q){ return a[Math.max(0,Math.ceil(a.length*q)-1)]; }
+/** One row per question, the one that cost the most waiting first; answers that failed are counted apart. */
+function rqRows(L){ var by={}; L.forEach(function(x){ (by[x.f]=by[x.f]||[]).push(x); }); return Object.keys(by).map(function(f){ var G=by[f].filter(function(x){ return !x.bad; }), a=G.map(function(x){ return x.ms; }).sort(function(p,q){ return p-q; }), s=G.filter(function(x){ return x.s>=0; }).map(function(x){ return x.s; }).sort(function(p,q){ return p-q; });
+  return {f:f,n:a.length,bad:by[f].length-a.length,mid:a.length?rqAt(a,.5):null,p95:a.length>=20?rqAt(a,.95):null,max:a.length?a[a.length-1]:null,srv:s.length?rqAt(s,.5):null,sum:a.reduce(function(p,q){ return p+q; },0)}; }).sort(function(p,q){ return q.sum-p.sum; }); }
+function rqCard(){ var L=rqList(), s=function(x){ return x===null?'—':(x/1000).toFixed(1).replace('.',',')+' sn'; }, R=rqRows(L).slice(0,12); if(!R.length) return null;
+  return el('div',{class:'af',id:'af-istek'},[el('section',{class:'afc',style:'margin-bottom:14px'},[el('h3',{text:'Sunucu yanıt süreleri'}),el('p',{class:'sm',text:'Bu cihazın son '+L.length+' isteği, en çok bekleten önce. %95 değeri en az 20 ölçümle yazılır. Arka plandaki pencere sayılmaz; yalnız bu cihazda tutulur.'}),
+    el('div',{class:'fm'},R.map(function(x){ return el('div',null,[el('span',{class:'sm',text:(RQT_NAME[x.f]||x.f.replace(/^api_(get)?/,''))+' · '+x.n+' yanıt'+(x.bad?', '+x.bad+' hata':'')}),el('b',{text:'ortanca '+s(x.mid)+' · %95 '+s(x.p95)+' · en uzun '+s(x.max)})]); }))])]); }
+var vHealthRq=vHealth; vHealth=function(v,d){ vHealthRq(v,d); var c=soft('hazir',rqCard,null); if(c) v.appendChild(c); };
+if(window.__pcc) window.__pcc.rq=RQT;
+PCCM.ok('59a-request-time');
 </script>
 <script data-mod="60-system-info">
 'use strict';

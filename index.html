@@ -1502,7 +1502,7 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V231'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V232'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -6059,11 +6059,12 @@ function bmPiece(id,from){ var S=BM_CACHE['full:'+id]; if(!S){ bmLoad(id,'full')
     var i=Math.floor(from/S.raw); return S.part(i).then(function(x){ var y=x.slice(from-i*S.raw); return {total:m.bytes,mime:m.mime,buf:y.buffer}; }); }); }
 if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message',function(e){ var q=e.data||{}, port=e.ports&&e.ports[0]; if(q.type!=='BM_PIECE'||!port) return; if(!state.session||!/^[A-Za-z0-9_-]{20,80}$/.test(q.id)||bmHas(q.id)!=='v') return port.postMessage({no:1});
   bmPiece(q.id,Number(q.from)||0).then(function(x){ port.postMessage(x,x.buf?[x.buf]:[]); },function(){ port.postMessage({no:1}); }); });
-/** The small pictures of a list: those not on this device come in one request (every request costs seconds before it does anything; one for each cover made a list of six wait half a minute). { id: promise } */
+/** The small pictures of a list: those the fast path has come from there, the others not on this device come in one request (every request costs seconds before it does anything; one for each cover made a list of six wait half a minute). { id: promise } */
 function bmSmalls(ids){
   var want=ids.filter(function(id){ return bmHas(id)&&bmSmall(id); }), fresh=want.filter(function(id){ return !BM_CACHE['s:'+id]; }), out={};
-  var set=fresh.length>1&&!fresh.every(function(id){ return bmEdge(id,'s'); })?Promise.all(fresh.map(function(id){ return bmKept('s:'+id); })).then(function(K){ var m=fresh.filter(function(id,i){ return !K[i]; }).slice(0,12); return m.length<2?{}:call('api_getBdsMedia',m.join(','),'s',0).then(function(r){ return (r&&r.ok&&r.items)||{}; }); })['catch'](function(){ return {}; }):null;
-  want.forEach(function(id){ out[id]=bmLoad(id,'s',null,set&&fresh.indexOf(id)>=0?set.then(function(I){ return I[id]; }):null); out[id]['catch'](function(){}); });
+  var slow=fresh.filter(function(id){ return !bmEdge(id,'s'); });
+  var set=slow.length>1?Promise.all(slow.map(function(id){ return bmKept('s:'+id); })).then(function(K){ var m=slow.filter(function(id,i){ return !K[i]; }).slice(0,12); return m.length<2?{}:call('api_getBdsMedia',m.join(','),'s',0).then(function(r){ return (r&&r.ok&&r.items)||{}; }); })['catch'](function(){ return {}; }):null;
+  want.forEach(function(id){ out[id]=bmLoad(id,'s',null,set&&slow.indexOf(id)>=0?set.then(function(I){ return I[id]; }):null); out[id]['catch'](function(){}); });
   return out;
 }
 /* ---- Samples are looked at from their list: the covers come at once and then the films, one after another from the top, so that a press finds its film here or on the way (a film asked for by a press does not wait for this).
@@ -6111,7 +6112,7 @@ function bmStays(v){ var off=0; v.addEventListener('pause',function(){ if(!v.isC
 /** Fills a frame with the film or picture. drive = shows Drive's own player instead, offered only when our copy did not open. */
 function bmFill(box,id,title,drive){
   var film=bmHas(id)==='v', what=film?'Video':'Görsel', st=el('div',{class:'m thumbnote',role:'status',text:what+' yükleniyor…'}); box.textContent=''; box.setAttribute('data-bm',film?'video':'image'); var R=film?null:bmReady(id), H=film&&bmLive(id); if(H) return H.move(box,drive);
-  var ft=film&&typeof ftStart==='function'?soft('medya',function(){ return ftStart(BM_CACHE['full:'+id]); },null):null; /* how long it takes to the first picture: 21e-bds-film-time.js, only watches */
+  var ft=film&&typeof ftStart==='function'?soft('medya',function(){ return ftStart(BM_CACHE['full:'+id],id,box); },null):null; /* how long it takes to the first picture: 21e-bds-film-time.js, only watches */
   if(R){ var im=R.img.parentNode&&R.img.isConnected?R.img.cloneNode():R.img; im.alt=title; box.appendChild(im); box.setAttribute('data-bm-state','ready'); BM_ORDER=BM_ORDER.filter(function(k){ return k!=='full:'+id; }).concat('full:'+id); return box; } /* already here and decoded: it stands at once, nothing is asked of the network */
   box.setAttribute('data-bm-state','loading'); box.appendChild(st);
   /* The small copy is one short read, the whole picture several: it stands in until the whole one is here, and the line says that it does. */
@@ -6124,18 +6125,24 @@ function bmFill(box,id,title,drive){
   L.then(function(f){ if(live&&live.parentNode===box){ st.remove(); box.setAttribute('data-bm-state','ready'); return; } live=null;
     var bad=function(){ fail(new Error('Tarayıcı bu dosyayı açamadı.')); }, m=film?el('video',{controls:'',playsinline:'',preload:'auto',title:title,'aria-label':title}):el('img',{alt:title}); m.addEventListener('error',bad); m.src=f.url; if(film) keep(m); box.textContent=''; box.appendChild(m); box.setAttribute('data-bm-state','ready');
   },fail);
-  function fail(e){ goOn=null; if(film) bmHold(id,function(){ return box; },hand); /* the reason stays through a redraw as well */ if(live){ var d=live; live=null; d.pause(); d.removeAttribute('src'); } what=film?'Video':'Görsel'; var again=el('button',{class:'btn sm',type:'button',text:'Yeniden dene'}), other=el('button',{class:'btn sm',type:'button',text:'Drive oynatıcısını dene'}); again.onclick=function(){ delete BM_LIVE[id]; bmFill(box,id,title,drive); }; other.onclick=function(){ delete BM_LIVE[id]; box.removeAttribute('data-bm'); drive(); };
+  function fail(e){ if(ft) ft.off=1; goOn=null; if(film) bmHold(id,function(){ return box; },hand); /* the reason stays through a redraw as well */ if(live){ var d=live; live=null; d.pause(); d.removeAttribute('src'); } what=film?'Video':'Görsel'; var again=el('button',{class:'btn sm',type:'button',text:'Yeniden dene'}), other=el('button',{class:'btn sm',type:'button',text:'Drive oynatıcısını dene'}); again.onclick=function(){ delete BM_LIVE[id]; bmFill(box,id,title,drive); }; other.onclick=function(){ delete BM_LIVE[id]; box.removeAttribute('data-bm'); drive(); };
     box.textContent=''; box.setAttribute('data-bm-state','failed'); box.appendChild(el('div',{class:'bm-fail',role:'alert'},[el('p',{text:what+' açılmadı: '+(navigator.onLine===false?'cihaz çevrimdışı.':String((e&&e.message)||e))}),el('div',{class:'inline'},[again,drive?other:null])])); }
   return box;
 }
+/* The samples' whole pictures come one after another and stand back while a film the owner pressed is on its way: six at once took the line from it (31 Dec, fast path: first picture after 4,0 s, 1,9 s with this). */
+var BM_PICS=Promise.resolve();
+function bmFilmComing(){ return Object.keys(BM_OPEN).some(function(id){ var S=BM_CACHE['full:'+id]; return !!S&&!S.blob&&bmHas(id)==='v'; }); }
+function bmPicLater(box,see,id){ BM_PICS=BM_PICS.then(function(){ return new Promise(function(go){ (function look(){ if(!box.isConnected) return go(); if(bmFilmComing()) return setTimeout(look,250); see(); var S=BM_CACHE['full:'+id]; if(!S) return go(); S.p.then(go,go); })(); }); }); }
 /** Samples to look at (Settings studio_samples): no decision stands here and none can be given. Pictures and covers come by themselves, a film is shown at a press (bmSee has its file ready or on the way); a sample without its copy says so. */
-function bmSamples(root,L){ var boxes=[];
+function bmSamples(root,L){ var boxes=[], pics=[];
   root.appendChild(el('p',{class:'sm',text:'Yalnız izlemek için. Buradaki hiçbir şey onay, üretim ya da yayın başlatmaz.'}));
   root.appendChild(el('div',{class:'bt-list'},L.map(function(x){ var k=bmHas(x.id), box=el('div',{class:'bm-see'}), see=function(){ BM_OPEN[x.id]=1; bmFill(box,x.id,x.title); };
-    if(k==='i'||BM_OPEN[x.id]) see(); else { box.appendChild(k?el('button',{type:'button',class:'btn',onclick:see,text:'Filmi aç'}):el('div',{class:'sm',role:'status',text:'Dosya PCC’ye henüz yüklenmedi.'})); if(k==='v') boxes.push([x,box]); }
+    if(k==='i'&&!bmReady(x.id)){ box.appendChild(el('div',{class:'m thumbnote',role:'status',text:'Görsel yükleniyor…'})); pics.push([x,box,see]); }
+    else if(k==='i'||BM_OPEN[x.id]) see(); else { box.appendChild(k?el('button',{type:'button',class:'btn',onclick:see,text:'Filmi aç'}):el('div',{class:'sm',role:'status',text:'Dosya PCC’ye henüz yüklenmedi.'})); if(k==='v') boxes.push([x,box]); }
     return el('section',{class:'afc','data-sample':x.id},[el('div',{class:'afhd'},[el('div',{class:'g'},[el('h3',{text:x.title}),x.kind?el('div',{class:'sm',text:x.kind}):null]),tg('Yalnız izleme')]),x.note?el('p',{class:'sm',text:x.note}):null,box]); })));
   var covers=bmSee(L);
   boxes.forEach(function(b){ var x=b[0], box=b[1]; if(covers[x.id]) covers[x.id].then(function(f){ if(box.isConnected&&!box.hasAttribute('data-bm')&&!box.querySelector('.bm-cov')) box.insertBefore(el('img',{class:'bm-cov',alt:x.title+' kapağı',src:f.url}),box.firstChild); },function(){}); });
+  pics.forEach(function(p){ var x=p[0], box=p[1]; if(covers[x.id]) covers[x.id].then(function(f){ if(box.isConnected&&!box.hasAttribute('data-bm')&&!box.querySelector('.bm-sm')) box.insertBefore(el('img',{class:'bm-sm',alt:x.title,src:f.url}),box.firstChild); },function(){}); bmPicLater(box,p[2],x.id); });
 }
 /** Said beside Drive's own player: the page cannot see what Google shows inside the frame, so it says what to do when it is an error page. */
 function bmDriveNote(){ return el('div',{class:'sm bm-note','data-bm-note':'1',text:'Bu dosyanın PCC kopyası yok, Drive oynatıcısı kullanılıyor. Burada Google hata sayfası görünürse Drive’da aç; görmeden karar verme.'}); }
@@ -6201,15 +6208,24 @@ PCCM.ok('21d-bds-works');
 var FTM={K:'pcc_film_sure',MAX:30}, FTM_WHERE={desktop:'Desktop',web:'Web',mobil:'Mobil'};
 function ftWhere(){ return typeof pcDesktop==='function'&&pcDesktop()?'desktop':/Android|iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'mobil':'web'; }
 function ftList(){ var L=null; try{ L=JSON.parse(fetchStore(FTM.K)||'[]'); }catch(e){ /* a damaged row counts as none */ } return (Array.isArray(L)?L:[]).filter(function(x){ return x&&x.ms>=0&&FTM_WHERE[x.where]&&/^(edge|script|cihaz)$/.test(x.road); }).slice(-FTM.MAX); }
-function ftWipe(){ store(FTM.K,null); }
-/** The owner asked for a film. S = what the page already had of it. Counted from the press; a card that opens its film by itself counts from then (tap=0). */
-function ftStart(S){ var e=window.event, tap=!!(e&&e.type==='click'&&e.timeStamp>0); return {at:tap?e.timeStamp:performance.now(),tap:tap?1:0,had:S?(S.blob?'tam':'kismen'):'yok',ses:state.session,off:document.hidden}; }
+var FT_OPEN={}; /* by film: its latest measurement, ended or not */
+function ftWipe(){ FT_OPEN={}; store(FTM.K,null); }
+/** A frame asks for a film. S = what the page already had of it. Counted from the press; a card that opens its film by itself counts from then (tap=0).
+    A card drawn anew while its film is on the way keeps the same clock: counted from the redraw, 8,6 s once read as 0,4 s. A film left on the way is not counted, also not after coming back. */
+function ftStart(S,id,box){ var T=FT_OPEN[id];
+  if(T&&S&&T.ses===state.session){ if(!T.off){ T.box=box; return T; } if(!S.blob) return null; }
+  var e=window.event, tap=!!(e&&e.type==='click'&&e.timeStamp>0), hid=function(){ if(document.hidden) T.off=1; };
+  T=FT_OPEN[id]={at:tap?e.timeStamp:performance.now(),tap:tap?1:0,had:S?(S.blob?'tam':'kismen'):'yok',ses:state.session,off:document.hidden,box:box};
+  document.addEventListener('visibilitychange',hid);
+  /* a redraw swaps the frame within one task, so a look between tasks finds no frame only when the film was left */
+  var look=function(){ if(!T.off&&FT_OPEN[id]===T&&!T.box.isConnected) T.off=1; if(T.off||FT_OPEN[id]!==T) return document.removeEventListener('visibilitychange',hid); setTimeout(look,200); };
+  setTimeout(look,200); return T; }
 /** Its player stands on the screen: the first picture ends the measurement. A film that was left, moved or behind another window is not counted. */
 function ftWatch(T,v,S){
-  var hid=function(){ if(document.hidden) T.off=1; }, end=function(){ document.removeEventListener('visibilitychange',hid); var ms=Math.round(performance.now()-T.at); if(T.off||!v.isConnected||!S||!T.ses||state.session!==T.ses) return; T.off=1;
+  var end=function(){ var ms=Math.round(performance.now()-T.at); if(T.off||!v.isConnected||!S||!T.ses||state.session!==T.ses) return; T.off=1;
     var road=S.dev||T.had==='tam'?'cihaz':S.slow?'script':'edge';
     S.ready.then(function(m){ if(state.session!==T.ses) return; store(FTM.K,JSON.stringify(ftList().concat({ms:ms,road:road,had:road==='cihaz'?'tam':T.had,bytes:Number(m&&m.bytes)||0,where:ftWhere(),tap:T.tap,at:Date.now()}).slice(-FTM.MAX))); })['catch'](function(){}); };
-  document.addEventListener('visibilitychange',hid); if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(end); else v.addEventListener('loadeddata',end,{once:true});
+  if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(end); else v.addEventListener('loadeddata',end,{once:true});
 }
 /** One row per place and road. A first opening is only one of which nothing was here at the press; the others say so. */
 function ftRows(L,here){ var out=[], mid=function(X){ if(!X.length) return 'henüz ölçülmedi'; var a=X.map(function(x){ return x.ms; }).sort(function(p,q){ return p-q; }), n=a.length, m=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2; return (m/1000).toFixed(1).replace('.',',')+' sn · '+n+' açılış'; };
@@ -6399,10 +6415,10 @@ function oDetail(r,d,tab,L){
   box.appendChild(evSec(reply?'Hazırlanan cevap':fol?'Hazırlanan takip':man?'Neyi incelemelisin':went?'Gönderim kaydı':'Hazırlanan e-posta',k)); var oh=reply||t.bds?null:ohPanel(r,d); if(oh) box.insertBefore(oh,box.children[1]||null); return box;
 }
 /* V80 commercial panel: read-only status, prepared messages with reasons, per-message owner approval. Sends nothing; the Settings keys are written by the owner in the sheet. */
-PWA_READ.api_getBdsCommercial=1;
+PWA_READ.api_getCommercialList=1;
 var CM_RS={RECIPIENT_CONSENT_UNCONFIRMED:'Alıcı rızası doğrulanmadı',INVITATION_SCOPE_UNVERIFIED:'Yayımlanmış davet doğrulanmadı (adres, EMAIL kanalı, alıcı, kapsam)',OWNER_POLICY_NOT_APPROVED:'Otomatik politika onaylı değil',POSTAL_ADDRESS_NOT_VERIFIED:'Posta adresi beyanı yok',NO_PERSONALIZATION_EVIDENCE:'Kişiselleştirme kanıtı yok',DAILY_CAP:'Günlük sınır doldu',LINK_DESTINATION_INVALID:'Bağlantı hedefi geçersiz',ALREADY_CONTACTED:'Daha önce iletişim kuruldu',DUPLICATE_RECORD:'Yinelenen kayıt',EVIDENCE_MAY_BE_STALE:'Kanıt eski olabilir',JURISDICTION_NEEDS_REVIEW:'ABD dışı: elle inceleme'};
 function cmReason(c){ return CM_RS[c]||c; }
-function ocLoad(){ var C=state.comm=state.comm||{}; if(C.busy) return; C.busy=true; call('api_getBdsCommercial').then(function(x){ if(x&&x.ok){ C.d=x; C.err=''; } else if(!C.d) C.err=(x&&x.error)||'Okunamadı'; },function(e){ if(!C.d) C.err=e.message||'Okunamadı'; }).then(function(){ C.busy=false; if(state.view===OUT_V&&!ui.afEdit) bgRender(); }); }
+function ocLoad(){ var C=state.comm=state.comm||{}; if(C.busy) return; C.busy=true; call('api_getCommercialList').then(function(x){ if(x&&x.ok){ C.d=x; C.err=''; } else if(!C.d) C.err=(x&&x.error)||'Okunamadı'; },function(e){ if(!C.d) C.err=e.message||'Okunamadı'; }).then(function(){ C.busy=false; if(state.view===OUT_V&&!ui.afEdit) bgRender(); }); }
 function cmPanel(){
   var C=state.comm=state.comm||{}, box=el('section',{class:'afc','data-comm':'1',style:'margin-top:16px','aria-label':'Ticari gönderim'});
   var again=function(){ C.d=null; C.err=''; if(state.view===OUT_V){ var y=window.scrollY, open=[].map.call(document.querySelectorAll('[data-comm] details[open] summary'),function(s){ return s.textContent; }); render(); window.scrollTo(0,y); setTimeout(function(){ window.scrollTo(0,y); [].forEach.call(document.querySelectorAll('[data-comm] details'),function(d2){ var s=d2.querySelector('summary'); if(s&&open.indexOf(s.textContent)>=0) d2.open=true; }); window.scrollTo(0,y); },60); } };
@@ -7043,7 +7059,7 @@ PCCM.ok('25-finance-groups');
 <script data-mod="26-device">
 'use strict';
 /* ---- Trusted devices: the key never leaves this browser, the secret changes on every use ---- */
-var DEV={busy:null};
+var DEV={busy:null,END:21300000,EARLY:19800000,tried:0}; /* the server ends a session after 6 hours: from 5 h 55 min it is renewed before the question, from 5 h 30 min quietly while the owner works */
 function devDb(){ return new Promise(function(res,rej){ if(!window.indexedDB||!(window.crypto&&crypto.subtle)) return rej(new Error('unsupported')); var q=indexedDB.open('pcc-device',1); q.onupgradeneeded=function(){ q.result.createObjectStore('d'); }; q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }); }
 function devTx(mode,fn){ return devDb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction('d',mode), r=fn(t.objectStore('d')); t.oncomplete=function(){ db.close(); res(r&&r.result); }; t.onabort=t.onerror=function(){ db.close(); rej(t.error); }; }); }); }
 function devLoad(){ return devTx('readonly',function(s){ return s.get('me'); }); }
@@ -7063,17 +7079,28 @@ function devRefresh(){
       return transport('api_deviceChallenge',[o.id]).then(function(c){ if(c&&c.error==='AUTH') return refused(); if(!c||!c.ok||!c.challenge) throw new Error('retry');
         return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},o.key,new TextEncoder().encode('pcc-device-v2|'+o.id+'|'+o.secret+'|'+c.challenge+'|'+rid)).then(function(sig){
           return transport('api_refreshDevice',[{id:o.id,secret:o.secret,challenge:c.challenge,rid:rid,sig:b64u(sig)}]).then(function(r){ return r&&r.error==='RETRY'?again():r; },function(e){ if(!left) throw e; return send(left-1); }); }); }); };
-    return devSave(o).catch(function(){}).then(function(){ return send(1); }).then(function(r){ if(!r||!r.ok) return refused(); o.secret=r.secret; o.expires=r.expires; delete o.pend; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); if(r.user&&String(r.user).toLowerCase()===String(fetchStore('pcc_acct')||'').toLowerCase()) store('pcc_acct_ses',r.session); return r; }); }); }); };
+    return devSave(o).catch(function(){}).then(function(){ return send(1); }).then(function(r){ if(!r||!r.ok) return refused(); o.secret=r.secret; o.expires=r.expires; delete o.pend; return devSave(o).then(function(){ state.session=r.session; store('pcc_session',r.session); devBorn(); if(r.user&&String(r.user).toLowerCase()===String(fetchStore('pcc_acct')||'').toLowerCase()) store('pcc_acct_ses',r.session); return r; }); }); }); };
   var was=state.session, p=navigator.locks&&navigator.locks.request?navigator.locks.request('pcc-device',function(){ var s=fetchStore('pcc_session'); if(s&&was&&s!==was){ state.session=s; return {ok:true,session:s}; } return run(); }):run();
   DEV.busy=p.then(function(r){ DEV.busy=null; return r; },function(e){ DEV.busy=null; throw e; }); return DEV.busy;
 }
+/* V232: the age of the session is known here, so an opening after the night no longer spends a whole request to be told that it ended. No other rule changes: the same signed renewal, only before the question instead of after its refusal. */
+function devBorn(){ store('pcc_session_at',String(Date.now())); }
+function devOld(ms){ var t=Number(fetchStore('pcc_session_at')||0); return !!(DEV.on&&state.session&&t>0&&Date.now()-t>=ms); }
+/* only the owner's own touch renews early: a window left open alone still ends as before */
+function devEarly(e){ if(e&&e.isTrusted===false||document.hidden||DEV.busy||!devOld(DEV.EARLY)||Date.now()-DEV.tried<60000) return; DEV.tried=Date.now(); devRefresh().catch(function(){ /* the next question says it */ }); }
+document.addEventListener('pointerdown',devEarly,{passive:true,capture:true}); document.addEventListener('keydown',devEarly,{passive:true,capture:true});
 function b2h(a){ return Array.prototype.map.call(a,function(x){ return (x<16?'0':'')+x.toString(16); }).join(''); }
 /* An ended session is renewed quietly once; only if that fails does the sign-in screen appear. */
 var callPlain=call;
 call=function(fn){
-  var args=Array.prototype.slice.call(arguments,1), used=state.session;
+  var args=Array.prototype.slice.call(arguments,1);
   var re=function(x){ if(x&&x.ok===false&&x.error==='REAUTH'&&fn!=='api_previewSend'){ /* a preview only reads: it explains on the record instead of ending the session */ if(fn!=='api_sendApproved'&&fn!=='api_decideBds') reauthNote(/^api_(setCommandStatus|decideCredit)$/.test(fn)||fn==='api_outreachDecision'&&(args[0]||{}).decision!=='RELEASED'); /* lifting a stop lets a mail go: 10 minutes */ /* these two ask on their own card */ var er=new Error('Google doğrulaması gerekiyor; işlem yapılmadı.'); er.code='REAUTH'; throw er; } return x; };
   if(PUBLIC[fn]||!DEV.on) return callPlain.apply(null,arguments).then(re);
+  if(devOld(DEV.END)&&!DEV.late){ DEV.late=1; var off=function(){ DEV.late=0; }; DEV.first=devRefresh().then(off,off); }
+  if(DEV.late) return DEV.first.then(function(){ if(!state.session) throw new Error('AUTH'); return devCall(fn,args,re); });
+  return devCall(fn,args,re);
+};
+function devCall(fn,args,re){ var used=state.session;
   return transport(fn,[state.session].concat(args)).then(function(x){ if(x&&x.ok===false&&x.error==='AUTH') throw new Error('AUTH'); return re(x); }).catch(function(e){ if(!state.session) throw e;
     if(String(e&&e.message).indexOf('AUTH')===-1) throw e;
     return (state.session!==used?Promise.resolve():devRefresh()).then(function(){ return callPlain.apply(null,[fn].concat(args)).then(re); },function(x){ if(/none|refused|unsupported/.test(x&&x.message)){ DEV.on=false; signedOut('Oturum süresi doldu. Yeniden giriş yapın.'); throw new Error('AUTH'); } throw x; });
@@ -7087,7 +7114,7 @@ var transportAf=transport;
 transport=function(fn,args){
   if(fn!=='api_login') return transportAf(fn,args).then(function(r){ if(fn==='api_beginLogin'&&r&&r.ok) { devOffer(!!r.remember); devElsewhere(!!r.remember); } return r; });
   var want=''; try{ want=sessionStorage.getItem('pcc_remember')||''; sessionStorage.removeItem('pcc_remember'); }catch(e){}
-  var keep=function(r){ if(r&&r.ok) state.loginAuth=r.auth||null; return r; }; /* how long this sign-in counts, in the server's words (42-reauth) */
+  var keep=function(r){ if(r&&r.ok){ state.loginAuth=r.auth||null; devBorn(); } return r; }; /* how long this sign-in counts, in the server's words (42-reauth) */
   if(!want) return transportAf(fn,args).then(keep);
   return Promise.all([devNewKey(),devLoad().catch(function(){})]).then(function(z){ var k=z[0], was=z[1]; return transportAf(fn,args.concat([{key:k.pub,name:devName(),v:2,replaces:was&&was.id||''}])).then(keep).then(function(r){ if(r&&r.ok&&r.device) return devSave({id:r.device.id,secret:r.device.secret,key:k.key,expires:r.device.expires}).then(function(){ DEV.on=true; return r; },function(){ toast('Bu cihaz hatırlanamadı: tarayıcı kaydı yazamadı. Bir sonraki açılışta yeniden giriş istenecek.'); return r; }); return r; }); },function(){ return transportAf(fn,args); });
 };
@@ -13820,11 +13847,15 @@ function wxDraw(){ hoQ(document,'[data-wx]').forEach(function(n){ var a=document
 function wxBox(){ wxAsk(); return el('div',{'class':'wx','data-wx':'1'},wxKids()); }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&document.querySelector('[data-wx]')) wxAsk(); });
 setInterval(function(){ if(!document.hidden&&document.querySelector('[data-wx]')) wxDue(); },WX_AGAIN);
+/* The sky moves while the owner is at the page and stands still after WX_REST ms without a touch: an endless movement in a drawing is painted anew for every picture of the screen, about half a processor core for as long as Home stands open (measured 31 Dec 2026, desktop/tests/bos.js). */
+var WX_REST=20000, WX_IDLE=0;
+function wxStir(){ clearTimeout(WX_IDLE); WX_IDLE=setTimeout(function(){ document.documentElement.classList.add('wx-dur'); },WX_REST); document.documentElement.classList.remove('wx-dur'); }
+['pointermove','pointerdown','keydown','wheel','focus'].forEach(function(k){ window.addEventListener(k,wxStir,{passive:true}); }); wxStir();
 (function(){ var s=document.createElement('style'); s.textContent='.wx{display:grid;gap:12px;min-width:0}.wx .sm{color:var(--muted);font-size:13px;margin:0}.wx-now{display:grid;gap:12px;min-width:0}.wx-top{display:flex;align-items:center;gap:12px;min-width:0}.wx-top .g{min-width:0}.wx-top .g .sm,.wx-pl{display:block;overflow-wrap:anywhere}.wx-t{font-size:34px;line-height:1;font-weight:500}'+
 '.wx-ic{width:28px;height:28px;flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;--wy:#F4C25B;--wr:#6DB8FF;--wm:#D5E2FB}.wx-ic *{vector-effect:non-scaling-stroke;stroke-width:1.5}.wx-top .wx-ic{width:60px;height:60px}.wx-top .wx-ic *{stroke-width:1.8}'+
 '.wa-s circle{fill:var(--wy);stroke:none}.wa-r{stroke:var(--wy)}.wa-m{fill:var(--wm);stroke:none}.wa-t{fill:var(--wm);stroke:none}.wa-c{fill:color-mix(in srgb,var(--accent) 26%,var(--surface));stroke:color-mix(in srgb,var(--accent) 80%,#fff)}.wa-b{opacity:.55}.wa-p{stroke:var(--wr)}.wa-n{fill:#fff;stroke:none}.wa-f{stroke:var(--wm)}.wa-z{fill:var(--wy);stroke:none}'+
 '.wx-top{border-radius:14px;padding:8px 10px;background:linear-gradient(100deg,var(--sky,transparent),transparent 72%)}.wx-top[data-sky=gun]{--sky:rgba(244,194,91,.20)}.wx-top[data-sky=parca]{--sky:rgba(150,190,255,.18)}.wx-top[data-sky=bulut],.wx-top[data-sky=sis]{--sky:rgba(148,165,190,.20)}.wx-top[data-sky=yagmur]{--sky:rgba(84,150,230,.24)}.wx-top[data-sky=firtina]{--sky:rgba(138,112,220,.28)}.wx-top[data-sky=kar]{--sky:rgba(220,235,255,.20)}.wx-top[data-sky=gece]{--sky:rgba(66,84,170,.34)}'+
-'@media (prefers-reduced-motion:no-preference){.live .wa-r{transform-box:fill-box;transform-origin:center;animation:wxr 40s linear infinite}.live .wa-c{animation:wxc 9s ease-in-out infinite alternate}.live .wa-b{animation-duration:13s;animation-direction:alternate-reverse}.live .wa-t{animation:wxt 4s ease-in-out infinite alternate}.live .wa-t.b{animation-delay:-2s}.live .wa-p,.live .wa-n{animation:wxd 1.3s linear infinite}.live .wa-n{animation-duration:3.4s}.live .p1{animation-delay:-.45s}.live .p2{animation-delay:-.9s}.live .wa-z{animation:wxz 5s linear infinite}.live .wa-f{animation:wxc 7s ease-in-out infinite alternate}.live .f2{animation-direction:alternate-reverse}}'+
+'@media (prefers-reduced-motion:no-preference){.live .wa-r{transform-box:fill-box;transform-origin:center;animation:wxr 40s linear infinite}.live .wa-c{animation:wxc 9s ease-in-out infinite alternate}.live .wa-b{animation-duration:13s;animation-direction:alternate-reverse}.live .wa-t{animation:wxt 4s ease-in-out infinite alternate}.live .wa-t.b{animation-delay:-2s}.live .wa-p,.live .wa-n{animation:wxd 1.3s linear infinite}.live .wa-n{animation-duration:3.4s}.live .p1{animation-delay:-.45s}.live .p2{animation-delay:-.9s}.live .wa-z{animation:wxz 5s linear infinite}.live .wa-f{animation:wxc 7s ease-in-out infinite alternate}.live .f2{animation-direction:alternate-reverse}.wx-dur .live *{animation-play-state:paused}}'+
 '@keyframes wxr{to{transform:rotate(360deg)}}@keyframes wxc{from{transform:translateX(-1.2px)}to{transform:translateX(1.6px)}}@keyframes wxt{from{opacity:.35}to{opacity:1}}@keyframes wxd{0%{transform:translate(0,-3px);opacity:0}30%{opacity:1}80%{opacity:1}100%{transform:translate(-1.6px,5px);opacity:0}}@keyframes wxz{0%,86%{opacity:.85}88%{opacity:.25}90%{opacity:1}92%{opacity:.35}94%,100%{opacity:.95}}'+
 '.wx-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}.wx-f{min-width:0}.wx-f>*{display:block;overflow-wrap:anywhere}.wx-f b{font-size:15px;font-weight:500}.wx-h{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.wx-h>div{flex:0 0 46px;display:grid;justify-items:center;gap:4px}.wx-h b{font-weight:500}.wx-d{display:grid}.wx-d>div{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border)}.wx-d>div:first-child{border-top:0}.wx-d .g{flex:1;min-width:0}.wx-d .g>*{display:block}.wx-d b{font-weight:500}.wx-mm{white-space:nowrap}.wx-ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px}.wx-ft a{color:inherit}.wx-lk{background:none;border:0;padding:6px 0;min-height:32px;color:var(--accent);cursor:pointer;font-size:14px}.wx-pk{display:grid;gap:10px;justify-items:start}.wx-pk form{display:flex;gap:8px;width:100%}.wx-pk input{flex:1;min-width:0}.wx-pk [data-wx-hits]{display:grid;width:100%}.wx-hit{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:8px 0;min-height:44px;color:inherit;cursor:pointer}.wx-hit>*{display:block}.wx .wx-warn{color:var(--warning)}@media(max-width:860px){.wx button{min-height:44px}.wx a{display:inline-flex;align-items:center;min-height:44px}.wx-pk input{min-height:44px;font-size:16px}}@media(min-width:861px){.hx-c .wx-now{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}.hx-c .wx-d{grid-column:2;grid-row:1/span 3}}[data-hp=hava] .h-in{container-type:inline-size}@container (min-width:600px){[data-hp=hava] .wx-now{grid-template-columns:minmax(290px,max-content) minmax(0,1fr);gap:10px 16px;align-items:center}[data-hp=hava] .wx-top{gap:10px}[data-hp=hava] .wx-h{grid-column:2;grid-row:1}[data-hp=hava] .wx-h>div{flex:1 0 40px}[data-hp=hava] .wx-top{grid-column:1;grid-row:1;max-width:none}[data-hp=hava] .wx-fs,[data-hp=hava] .wx-d,[data-hp=hava] .wx-now>p{grid-column:1/-1}[data-hp=hava] .wx-d{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}[data-hp=hava] .wx-d>div{border-top:0;padding:4px 0}}'; document.head.appendChild(s); })();
 PCCM.ok('58-weather');
@@ -13851,7 +13882,7 @@ var RD_L=[
   {fn:'api_getPerfInsights',g:'a',v:[BDS_V],keep:'v:ins',has:function(){ return (state.bins||{}).data; },put:function(r){ (state.bins=state.bins||{}).data=r; },run:function(){ binLoad(); }},
   {fn:'api_getWebAnalytics',g:'c',arg:7,v:[BDS_V],keep:'v:web7',has:function(){ return ((state.web||{}).d7||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d7=W.d7||{}).data=r; },run:function(){ webLoad(7); }},
   {fn:'api_getWebAnalytics',g:'c',arg:30,v:[BDS_V],keep:'v:web30',has:function(){ return ((state.web||{}).d30||{}).data; },put:function(r){ var W=state.web=state.web||{}; (W.d30=W.d30||{}).data=r; },run:function(){ webLoad(30); }},
-  {fn:'api_getBdsCommercial',g:'b',v:[OUT_V],has:function(){ return (state.comm||{}).d; },run:function(){ ocLoad(); }},
+  {fn:'api_getCommercialList',g:'b',v:[OUT_V],has:function(){ return (state.comm||{}).d; },run:function(){ ocLoad(); }},
   {fn:'api_getSystemIssues',g:'b',v:['System Health'],has:function(){ return piSysData(); },run:function(){ piSysLoad(); }}
 ];
 /* a loader that runs for a common request leaves its question here instead of sending it */

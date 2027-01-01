@@ -1502,7 +1502,7 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V234'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V235'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -5380,6 +5380,7 @@ var AF_SHOW={drafts:'Hazır başvurular',replies:'Yanıtlar',portal:'Portallar',
 function afTabs(d,tab){
   var sec=CWS_SEC[tab]||'apps', B=careerBrief(d), n={apps:B.drafts===null?null:B.drafts+B.portal,replies:B.newReplies,inbox:B.newListings}, cur=(tab==='replies'&&ui.rsub==='auto')?'auto':(tab==='drafts'&&ui.hold)?'hold':tab;
   var main=el('div',{class:'aft cwsmain',role:'tablist','aria-label':'Kariyer'},CWS_MAIN.map(function(m){ var c=n[m[0]]; return el('button',{type:'button',role:'tab','data-af':m[2],'aria-selected':m[0]===sec?'true':'false',onclick:function(){ cwsGo(m[0]); }},[m[1]+(c?' '+c:'')]); }));
+  if(!(typeof hoOn==='function'&&hoOn())) main.appendChild(el('button',{type:'button',role:'tab','data-af':'profile','aria-selected':tab==='profile'?'true':'false',onclick:function(){ cwsGo('profile'); }},['Profil ve sertifikalar'])); /* classic look; the Holo look adds its own button (53) */
   var sub=CWS_SUB[sec]; if(!sub) return el('div',{class:'cws'},[main]);
   var wk=B.work||{n:0,bad:0};
   var cnt={drafts:B.drafts,need:(B.lists.need||[]).length,work:wk.n?wk.n+(wk.bad?' · '+wk.bad+' hata':''):0,hold:B.hold,portal:B.portal,answered:B.sent,replies:B.newReplies,auto:B.autoReplies,follow:B.follow};
@@ -6100,12 +6101,17 @@ function bmWarm(host,ids,tell){ var todo=ids.filter(function(id){ return bmHas(i
   var sm=ids.filter(function(id){ return bmHas(id)==='i'&&bmSmall(id); }), j=0, few=function(){ if(j>=sm.length||BM_HOLD!==W||!host.isConnected) return; return bmLoad(sm[j++],'s').then(null,function(){}).then(few); };
   if(tell) tell(0,all); setTimeout(function(){ Promise.all([few(),few(),few()]).then(function(){ lane(); lane(); }); },0); }
 /** The session ends: no picture or film of the studio stays in this page. */
-function bmClear(){ bmEdgeRevoke(); BM_EDGE.off=0; BM_EDGE.bad={}; Object.keys(BM_CACHE).forEach(bmDropKey); BM_HOLD=null; BM_LIVE={}; BM_AHEAD.seen={}; BM_SEE.seen={}; BM_SEE.run=false; BM_OPEN={}; }
+function bmClear(){ bmEdgeRevoke(); BM_EDGE.off=0; BM_EDGE.bad={}; Object.keys(BM_CACHE).forEach(bmDropKey); BM_HOLD=null; BM_LIVE={}; BM_AHEAD.seen={}; BM_SEE.seen={}; BM_SEE.run=false; BM_OPEN={}; BM_WANT=null; }
 /* A redraw behind an open film (new records) hands the same player to the new card: it neither closes nor starts again, and goes on if it was playing. */
 var BM_LIVE={};
 function bmLive(id){ var H=BM_LIVE[id]; return H&&!H.at().isConnected?H:null; }
 function bmHold(id,at,move){ BM_LIVE[id]={at:at,move:move}; }
 function bmStays(v){ var off=0; v.addEventListener('pause',function(){ if(!v.isConnected&&!v.ended) off=Date.now(); }); return function(){ if(off&&Date.now()-off<3000){ var p=v.play(); if(p) p['catch'](function(){}); } off=0; }; }
+/* "Filmi aç" is the wish to watch, so the player that answers that press starts by itself (nothing asked it to before: a second press was needed). Only the film pressed last, only while its card is on the view (a redraw swaps cards within one task, so a look between tasks finds none only when the view was left) and not over a film started meanwhile. Never muted. A browser that refuses leaves the player with its own button (H-139). */
+var BM_WANT=null;
+function bmOthers(v){ return Array.prototype.filter.call(document.querySelectorAll('[data-bm] video'),function(o){ return o!==v&&!o.paused; }); }
+function bmWish(id){ var W=BM_WANT={id:id}; bmOthers(null).forEach(function(o){ o.pause(); }); var look=function(){ if(BM_WANT!==W) return; if(!document.querySelector('[data-sample="'+id+'"]')) BM_WANT=null; else setTimeout(look,200); }; setTimeout(look,200); }
+function bmPlay(v,id){ var W=BM_WANT; if(!W||W.id!==id||!v.isConnected) return; if(bmOthers(v).length){ BM_WANT=null; return; } var done=function(){ if(BM_WANT===W) BM_WANT=null; }; v.addEventListener('playing',done,{once:true}); var p=v.play(); if(p) p['catch'](function(e){ if(e&&e.name==='NotAllowedError') done(); }); }
 /** Fills a frame with the film or picture. drive = shows Drive's own player instead, offered only when our copy did not open. */
 function bmFill(box,id,title,drive){
   var film=bmHas(id)==='v', what=film?'Video':'Görsel', st=el('div',{class:'m thumbnote',role:'status',text:what+' yükleniyor…'}); box.textContent=''; box.setAttribute('data-bm',film?'video':'image'); var R=film?null:bmReady(id), H=film&&bmLive(id); if(H) return H.move(box,drive);
@@ -6118,9 +6124,9 @@ function bmFill(box,id,title,drive){
   var pct='', live=null, goOn=null, keep=function(v){ if(ft) soft('medya',function(){ ftWatch(ft,v,S0); },null); goOn=bmStays(v); bmHold(id,function(){ return box; },hand); }, L=bmLoad(id,'full',function(d,n){ if(n>1&&d<n){ pct=' %'+Math.round(d/n*100); st.textContent=live?'İzlenebilir · dosya denetleniyor'+pct:what+' yükleniyor…'+pct; } }), S0=BM_CACHE['full:'+id];
   /* a film of several parts starts with its first one (bmPiece); if the player cannot, the whole file follows as before */
   if(film&&bmCan()&&S0&&!S0.blob) S0.ready.then(function(m){ if(S0.blob||m.parts<2||st.parentNode!==box) return; var v=el('video',{controls:'',playsinline:'',preload:'auto',title:title,'aria-label':title}); live=v; keep(v); if(bmSmall(id)) bmLoad(id,'s').then(function(f){ v.poster=f.url; },function(){});
-    v.addEventListener('error',function(){ if(live!==v) return; live=null; delete BM_LIVE[id]; v.remove(); if(st.parentNode===box){ st.className='m thumbnote'; st.textContent=what+' yükleniyor…'+pct; box.setAttribute('data-bm-state','loading'); } }); v.src='bm/'+id; st.className='sm bm-chk'; st.textContent='İzlenebilir · dosya denetleniyor'+pct; box.insertBefore(v,st); box.setAttribute('data-bm-state','playing'); },function(){});
+    v.addEventListener('error',function(){ if(live!==v) return; live=null; delete BM_LIVE[id]; v.remove(); if(st.parentNode===box){ st.className='m thumbnote'; st.textContent=what+' yükleniyor…'+pct; box.setAttribute('data-bm-state','loading'); } }); v.src='bm/'+id; st.className='sm bm-chk'; st.textContent='İzlenebilir · dosya denetleniyor'+pct; box.insertBefore(v,st); box.setAttribute('data-bm-state','playing'); bmPlay(v,id); },function(){});
   L.then(function(f){ if(live&&live.parentNode===box){ st.remove(); box.setAttribute('data-bm-state','ready'); return; } live=null;
-    var bad=function(){ fail(new Error('Tarayıcı bu dosyayı açamadı.')); }, m=film?el('video',{controls:'',playsinline:'',preload:'auto',title:title,'aria-label':title}):el('img',{alt:title}); m.addEventListener('error',bad); m.src=f.url; if(film) keep(m); box.textContent=''; box.appendChild(m); box.setAttribute('data-bm-state','ready');
+    var bad=function(){ fail(new Error('Tarayıcı bu dosyayı açamadı.')); }, m=film?el('video',{controls:'',playsinline:'',preload:'auto',title:title,'aria-label':title}):el('img',{alt:title}); m.addEventListener('error',bad); m.src=f.url; if(film) keep(m); box.textContent=''; box.appendChild(m); box.setAttribute('data-bm-state','ready'); if(film) bmPlay(m,id);
   },fail);
   function fail(e){ if(ft) ft.off=1; goOn=null; if(film) bmHold(id,function(){ return box; },hand); /* the reason stays through a redraw as well */ if(live){ var d=live; live=null; d.pause(); d.removeAttribute('src'); } what=film?'Video':'Görsel'; var again=el('button',{class:'btn sm',type:'button',text:'Yeniden dene'}), other=el('button',{class:'btn sm',type:'button',text:'Drive oynatıcısını dene'}); again.onclick=function(){ delete BM_LIVE[id]; bmFill(box,id,title,drive); }; other.onclick=function(){ delete BM_LIVE[id]; box.removeAttribute('data-bm'); drive(); };
     box.textContent=''; box.setAttribute('data-bm-state','failed'); box.appendChild(el('div',{class:'bm-fail',role:'alert'},[el('p',{text:what+' açılmadı: '+(navigator.onLine===false?'cihaz çevrimdışı.':String((e&&e.message)||e))}),el('div',{class:'inline'},[again,drive?other:null])])); }
@@ -6133,9 +6139,9 @@ function bmPicLater(box,see,id){ BM_PICS=BM_PICS.then(function(){ return new Pro
 /** Samples to look at (Settings studio_samples): no decision stands here and none can be given. Pictures and covers come by themselves, a film is shown at a press (bmSee has its file ready or on the way); a sample without its copy says so. */
 function bmSamples(root,L){ var boxes=[], pics=[];
   root.appendChild(el('p',{class:'sm',text:'Yalnız izlemek için. Buradaki hiçbir şey onay, üretim ya da yayın başlatmaz.'}));
-  root.appendChild(el('div',{class:'bt-list'},L.map(function(x){ var k=bmHas(x.id), box=el('div',{class:'bm-see'}), see=function(){ BM_OPEN[x.id]=1; bmFill(box,x.id,x.title); };
+  root.appendChild(el('div',{class:'bt-list'},L.map(function(x){ var k=bmHas(x.id), box=el('div',{class:'bm-see'}), see=function(){ BM_OPEN[x.id]=1; bmFill(box,x.id,x.title); }, press=function(){ bmWish(x.id); see(); };
     if(k==='i'&&!bmReady(x.id)){ box.appendChild(el('div',{class:'m thumbnote',role:'status',text:'Görsel yükleniyor…'})); pics.push([x,box,see]); }
-    else if(k==='i'||BM_OPEN[x.id]) see(); else { box.appendChild(k?el('button',{type:'button',class:'btn',onclick:see,text:'Filmi aç'}):el('div',{class:'sm',role:'status',text:'Dosya PCC’ye henüz yüklenmedi.'})); if(k==='v') boxes.push([x,box]); }
+    else if(k==='i'||BM_OPEN[x.id]) see(); else { box.appendChild(k?el('button',{type:'button',class:'btn',onclick:press,text:'Filmi aç'}):el('div',{class:'sm',role:'status',text:'Dosya PCC’ye henüz yüklenmedi.'})); if(k==='v') boxes.push([x,box]); }
     return el('section',{class:'afc','data-sample':x.id},[el('div',{class:'afhd'},[el('div',{class:'g'},[el('h3',{text:x.title}),x.kind?el('div',{class:'sm',text:x.kind}):null]),tg('Yalnız izleme')]),x.note?el('p',{class:'sm',text:x.note}):null,box]); })));
   var covers=bmSee(L);
   boxes.forEach(function(b){ var x=b[0], box=b[1]; if(covers[x.id]) covers[x.id].then(function(f){ if(box.isConnected&&!box.hasAttribute('data-bm')&&!box.querySelector('.bm-cov')) box.insertBefore(el('img',{class:'bm-cov',alt:x.title+' kapağı',src:f.url}),box.firstChild); },function(){}); });
@@ -10161,10 +10167,35 @@ function cdEdit(d){ var host=el('div',{class:'af pm-dr'}); openDrawer2('Belge bi
   host.appendChild(el('details',{class:'afold',open:'open','data-cd-older':String(O.length)},[el('summary',{text:'Önceki sürümler ('+O.length+')'})].concat(O.map(function(x){ var o=el('button',{type:'button',class:'btn sm'},['Aç']), b=el('button',{type:'button',class:'btn sm'},['Sil']); o.addEventListener('click',function(){ pgOpen(x.file,o,d.name,0,x.pages); });
     b.addEventListener('click',function(){ pmSure(b,'Silmek için yeniden bas',function(){ callSure('api_careerDocDelete',x.id).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Sürüm silinemedi.'); ppForget(); row.remove(); toast('Sürüm '+x.version+' silindi.'); cdLoad(); }).catch(function(e){ b.disabled=false; if(e.message!=='AUTH') toast(e.message,'err'); }); }); });
     var row=el('div',{class:'pm-acts','data-cd-old':x.id},[el('span',{text:'Sürüm '+x.version+(x.expiry==='DATE'?' · bitiş '+finDate(x.expires):'')}),o,b]); return row; })))); }
+/** Both screens over the stored papers: says that the reading failed or still runs. true = nothing to draw yet. */
+function cdWaiting(root,C){ var r=C.data;
+  if(C.err) root.appendChild(el('section',{class:'afc err-box',role:'alert'},[el('p',{text:C.err+(r?' Önceki liste gösteriliyor.':'')}),el('button',{type:'button',class:'btn',onclick:function(){ cdLoad(); render(); }},['Tekrar dene'])]));
+  if(!r&&!C.err) root.appendChild(el('section',{class:'afc'},[el('p',{class:'sm',role:'status',text:'Belgeler yükleniyor…'}),el('i',{class:'sk',style:'width:60%'})]));
+  return !r; }
+/** Profile and certificates, the same facts and words for both looks: the papers answer the certificate rows, the approved career profile the rest. Nothing unknown is filled in. */
+function cdProfFacts(r){ var R=cdRows(r.docs), redo=cdRedo(r.docs), sea=cdProfile(r.docs);
+  return {rows:R,say:R.map(cdRowSay),ok:R.filter(function(x){ return x.ok; }).length,profile:r.profile||null,
+    redo:redo.length?redo.length+' belgede okunamayan alan var; türü belli olmayan belge bu satırlara sayılmaz.':'',
+    sea:sea.days?'Belgelerinden kontrol ettiğin deniz süresi: '+sea.days+' gün.':''}; }
+/** A row of the profile opens its paper; a missing one opens the papers. */
+function cdProfOpen(x){ if(!x) cwsGo('docs'); else if(x.doc) cdCertEdit(x,x.doc); else cdEdit(x); }
+/** The profile in the classic look. The Holo look draws the same facts in 53. */
+function cdProfView(v,d){
+  var C=state.cd=state.cd||{}, root=el('div',{class:'af afcareer cws',id:'careerprofile'}); root.appendChild(afTabs(d,'profile')); v.appendChild(root); if(!C.loaded&&!C.busy) cdLoad();
+  var box=el('div',{'data-profile':'1','data-cd-wait':'1'}); root.appendChild(box); if(cdWaiting(box,C)) return;
+  var P=cdProfFacts(C.data), card=function(title,kids){ return el('section',{class:'afc',style:'margin-bottom:12px'},[el('h3',{text:title})].concat(kids)); }, note=function(t){ return el('p',{class:'sm',text:t}); };
+  var pairs=function(L){ return el('dl',{class:'evk'},L.map(function(k){ return el('div',null,[el('dt',{text:k[0]}),el('dd',{text:k[1]||'Kayıt yok'})]); })); };
+  box.appendChild(card('Sertifikalar',[note(P.ok+' / '+P.rows.length+' kontrol edildi ve geçerli'),el('div',{class:'afstack'},P.rows.map(function(c,i){ var say=P.say[i];
+    return el('button',{type:'button',class:'afr','data-cd-need':c.key,'data-state':c.x?c.ok?'ok':'ask':'none',onclick:function(){ cdProfOpen(c.x); }},[el('span',{class:'g'},[el('b',{text:c.label}),el('span',{class:'sm',text:say.sub})]),tg(say.tag,say.tone)]); }))]));
+  if(P.redo) box.appendChild(el('section',{class:'afc',style:'margin-bottom:12px'},[note(P.redo),el('button',{type:'button',class:'btn sm','data-cd-redo-go':'1',onclick:function(){ cwsGo('docs'); }},['Belgelerde yeniden oku'])]));
+  var q=P.profile; box.appendChild(card('Kariyer profili',q?[pairs(q.rows),note(q.source)]:[note('Profil sunucudan gelmedi.')]));
+  if(q&&q.history.length) box.appendChild(card('Deniz hizmeti (onaylı CV)',[pairs(q.history),P.sea?note(P.sea):null]));
+}
+function cdClassic(){ return !(typeof hoOn==='function'&&hoOn()); }
+
 function cdView(v,d){
   var C=state.cd=state.cd||{}, u=ui.cd=ui.cd||{q:'',lv:'',ty:''}, root=el('div',{class:'af afcareer cws',id:'careerdocs'}); root.appendChild(afTabs(d,'docs')); v.appendChild(root); if(!C.loaded&&!C.busy) cdLoad(); var r=C.data;
-  if(C.err) root.appendChild(el('section',{class:'afc err-box',role:'alert'},[el('p',{text:C.err+(r?' Önceki liste gösteriliyor.':'')}),el('button',{type:'button',class:'btn',onclick:function(){ cdLoad(); render(); }},['Tekrar dene'])]));
-  if(!r){ if(!C.err) root.appendChild(el('section',{class:'afc'},[el('p',{class:'sm',role:'status',text:'Belgeler yükleniyor…'}),el('i',{class:'sk',style:'width:60%'})])); return; }
+  if(cdWaiting(root,C)) return;
   var D=cdSort(cdAll(r.docs)), n={}, Pf=cdProfile(r.docs); D.forEach(function(x){ n[x.level]=(n[x.level]||0)+1; }); var set=function(k,val){ return function(){ u[k]=u[k]===val?'':val; render(); }; };
   root.appendChild(el('section',{class:'pm-cnt','data-pm':'say','aria-label':'Belge durumları'},CD_ORD.filter(function(k){ return n[k]||k==='OK'; }).map(function(k){ return el('button',{type:'button',class:'afc pm-c '+CD_L[k][1]+(u.lv===k?' on':''),'data-cdl':k,'aria-pressed':u.lv===k?'true':'false',onclick:set('lv',k)},[el('span',{class:'num',text:String(n[k]||0)}),el('span',{text:CD_L[k][0]})]); })));
   if(typeof pgLeft==='function'){ var lf=pgLeft(); if(lf) root.appendChild(lf); }
@@ -10182,9 +10213,12 @@ function cdView(v,d){
   root.appendChild(el('p',{class:'sm',text:'Durum sınırları: 90 gün ve üstü geçerli, 30–89 yenileme yaklaşıyor, 1–29 kritik, 0 ve altı geçersiz. Dosyalar yalnız senin oturumunla açılır.'}));
 }
 if(typeof vCareer==='function'){ var vCareerDocs=vCareer;
-vCareer=function(v,d){ if(ui.aft==='docs'){ soft('belgeler',function(){ cdView(v,d); },function(){ v.appendChild(softBox('Belgeler çizilemedi; kayıtların etkilenmedi.')()); }); return; } return vCareerDocs(v,d); }; }
+vCareer=function(v,d){ if(ui.aft==='docs'){ soft('belgeler',function(){ cdView(v,d); },function(){ v.appendChild(softBox('Belgeler çizilemedi; kayıtların etkilenmedi.')()); }); return; }
+  if(ui.aft==='profile'){ if(cdClassic()){ soft('profil',function(){ cdProfView(v,d); },function(){ v.appendChild(softBox('Profil çizilemedi; kayıtların etkilenmedi.')()); }); return; } ui.aft='overview'; } /* the Holo look keeps its profile inside its own screen */
+  return vCareerDocs(v,d); }; }
+if(typeof CWS_SEC!=='undefined') CWS_SEC.profile='profile'; /* its own place in the classic look, so no other tab or menu entry reads as open */
 if(typeof cwsGo==='function'){ var cwsGoDocs=cwsGo;
-cwsGo=function(sec,sub){ if(sec!=='docs') return cwsGoDocs(sec,sub); ui.cwsLegacy=false; ui.hold=false; ui.af={tab:'docs',id:''}; ui.aft='docs'; AFN=true; go(CAREER_V); AFN=false; window.scrollTo(0,0); }; }
+cwsGo=function(sec,sub){ if(sec!=='docs'&&sec!=='profile') return cwsGoDocs(sec,sub); ui.cwsLegacy=false; ui.hold=false; ui.af={tab:sec,id:''}; ui.aft=sec; AFN=true; go(CAREER_V); AFN=false; window.scrollTo(0,0); }; }
 PCCM.ok('48a-career-docs');
 </script>
 <script data-mod="48b-career-groups">
@@ -10852,14 +10886,14 @@ function hoDocPanel(){
 /** Profile and certificates: the papers answer the certificate rows, the approved career profile the rest. Nothing is typed twice and nothing unknown is filled in. */
 function hoProfile(){
   var r=hoDocs(); if(!r) return el('div',{'data-profile':'1'},[hoPn('Sertifikalar',hoDocWait(),{key:'sertifika'})]);
-  var R=cdRows(r.docs), n=R.length, w=360/n, P=r.profile||null, ok=R.filter(function(x){ return x.ok; }).length, say=R.map(cdRowSay), redo=cdRedo(r.docs), sea=cdProfile(r.docs);
+  var F=cdProfFacts(r), R=F.rows, n=R.length, w=360/n, P=F.profile, ok=F.ok, say=F.say;
   var st=hoStage('profil',hoC(285,'stroke-dasharray="2 9"')+hoTicks(262,60)+R.map(function(c,i){ return hoA(214,i*w+3,(i+1)*w-3,c.x?HO_SV[say[i].tone]||HO_SV.mute:'var(--ln2)',20,c.x?'':'stroke-dasharray="4 7"'); }).join('')+hoC(176),[],[el('div',{'class':'h-big',text:ok+' / '+n}),el('p',{'class':'h-mu',text:'kontrol edildi, geçerli'})],'Sertifikalar: '+ok+' / '+n+' kontrol edildi ve geçerli');
-  var list=el('div',{'class':'h-lst'},R.map(function(c,i){ var x=c.x; return el('button',{type:'button','class':'afr','data-cd-need':c.key,'data-state':x?c.ok?'ok':'ask':'none',onclick:function(){ if(!x) cwsGo('docs'); else if(x.doc) cdCertEdit(x,x.doc); else cdEdit(x); if(!x) HO.sel.prof=0; }},[ic('ship'),el('span',{'class':'g'},[el('b',{text:c.label}),el('small',{'class':'h-mu',text:say[i].sub})]),hoTag(say[i].tag,say[i].tone)]); }));
+  var list=el('div',{'class':'h-lst'},R.map(function(c,i){ var x=c.x; return el('button',{type:'button','class':'afr','data-cd-need':c.key,'data-state':x?c.ok?'ok':'ask':'none',onclick:function(){ if(!x) HO.sel.prof=0; cdProfOpen(x); }},[ic('ship'),el('span',{'class':'g'},[el('b',{text:c.label}),el('small',{'class':'h-mu',text:say[i].sub})]),hoTag(say[i].tag,say[i].tone)]); }));
   var rows=function(L){ return el('dl',{'class':'evk'},L.map(function(k){ return el('div',null,[el('dt',{text:k[0]}),el('dd',{text:k[1]||'Kayıt yok'})]); })); };
   return el('div',{'data-profile':'1','data-cd-wait':'1'},[hoGrid('ls',st,null,[list,
-    redo.length?el('div',null,[hoNote(redo.length+' belgede okunamayan alan var; türü belli olmayan belge bu satırlara sayılmaz.','warn'),el('button',{type:'button',class:'btn sm','data-cd-redo-go':'1',onclick:function(){ HO.sel.prof=0; cwsGo('docs'); }},['Belgelerde yeniden oku'])]):null,
+    F.redo?el('div',null,[hoNote(F.redo,'warn'),el('button',{type:'button',class:'btn sm','data-cd-redo-go':'1',onclick:function(){ HO.sel.prof=0; cwsGo('docs'); }},['Belgelerde yeniden oku'])]):null,
     hoPn('Kariyer profili',P?[rows(P.rows),hoNote(P.source)]:[el('p',{'class':'h-mu',text:'Profil sunucudan gelmedi.'})],{key:'profil'}),
-    P&&P.history.length?hoPn('Deniz hizmeti (onaylı CV)',[rows(P.history)].concat(sea.days?[hoNote('Belgelerinden kontrol ettiğin deniz süresi: '+sea.days+' gün.')]:[]),{key:'hizmet'}):null])]);
+    P&&P.history.length?hoPn('Deniz hizmeti (onaylı CV)',[rows(P.history)].concat(F.sea?[hoNote(F.sea)]:[]),{key:'hizmet'}):null])]);
 }
 /* the inbox: order of fit, the radar, the opened listing */
 function hoInbox(v,box){

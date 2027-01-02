@@ -1494,7 +1494,9 @@ html body .hx .prio2 .afr{display:grid;grid-template-columns:auto minmax(0,1fr) 
 /* Home: what needs a decision stands first, the clock of the day and the weather after it */
 html[data-ui="holo"] .h-hud:not(.keep):has([data-hp=simdi])>.mid1{order:0}.h-hud:has([data-hp=simdi]) .h-st{width:min(calc(100% - 40px),330px)}
 }
-@media(max-width:345px){html[data-ui="holo"] .top{gap:4px;padding-left:8px;padding-right:8px;padding-bottom:8px}#moresheet .mi{font-size:14px;gap:8px;padding:8px}}
+/* a full header (counted bell and alerts, JARVIS, search) left the title 3 px: on a phone the title has a line of its own under the buttons */
+@media(max-width:480px){html[data-ui] .top{flex-wrap:wrap;gap:0 5px}html[data-ui] .top .htx{order:99;flex:1 1 100%;place-items:center start}html[data-ui] .top .menu{width:44px;padding:0;flex:none;margin-right:auto}html[data-ui] .top .btn{padding-left:9px;padding-right:9px}}
+@media(max-width:345px){html[data-ui="holo"] .top{gap:0 4px;padding-left:8px;padding-right:8px;padding-bottom:8px}#moresheet .mi{font-size:14px;gap:8px;padding:8px}}
 /* PHONE-CSS-END */
 </style>
 </head>
@@ -1542,7 +1544,7 @@ html[data-ui="holo"] .h-hud:not(.keep):has([data-hp=simdi])>.mid1{order:0}.h-hud
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V237'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V238'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */

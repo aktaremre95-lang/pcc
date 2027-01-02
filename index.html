@@ -1497,12 +1497,12 @@ html[data-ui="holo"]:is(html,#_#_) .cwbr .btn.sm{min-height:44px}@media(max-widt
 </form>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","21c-bds-media","21d-bds-works","21e-bds-film-time","22-startup","23-outreach","23a-outreach-desk","23b-outreach-reply","23c-outreach-decide","23d-reply-text","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","28a-flight-req","28b-career-offer","29-bds-performance","29a-bds-insights","29b-bds-growth","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","34a-paper","34b-statement","34c-certs","34d-pages","34e-groups","35-pi-finance","35a-spend","36-pi-home","37-router","38-store","38a-local","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","48a-career-docs","48b-career-groups","49-home-simple","50-career-review","51-holo-kit","52-holo-shell","53-holo-stages","54-holo-studio","55-holo-rest","56-personal-holo","57-jarvis-core","57a-jarvis","57b-jarvis-panel","57c-jarvis-chat","57d-jarvis-center","57e-jarvis-local","57f-jarvis-models","57g-jarvis-dispatch","58-weather","59-ready","59a-request-time","60-system-info","61-portal-chrome","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
+<script>window.PCCM={all:["00-core","01-shared","01a-common","02-home-base","03-career-base","04-system-base","05-ui","06-career-list","07-news-finance","08-bds-base","09-home-brief","10-ux","11-career-buckets","12-news-finance-2","13-bds-studio","14-shell-nvp","15-career-nvp","16-bds-packages","17-home-nvp","18-pwa","18a-mail-kit","18b-send-log","19-career-action","20-shell-action","21-bds-phase2","21a-bds-credit","21b-bds-flow","21c-bds-media","21d-bds-works","21e-bds-film-time","22-startup","23-outreach","23a-outreach-desk","23b-outreach-reply","23c-outreach-decide","23d-reply-text","24-news-cards","25-finance-groups","26-device","27-flights","27a-projects","28-career-inbox","28a-flight-req","28b-career-offer","29-bds-performance","29a-bds-insights","29b-bds-growth","30-pi","31-pi-career","32-pi-bds","33-pi-alerts","34-pi-news","34a-paper","34b-statement","34c-certs","34d-pages","34e-groups","35-pi-finance","35a-spend","36-pi-home","37-router","38-store","38a-local","39-career-mailbox","40-universe","41-mobile","42-reauth","43-notify","44-toasts","45-career-send-preview","46-orbit-home","47-prefs","48-career-workspace","48a-career-docs","48b-career-groups","49-home-simple","50-career-review","51-holo-kit","52-holo-shell","53-holo-stages","54-holo-studio","55-holo-rest","56-personal-holo","57-jarvis-core","57a-jarvis","57b-jarvis-panel","57c-jarvis-chat","57d-jarvis-center","57e-jarvis-local","57f-jarvis-models","57g-jarvis-dispatch","58-weather","59-ready","59a-request-time","60-system-info","61-portal-chrome","61a-portal-fill","99-boot"],done:{},errs:[],ok:function(n){this.done[n]=1;},failed:function(){var d=this.done;return this.all.filter(function(n){return !d[n]&&n!=='99-boot';});}};window.addEventListener('error',function(e){if(PCCM.errs.length<20)PCCM.errs.push(String(e&&e.message||'').slice(0,160));});</script>
 <script data-mod="00-core">
 'use strict';
 var POLARIS="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='43' fill='none' stroke='#365D8D' stroke-width='1.5'/><circle cx='60' cy='60' r='36' fill='none' stroke='#365D8D' stroke-dasharray='1 5' stroke-width='3'/><path d='M60 16L72 48L104 60L72 72L60 104L48 72L16 60L48 48Z' fill='#172C49' stroke='#77AEFF' stroke-width='1.5'/><path d='M60 20L72 72L60 60L48 48Z' fill='#9FCBFF'/><path d='M60 100L48 48L60 60L72 72Z' fill='#365D8D'/><circle cx='60' cy='60' r='4' fill='#EDF3FF'/></svg>";
 var CLIENT_VERSION = '0.13.5';
-var PAGE_RELEASE = 'V235'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
+var PAGE_RELEASE = 'V236'; /* the release this page belongs to: raised with every page release, scripts/release-pages.sh refuses another number. A saved old page therefore names itself. */
 var AGENTS = ['ChatGPT','Claude'];
 var EXPIRED = 'Oturumun süresi doldu. Google ile yeniden giriş yap.'; /* an ended session keeps the saved lists; the sentences in RC_WIPE delete them */
 /** Status words of the command and action rows, for the screen only: the records keep the English word. */
@@ -5191,7 +5191,7 @@ function afNeedLine(list){
   return el('section',{class:'afc','data-need-brief':'1','aria-label':'Karar gerekli'},[el('h3',{text:'Karar gerekli · '+list.length})].concat(list.slice(0,6).map(function(a){ return el('div',{class:'sm','data-need-row':a.id,style:'margin-top:4px',text:afWhich(a)+' — '+String((afNeed(a)||{}).why||'').split(/[.;]/)[0].slice(0,90)}); }),[el('div',{class:'afb'},[el('button',{type:'button',class:'btn sm','data-need-all':'1',onclick:function(){ cwsGo('apps','need'); }},['Kararları aç'])])]));
 }
 /* a portal record: the page, the prepared text, and the owner's own statement that it is done */
-function afPortalActs(a){ var k=afPeek(a), t=a.portalTask||{}; return el('div',{class:'afb'},[afRouteLink(a),k[0],el('button',{type:'button',class:'btn','data-portal-done':'1',onclick:function(){ this.disabled=true; afDecide(a,'PORTAL_DONE',''); }},['Portalda başvurdum']),t.source==='OWNER'?el('button',{type:'button',class:'btn','data-portal-back':'1',onclick:function(){ this.disabled=true; afDecide(a,'PORTAL_BACK',''); }},['Portal kuyruğundan çıkar']):null,k[1]]); }
+function afPortalActs(a){ var k=afPeek(a), t=a.portalTask||{}; return el('div',{class:'afb'},[typeof pflButton==='function'?pflButton(a):null,afRouteLink(a),k[0],el('button',{type:'button',class:'btn','data-portal-done':'1',onclick:function(){ this.disabled=true; afDecide(a,'PORTAL_DONE',''); }},['Portalda başvurdum']),t.source==='OWNER'?el('button',{type:'button',class:'btn','data-portal-back':'1',onclick:function(){ this.disabled=true; afDecide(a,'PORTAL_BACK',''); }},['Portal kuyruğundan çıkar']):null,k[1]]); }
 /* what stands between the record and a ready draft, in one line; nothing when all is well */
 function afFlowNote(a){ var f=afFlow(a.id), T={DRAFTING:'Gmail taslağı oluşturuluyor',BLOCKED:'Gmail taslağı oluşturulamadı',UNKNOWN:'Gönderim sonucu belirsiz'}; if(!f||!T[f.s]) return null; return el('div',{class:'evx',role:f.s==='DRAFTING'?'status':'alert','data-flow':f.s},[el('b',{text:T[f.s]}),f.why?el('div',{class:'sm',text:f.why}):null]); }
 /* open items are re-read every 25 s (one read per record at a time); when one finishes the page data is refreshed once so the card returns with its new revision */
@@ -6031,7 +6031,7 @@ function bmLoad(id,v,tell,from){
     return get['lone'+i]||g; };
   var next=function(){ for(var k=0;k<n;k++){ var i=(S.at+k)%n; if(!get[i]) return i; } return -1; }, lane=function(){ var i=next(); return i<0?null:take(i,BM_GIVE).then(lane); };
   var whole=function(blob,m,kept){ if(blob.size!==m.bytes) throw new Error('Dosya eksik geldi.');
-    return blob.arrayBuffer().then(function(b){ return crypto.subtle.digest('SHA-256',b); }).then(function(h){ if(bmHex(h)!==m.sha256) throw new Error('Dosya kayıttaki özetle uyuşmuyor.'); S.blob=blob; S.url=URL.createObjectURL(blob); S.bytes=blob.size; S.kind=/^video/.test(m.mime)?'video':'image'; get=[]; BM_ORDER=BM_ORDER.filter(function(k){ return k!==key; }).concat(key); bmTrim(); if(!kept) bmKeep(key,blob,m); return {url:S.url,mime:m.mime}; }); };
+    return (m.sealed?Promise.resolve(m.sha256):blob.arrayBuffer().then(function(b){ return crypto.subtle.digest('SHA-256',b); }).then(bmHex)).then(function(h){ if(h!==m.sha256) throw new Error('Dosya kayıttaki özetle uyuşmuyor.'); S.blob=blob; S.url=URL.createObjectURL(blob); S.bytes=blob.size; S.kind=/^video/.test(m.mime)?'video':'image'; get=[]; BM_ORDER=BM_ORDER.filter(function(k){ return k!==key; }).concat(key); bmTrim(); if(!kept||m.plain) bmKeep(key,blob,m); return {url:S.url,mime:m.mime}; }); };
   var headOk, headNo; S.ready=new Promise(function(a,b){ headOk=a; headNo=b; }); S.ready['catch'](function(){});
   var net=function(){ return S.part(0).then(function(x){ S.raw=x.length; get.length=Math.min(get.length,n); headOk(meta); return Promise.all([lane(),lane(),lane()]); }).then(function(){ return Promise.all(get); }).then(function(L){ return whole(new Blob(L,{type:meta.mime}),meta); }); };
   /* a file from the fast path that does not fit PCC's hash is thrown away and read from the script, once */
@@ -6041,13 +6041,22 @@ function bmLoad(id,v,tell,from){
   S.p['catch'](function(e){ headNo(e); delete BM_CACHE[key]; BM_ORDER=BM_ORDER.filter(function(k){ return k!==key; }); }); BM_CACHE[key]=S; BM_ORDER.push(key); return S.p;
 }
 /* ---- The checked files stay on this device too (IndexedDB 'pcc-media'), so that a film looked at yesterday or prepared in the background opens at once. Same rules as the kept records (38-store.js):
-   bound to the signed-in account, wiped with sign-out, another account or a removed device, at most 14 days; each copy is checked against its hash every time it is used. At most BM_DISK bytes, the oldest go first. ---- */
+   bound to the signed-in account, wiped with sign-out, another account or a removed device, at most 14 days; each copy is proven every time it is used (a locked one by its seal, a plain one by its hash). At most BM_DISK bytes, the oldest go first.
+   Locked with the key of the private papers (38a-local.js, AES-GCM, cannot be exported, goes with the account); without that key nothing new is kept, never in plain form.
+   A plain copy of an earlier release still opens, and the use itself puts the locked one in its place: one file at a time, in one write, so a write that fails leaves the old copy. No sweep over the store.
+   k begins with 'x|' so that an earlier page (a rollback) finds no copy of its account and reads the film again, instead of taking locked bytes for a film. ---- */
 var BM_DISK=209715200;
 function bmDb(){ if(bmDb.p) return bmDb.p; bmDb.p=new Promise(function(res,rej){ if(!window.indexedDB) return rej(new Error('no idb')); var q=indexedDB.open('pcc-media',1); q.onupgradeneeded=function(){ q.result.createObjectStore('f'); q.result.createObjectStore('i'); }; q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ rej(q.error); }; }); bmDb.p['catch'](function(){ bmDb.p=null; }); return bmDb.p; }
 function bmTx(mode,fn){ return bmDb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction(['f','i'],mode), r=fn(t.objectStore('f'),t.objectStore('i')); t.oncomplete=function(){ res(r&&r.result); }; t.onerror=t.onabort=function(){ rej(t.error); }; }); }); }
-function bmKept(key){ var ses=state.session; return Promise.race([rcKey(ses).then(function(k){ return bmTx('readonly',function(f){ return f.get(key); }).then(function(x){ return x&&x.k===k&&Date.now()-x.at<14*864e5&&state.session===ses?x:null; }); }),new Promise(function(x){ setTimeout(function(){ x(null); },1500); })])['catch'](function(){ return null; }); }
-function bmKeep(key,blob,m){ var ses=state.session; if(!ses||blob.size>BM_DISK/4) return; rcKey(ses).then(function(k){ if(state.session!==ses) return; var now=Date.now();
-  return bmTx('readwrite',function(f,i){ f.put({k:k,at:now,blob:blob,bytes:blob.size,sha256:m.sha256,mime:m.mime},key); i.put({at:now,bytes:blob.size},key); var L=[], c=i.openCursor(); c.onsuccess=function(){ var x=c.result; if(x){ L.push({k:x.key,at:x.value.at,b:x.value.bytes}); x['continue'](); return; } var sum=0; L.sort(function(a,b){ return b.at-a.at; }).forEach(function(o){ sum+=o.b; if(sum>BM_DISK||now-o.at>14*864e5){ f['delete'](o.k); i['delete'](o.k); } }); }; }); })['catch'](function(){ /* no room on this device: the memory copy serves */ }); }
+function bmLockKey(){ return Promise.resolve().then(function(){ return lkKey(); }); } /* that module may be damaged: then it fails here, inside the promise (H-136) */
+/** Account, file, hash, size and type are sealed with the bytes: opening a copy proves every byte and its hash (checked before it was sealed), so the hash is not computed a second time. */
+function bmAad(k,key,m,n){ return new TextEncoder().encode([k,'bm',key,m.sha256,n,m.mime].join('|')); }
+/** The copy of this device, opened, or null. Only the look into the store has a time limit: a large film may take longer to open on a busy machine, and offline there is no other road. */
+function bmKept(key){ var ses=state.session, young=function(x){ return x&&Date.now()-x.at<14*864e5&&state.session===ses; };
+  return Promise.race([rcKey(ses).then(function(k){ return bmTx('readonly',function(f){ return f.get(key); }).then(function(x){ if(!young(x)) return null; return x.k===k?{k:k,x:x}:x.k==='x|'+k?bmLockKey().then(function(lock){ return {k:k,x:x,lock:lock}; }):null; }); }),new Promise(function(r){ setTimeout(function(){ r(null); },1500); })]).then(function(o){ if(!o) return null; var x=o.x; if(x.k===o.k) return {blob:x.blob,bytes:x.bytes,sha256:x.sha256,mime:x.mime,at:x.at,plain:1};
+    return x.blob.arrayBuffer().then(function(c){ return crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv,additionalData:bmAad(o.k,key,x,x.bytes)},o.lock,c); }).then(function(b){ return young(x)?{blob:new Blob([b],{type:x.mime}),bytes:x.bytes,sha256:x.sha256,mime:x.mime,at:x.at,sealed:1}:null; }); })['catch'](function(){ return null; }); }
+function bmKeep(key,blob,m){ var ses=state.session; if(!ses||blob.size>BM_DISK/4) return; var iv=crypto.getRandomValues(new Uint8Array(12)), K, lock; Promise.all([rcKey(ses),bmLockKey(),blob.arrayBuffer()]).then(function(L){ K=L[0]; lock=L[1]; return crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:bmAad(K,key,m,blob.size)},lock,L[2]); }).then(function(c){ return bmLockKey().then(function(now){ return now===lock?c:null; }); }).then(function(sealed){ if(!sealed||state.session!==ses) return; /* signed out or another key meanwhile: nothing is written */ var now=Date.now(), at=m.plain?m.at:now;
+  return bmTx('readwrite',function(f,i){ f.put({k:'x|'+K,at:at,iv:iv,blob:new Blob([sealed]),bytes:blob.size,sha256:m.sha256,mime:m.mime},key); i.put({at:at,bytes:blob.size},key); var L=[], c=i.openCursor(); c.onsuccess=function(){ var x=c.result; if(x){ L.push({k:x.key,at:x.value.at,b:x.value.bytes}); x['continue'](); return; } var sum=0; L.sort(function(a,b){ return b.at-a.at; }).forEach(function(o){ sum+=o.b; if(sum>BM_DISK||now-o.at>14*864e5){ f['delete'](o.k); i['delete'](o.k); } }); }; }); })['catch'](function(){ /* no room on this device: the memory copy serves */ }); }
 function bmWipe(){ if(typeof ftWipe==='function') ftWipe(); return bmTx('readwrite',function(f,i){ f.clear(); i.clear(); })['catch'](function(){}); }
 /* ---- A film plays before all of it is here: the player asks for pieces at bm/<file id>, an address that exists only between this page and its own service worker (sw.js); the page answers with the part. Nothing of it is stored by the worker.
    The hash can only be checked at the end: until then the card says that the check is still running, and a file that fails it is taken off the screen. ---- */
@@ -8512,7 +8521,7 @@ var CQ=[
  ['DPIND','DP','DP temel kursu (Induction)',[],/\bDP (INDUCTION|BASIC)|DYNAMIC POSITIONING (INDUCTION|BASIC)/], ['DPSIM','DP','DP simülatör kursu',[],/\bDP (SIMULATOR|ADVANCED)|DYNAMIC POSITIONING (SIMULATOR|ADVANCED)/],
  ['DP','DP','DP operatör sertifikası',[],/DYNAMIC POSITIONING|\bDPO?\b.{0,18}(OPERATOR|UNLIMITED|LIMITED|CERTIFICATE)|DINAMIK KONUMLAN/],
  ['CAEBS','BOSIET','CA-EBS',[],/^(?!.*(BOSIET|FOET|HUET)).*CA-? ?EBS/], ['BOSIET','BOSIET','BOSIET',[],/\bBOSIET\b|OFFSHORE SAFETY INDUCTION/], ['FOET','BOSIET','FOET',[],/\bFOET\b|FURTHER OFFSHORE/], ['HUET','BOSIET','HUET',[],/\bHUET\b|HELICOPTER UNDERWATER/],
- ['MEDICAL','MEDICAL','Sağlık belgesi',[],/\bENG ?-?1\b|MEDICAL (FITNESS|CERTIFICATE|EXAMINATION)|SAGLIK (RAPORU|SERTIFIKASI|YOKLAMA|BELGESI)|\bO[GE]UK\b/],
+ ['MEDICAL','MEDICAL','Sağlık belgesi',[],/\bENG ?-?1\b|MEDICAL (FITNESS|CERTIFICATE|EXAMINATION)|SAGLIK (RAPORU|SERTIFIKASI|YOKLAMA|BELGESI)|MEDICAL REPORT (FOR|OF) SEAFARERS?|SEAFARER.{0,3}S? MEDICAL REPORT|\bO[GE]UK\b/],
  ['ENDORSE','COC','CoC onayı (Endorsement)',[],/ENDORSEMENT/],
  ['COC','COC','CoC / yeterlik belgesi',['II/1','II/2','II/3','III/1','III/2'],/CERTIFICATE OF COMPETENCY|YETERLIK (BELGESI|SERTIFIKASI)|UZAKYOL|OFFICER IN CHARGE OF A NAV|MASTER MARINER/]];
 var CQ_COL=[['iss',/ISSUE|VERILIS|VERILDIG|DUZENLE|TERBIT|DATE OF COMPLETION/],['exp',/EXPIR|VALID|GECERL|BITIS|BERLAKU/],['from',/\bFROM\b|JOIN|SIGN(ED)?[ -]?ON|KATILIS|KATILMA|BASLA|EMBARK/],['to',/\bTO\b|LEFT|LEAV|SIGN(ED)?[ -]?OFF|AYRILIS|AYRILMA|DISEMBARK|DISCHARGE/],['code',/\bSTCW\b|\bREG(ULATION)?\b|\bKURAL\b/],['by',/AUTHORITY|ISSUED BY|VEREN|MAKAM|ISSUER/],['ship',/VESSEL|\bSHIP\b|GEMI ?(NIN )?ADI|\bGEMI\b/],['rank',/\bRANK\b|CAPACITY|\bGOREV|RUTBE|YETERLIGI/],['no',/\bNO\b|NUMBER|NUMARA|NOMOR/],['name',/CERTIFICATE|SERTIFIKA|BELGE|COURSE|QUALIFICATION|TRAINING|EGITIM/]];
@@ -9982,12 +9991,12 @@ PCCM.ok('48-career-workspace');
 /* ===== Kariyer > Belgeler: passport, certificates, medical, visas (backend/CareerDocs.gs, docs/CAREER-DOCUMENTS.md). =====
    The paper is read on this device (34a). A date that does not stand on the paper is never made up: "no expiry" only when the paper says so, else "could not be read". */
 var CD_T={CV:'CV / özgeçmiş',PASSPORT:'Pasaport',DP:'DP sertifikası',COC:'CoC / yeterlik',STCW:'STCW sertifikası',BOSIET:'BOSIET / FOET / CA-EBS',MEDICAL:'Sağlık / ENG1',SEAMAN:'Gemiadamı cüzdanı',VISA:'Vize',OTHER:'Diğer belge'};
-var CD_RE=[['SEAMAN',/SEAMAN.{0,3}S? (BOOK|DISCHARGE)|DISCHARGE BOOK|GEMIADAMI CUZDANI|BUKU PELAUT|SEAFARER.{0,3}S? IDENTITY/],['BOSIET',/BOSIET|\bFOET\b|CA-? ?EBS|\bHUET\b|\bOPITO\b|OFFSHORE SAFETY INDUCTION/],['DP',/DYNAMIC POSITIONING|\bDPO?\b.{0,18}(OPERATOR|UNLIMITED|LIMITED|CERTIFICATE)|\bDPO CERTIFICATE|NAUTICAL INSTITUTE/],['MEDICAL',/\bENG ?-?1\b|MEDICAL (FITNESS|CERTIFICATE|EXAMINATION)|FITNESS CERTIFICATE|\bOGUK\b|\bOEUK\b|SAGLIK (RAPORU|SERTIFIKASI|YOKLAMA|BELGESI)|GEMIADAMI SAGLIK|SURAT KETERANGAN SEHAT/],['COC',/CERTIFICATE OF COMPETENCY|YETERLIK (BELGESI|SERTIFIKASI)|CHIEF (MATE|OFFICER)|UZAKYOL|MASTER MARINER|CERTIFICATE OF ENDORSEMENT|OFFICER IN CHARGE/],['VISA',/\bVISA\b|\bVIZE\b|\bKITAS\b|\bITAS\b|SCHENGEN|RESIDENCE PERMIT/],['STCW',/\bSTCW\b|BASIC SAFETY|PROFICIENCY IN|ADVANCED FIRE|FIRE ?FIGHTING|SURVIVAL CRAFT|MEDICAL FIRST AID|MEDICAL CARE|\bGMDSS\b|\bECDIS\b|\bARPA\b|SECURITY (AWARENESS|DUTIES|OFFICER)|BRIDGE RESOURCE|LEADERSHIP AND/],['PASSPORT',/\bPASSPORT\b|\bPASAPORT\b|\bPASPOR\b/]];
-var CD_EXP=/DATE OF EXPIR\w*|EXPIR(?:Y|ATION) DATE|EXPIRE[SD]?(?: ON)?\b|\bEXPIRY\b|VALID (?:UNTIL|TO|TILL|THRU|THROUGH)|VALIDITY(?: DATE)?|GECERLILIK (?:BITIS )?(?:TARIHI|SURESI|SONU)|GECERLILIK|GECERLI(?:DIR)?\b|SON KULLANMA|BITIS TARIHI|BERLAKU (?:HINGGA|SAMPAI|S\/D)|MASA BERLAKU|HABIS BERLAKU/;
+var CD_RE=[['SEAMAN',/SEAMAN.{0,3}S? (BOOK|DISCHARGE)|DISCHARGE BOOK|GEMIADAMI CUZDANI|BUKU PELAUT|SEAFARER.{0,3}S? IDENTITY/],['BOSIET',/BOSIET|\bFOET\b|CA-? ?EBS|\bHUET\b|\bOPITO\b|OFFSHORE SAFETY INDUCTION/],['DP',/DYNAMIC POSITIONING|\bDPO?\b.{0,18}(OPERATOR|UNLIMITED|LIMITED|CERTIFICATE)|\bDPO CERTIFICATE|NAUTICAL INSTITUTE/],['MEDICAL',/\bENG ?-?1\b|MEDICAL (FITNESS|CERTIFICATE|EXAMINATION)|FITNESS CERTIFICATE|\bOGUK\b|\bOEUK\b|SAGLIK (RAPORU|SERTIFIKASI|YOKLAMA|BELGESI)|MEDICAL REPORT (FOR|OF) SEAFARERS?|SEAFARER.{0,3}S? MEDICAL REPORT|GEMIADAMI SAGLIK|SURAT KETERANGAN SEHAT/],['COC',/CERTIFICATE OF COMPETENCY|YETERLIK (BELGESI|SERTIFIKASI)|CHIEF (MATE|OFFICER)|UZAKYOL|MASTER MARINER|CERTIFICATE OF ENDORSEMENT|OFFICER IN CHARGE/],['VISA',/\bVISA\b|\bVIZE\b|\bKITAS\b|\bITAS\b|SCHENGEN|RESIDENCE PERMIT/],['STCW',/\bSTCW\b|BASIC SAFETY|PROFICIENCY IN|ADVANCED FIRE|FIRE ?FIGHTING|SURVIVAL CRAFT|MEDICAL FIRST AID|MEDICAL CARE|\bGMDSS\b|\bECDIS\b|\bARPA\b|SECURITY (AWARENESS|DUTIES|OFFICER)|BRIDGE RESOURCE|LEADERSHIP AND/],['PASSPORT',/\bPASSPORT\b|\bPASAPORT\b|\bPASPOR\b/]];
+var CD_EXP=/DATE OF EXPIR\w*|EXPIR(?:Y|ATION) DATE|EXPIRE[SD]?(?: ON)?\b|\bEXPIRY\b|VALID (?:UNTIL|TO|TILL|THRU|THROUGH)|VALIDITY(?: DATE)?|GECERLILIK (?:BITIS )?(?:TARIHI|SURESI|SONU)|GECERLILIK|GECERLI(?:DIR)?\b|SON KULLANMA|BITIS TARIHI|REVALIDATION DUE|REVALIDATE BY|NEXT REVALIDATION|BERLAKU (?:HINGGA|SAMPAI|S\/D)|MASA BERLAKU|HABIS BERLAKU/;
 var CD_ISS=/DATE OF ISSUE|ISSUE DATE|ISSUED ON|DATE ISSUED|DUZENLE\w* TARIHI|DUZENLENDIGI|VERILIS TARIHI|VERILDIGI TARIH|TANGGAL (?:TERBIT|PENERBITAN|PENGELUARAN|DIKELUARKAN)|COMPLETED ON|COMPLETION DATE|DATE OF (?:COMPLETION|EXAMINATION|COURSE|MEDICAL)|EXAMINATION DATE|COURSE DATE|MUAYENE TARIHI|VALID FROM/;
 var CD_NOEXP=/(NO|WITHOUT|NIL|WITH NO) EXPIR|(DOES|DO|SHALL|WILL) NOT EXPIRE|NON-? ?EXPIRING|SURESIZ(DIR)?|(VALIDITY|VALID (UNTIL|TO)|EXPIRY( DATE)?|DATE OF EXPIRY|GECERLILIK( SURESI| TARIHI)?|BERLAKU)[ :.-]{0,4}(UNLIMITED|INDEFINITE|PERMANENT|LIFETIME|LIFE|NONE|N\/A|SEUMUR HIDUP|SURESIZ)|VALID (INDEFINITELY|FOR LIFE)|SEUMUR HIDUP|TANPA BATAS/;
 var CD_NO=/(?:PASSPORT|PASAPORT|PASPOR|CERTIFICATE|CERT|DOCUMENT|BELGE|SERTIFIKA|BOOK|CUZDAN|LICEN[CS]E|REFERENCE|REGISTRATION|SERIAL|CARD|VISA|DPO?) ?(?:NO|NUMBER|NUMARASI|NR|REF)\b\.?|\b(?:NO|NOMOR|NUMBER|SICIL NO)\b[.:]/, CD_BY=/ISSUED BY|ISSUING (?:AUTHORITY|BODY|OFFICE)|DUZENLEYEN(?: (?:KURULUS|KURUM|MAKAM|MERKEZ)\w*)?|VEREN (?:MAKAM|KURULUS|KURUM)|AUTHORITY|DITERBITKAN OLEH|TRAINING (?:CENTRE|CENTER|PROVIDER)|APPROVED BY/;
-var CD_ORG=[[/NAUTICAL INSTITUTE/,'The Nautical Institute'],[/MARITIME (AND|&) COASTGUARD AGENCY/,'Maritime and Coastguard Agency'],[/\bOPITO\b/,'OPITO onaylı eğitim merkezi'],[/LIMAN BASKANLIGI/,'Liman Başkanlığı'],[/ULASTIRMA VE ALTYAPI BAKANLIGI/,'T.C. Ulaştırma ve Altyapı Bakanlığı'],[/DENIZCILIK GENEL MUDURLUGU/,'Denizcilik Genel Müdürlüğü'],[/DIRECTORATE GENERAL OF SEA TRANSPORTATION/,'Directorate General of Sea Transportation'],[/PANAMA MARITIME AUTHORITY/,'Panama Maritime Authority'],[/HUDUT VE SAHILLER/,'Türkiye Hudut ve Sahiller Sağlık']];
+var CD_ORG=[[/NAUTICAL INSTITUTE/,'The Nautical Institute'],[/MARITIME (AND|&) COASTGUARD AGENCY/,'Maritime and Coastguard Agency'],[/\bOPITO\b/,'OPITO onaylı eğitim merkezi'],[/INTERNATIONAL WELL CONTROL FORUM|\bIWCF\b/,'IWCF'],[/LIMAN BASKANLIGI/,'Liman Başkanlığı'],[/ULASTIRMA VE ALTYAPI BAKANLIGI/,'T.C. Ulaştırma ve Altyapı Bakanlığı'],[/DENIZCILIK GENEL MUDURLUGU/,'Denizcilik Genel Müdürlüğü'],[/DIRECTORATE GENERAL OF SEA TRANSPORTATION/,'Directorate General of Sea Transportation'],[/PANAMA MARITIME AUTHORITY/,'Panama Maritime Authority'],[/HUDUT VE SAHILLER/,'Türkiye Hudut ve Sahiller Sağlık']];
 /* a CV names every certificate its owner has, so it is told by its heading or by many kinds of paper beside a work history */
 var CD_CV=/CURRICULUM VITAE|\bOZGECMIS|^\s*(?:MY )?(?:CV|RESUME)\b|\bSEAFARER.{0,3}S? CV\b/m, CD_WORK=/SEA (?:SERVICE|EXPERIENCE|TIME)|(?:WORK|PROFESSIONAL|EMPLOYMENT|OFFSHORE) (?:EXPERIENCE|HISTORY)|IS DENEYIMI|DENIZ HIZMETI/;
 function cdSum(s){ var w=[7,3,1], n=0; s.split('').forEach(function(c,i){ n+=(c==='<'?0:/\d/.test(c)?+c:c.charCodeAt(0)-55)*w[i%3]; }); return n%10; }
@@ -10011,7 +10020,7 @@ function cdFold(s){ return cdFix(s).t; }
 function cdNear(L,re,read){
   var own=[CD_EXP,CD_ISS,CD_BORN].filter(function(r){ return r!==re; }), other=function(t){ var f=cdFix(t), at=-1; own.forEach(function(r){ var m=r.exec(f.t), i=m?f.at[m.index]:-1; if(i>=0&&(at<0||i<at)) at=i; }); return at; }, no=re===CD_NO||re===CD_NOP;
   for(var i=0;i<L.length;i++){
-    var F=cdFix(L[i].t), g=new RegExp(re.source,'g'), m, first=null, end=0; while((m=g.exec(F.t))){ if(no&&/(KIMLIK|IDENTITY|PERSONAL|\bID|TEL\w*|PHONE|FAX|IMO|SAYFA|PAGE|KURALI?|REGULATION) ?$/.test(F.t.slice(0,m.index))||re===CD_NOP&&/(PASSPORT|PASAPORT|PASPOR) ?$/.test(F.t.slice(0,m.index))) continue; var a=F.at[m.index], b=F.at[m.index+m[0].length-1]+1, gap=first?F.t.slice(end,m.index):''; if(first&&(gap.length>25||/\d/.test(gap))) break; if(first&&!/[/|]/.test(gap)&&L[i].c.length>1) break; if(!first) first={at:a}; first.end=b; end=m.index+m[0].length; }
+    var F=cdFix(L[i].t), g=new RegExp(re.source,'g'), m, first=null, end=0; while((m=g.exec(F.t))){ if(no&&/(KIMLIK|IDENTITY|PERSONAL|\bID|TEL\w*|PHONE|FAX|IMO|SAYFA|PAGE|KURALI?|REGULATION) ?$/.test(F.t.slice(0,m.index))||re===CD_NOP&&/(PASSPORT|PASAPORT|PASPOR) ?$/.test(F.t.slice(0,m.index))) continue; var a=F.at[m.index], b=F.at[m.index+m[0].length-1]+1, gap=first?F.t.slice(end,m.index):''; if(first&&(gap.length>25||/\d/.test(gap)||/:\s*[A-Z]{3}/.test(gap)||re===CD_BY&&/^\s*[A-Z]{3}/.test(gap))) break; /* words behind the label: the value has begun, a later label word belongs to it */ if(first&&!/[/|]/.test(gap)&&L[i].c.length>1) break; if(!first) first={at:a}; first.end=b; end=m.index+m[0].length; }
     if(!first) continue;
     var at=0, x=0, w=0, k=-1, C=L[i].c, tail=''; C.some(function(c,n){ var len=c.t.length+1; if(first.at<at+len){ x=c.x+(first.at-at)*(c.x2-c.x)/(c.t.length||1); w=c.x2-x; } if(first.end<=at+len){ k=n; tail=c.t.slice(Math.max(0,first.end-at)); return true; } at+=len; return false; });
     var rest=L[i].t.slice(first.end).replace(/^\s*\([^)]{0,40}\)?\s*/,'').replace(/^\s*[/|][^0-9:]{2,40}:/,''), cut=other(rest); if(cut>=0) rest=rest.slice(0,cut); var v=read(rest,rest); if(v) return v; while(C[k+1]&&/^\s*[/|]/.test(C[k+1].t)) k++; if(C[k+1]&&other(C[k+1].t)<0&&(v=read(C[k+1].t,C[k+1].t))) return v; if(no&&/^[\s:.]*[A-Z]*\d/i.test(tail)) continue;
@@ -10047,8 +10056,10 @@ function cdExtract(pages,noCv){
   var out={type:type,name:(name||CD_T[type]).slice(0,120),number:String(no).slice(0,60),issuer:by.slice(0,120),issued:iss,expires:exp,expiry:state,notes:notes,who:cdWho(L,z).slice(0,80),seen:seen}; if(!(z&&z.no)) cdClear(out,L); return out;
 }
 /** The rows as a table for a spreadsheet. A text that a spreadsheet would run as a formula stays text. */
-function cdCsv(D){ var q=function(v){ v=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }; return '\ufeff'+[['Tür','Belge','Numara','Düzenleyen','Düzenlenme','Bitiş','Kalan gün','Durum','Doğrulama','Not','Sürüm']].concat(D.map(function(d){ return [d.doc?'Sertifika':CD_T[d.type]||d.type,d.name,d.number,d.issuer,d.issued,d.expiry==='DATE'?d.expires:d.expiry==='NONE'?'Süresiz':'Okunamadı',d.days===null?'':d.days,(CD_L[d.level]||[''])[0],d.verify==='OWNER'?'Kontrol edildi':'Otomatik okundu',d.notes,d.version||1]; })).map(function(r){ return r.map(q).join(';'); }).join('\r\n'); }
-var CD_L={EXPIRED:['Süresi geçti, geçersiz','err'],CRITICAL:['Kritik yenileme','err'],UNREAD:['Doğrulama gerekli','warn'],SOON:['Yenileme yaklaşıyor','warn'],OK:['Geçerli','ok'],NONE:['Süresiz','ok'],NEWER:['Yenisi var','']}, CD_ORD=['EXPIRED','CRITICAL','UNREAD','SOON','OK','NONE','NEWER'];
+function cdCsv(D){ var q=function(v){ v=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }; return '\ufeff'+[['Tür','Belge','Numara','Düzenleyen','Düzenlenme','Bitiş','Kalan gün','Durum','Doğrulama','Not','Sürüm']].concat(D.map(function(d){ return [d.doc?'Sertifika':CD_T[d.type]||d.type,d.name,d.number,cdBare(d).issuer,d.issued,d.expiry==='DATE'?d.expires:d.expiry==='NONE'?'Süresiz':'Okunamadı',d.days===null?'':d.days,(CD_L[cdState(d)]||[''])[0],d.verify==='OWNER'?'Kontrol edildi':'Otomatik okundu',d.notes,d.version||1]; })).map(function(r){ return r.map(q).join(';'); }).join('\r\n'); }
+var CD_L={EXPIRED:['Süresi geçti, geçersiz','err'],CRITICAL:['Kritik yenileme','err'],UNREAD:['Doğrulama gerekli','warn'],SOON:['Yenileme yaklaşıyor','warn'],OK:['Geçerli','ok'],NONE:['Süresiz','ok'],NEWER:['Yenisi var',''],ASK:['Onayını bekliyor','warn']}, CD_ORD=['EXPIRED','CRITICAL','UNREAD','ASK','SOON','OK','NONE','NEWER'];
+/** Pure. What the papers screen calls a record: one the owner has not confirmed is never called valid. Ends that are near or over stay said. */
+function cdState(x){ return x.verify!=='OWNER'&&x.type!=='CV'&&(x.level==='OK'||x.level==='NONE')?'ASK':x.level; }
 /** Papers and the certificates inside them as one list; a certificate knows its paper (doc). An old one with a confirmed newer one raises no alarm. */
 function cdAll(D){ var L=[]; D.forEach(function(d){ L.push(d); (d.certs||[]).forEach(function(c){ if(c.kind==='CERT') L.push(Object.assign({},c,{doc:d,file:d.file,pages:d.pages})); }); }); return L.map(function(x){ return x.newer?Object.assign({},x,{level:'NEWER'}):x; }); }
 /** What the owner may count on: confirmed by the owner and not over. ask = read but not confirmed yet. */
@@ -10120,6 +10131,7 @@ function cdSend(W,q,doc,A,say){
 /** What was read stays beside the file in the private storage, so pages can be arranged later without reading them again. A failure loses nothing: the pages are then read again when needed. */
 function cdText(file,pages){ var r=Math.round, L=(pages||[]).map(function(p){ return {n:p.n,method:p.method,conf:p.conf||0,lines:JSON.stringify({l:p.lines.map(function(l){ return [r(l.y),r(l.h),l.c.map(function(c){ return [c.t,r(c.x),r(c.x2)]; })]; }),d:p.doubt||[]})}; }).filter(function(p){ return p.lines.length<45000; }); return L.length?callSure('api_careerTextPut',{file:file,pages:L}).catch(function(){}):Promise.resolve(); }
 function cdForm(d,ex,doc,host,after){
+  var odd=cdBare(d)===d?'':d.issuer; d=cdBare(d); /* a stored answer box is never offered back as the issuer: saving the form would confirm it */
   var isNew=!d.id, renew=!isNew&&!!doc, m=pmMsg(), W={rid:uuid(),B:[]}, B=[], touched=false, F={type:pmSel(Object.keys(CD_T).map(function(k){ return [k,CD_T[k]]; }),d.type),name:pmIn('text',d.name,{maxlength:'120'}),number:pmIn('text',d.number,{maxlength:'60'}),issuer:pmIn('text',d.issuer,{maxlength:'120'}),issued:pmIn('date',d.issued),expiry:pmSel([['DATE','Bitiş tarihi var'],['NONE','Süresiz (belgede öyle yazıyor)'],['UNREAD','Tarih okunamadı']],d.expiry),expires:pmIn('date',d.expires),notes:pmIn('text',d.notes||'',{maxlength:'300'})}, ok=el('input',{type:'checkbox'}); ok.checked=d.verify==='OWNER';
   var K=d.look||{}, dateF=cdProof(pmField('Geçerlilik bitiş tarihi',F.expires),F.expires,K.expires), expF=pmField('Geçerlilik',F.expiry), S0=d.id&&!doc?{key:d.key||'',stcw:d.stcw||'',rank:d.rank||'',limits:d.limits||'',page:d.page||''}:{key:'',stcw:'',rank:'',limits:'',page:''}, S={key:pmSel([['','Belli değil']].concat(CQ.map(function(q){ return [q[0],q[2]]; })),''),stcw:pmIn('text','',{maxlength:'12',placeholder:'örnek: VI/1'}),rank:pmIn('text','',{maxlength:'160'}),limits:pmIn('text','',{maxlength:'160'})}, selfF=el('details',{class:'afold','data-cc-self':'1'},[el('summary',{text:'Sertifika bilgisi'}),pmField('Sertifika türü',S.key),cdProof(pmField('STCW kuralı',S.stcw),S.stcw,K.stcw),pmField('Rütbe / yeterlik',S.rank),pmField('Sınırlamalar',S.limits)]), box=el('div',{class:'pm-form'});
   var fill=function(o){ Object.keys(S).forEach(function(k){ S[k].value=o[k]||''; }); S0.page=o.page||S0.page; }, self=function(){ var o={kind:'SELF',page:S0.page}; Object.keys(S).forEach(function(k){ o[k]=S[k].value; }); return o; };
@@ -10130,7 +10142,7 @@ function cdForm(d,ex,doc,host,after){
   box.addEventListener('input',function(){ touched=true; });
   var sync=function(){ var cv=F.type.value==='CV'; if(cv) F.expiry.value='NONE'; expF.hidden=cv; dateF.hidden=F.expiry.value!=='DATE'; ok.disabled=F.expiry.value==='UNREAD'; if(ok.disabled) ok.checked=false; box.hidden=cv||!doc&&!d.again; if(!Cs.length) selfF.hidden=/^(CV|PASSPORT|VISA|SEAMAN)$/.test(F.type.value)||!!(d.certs||[]).length; }; F.expiry.addEventListener('change',sync); F.type.addEventListener('change',function(){ if(doc&&!touched&&F.type.value!=='CV') cards(cqExtract(doc.pages,F.type.value)); sync(); }); if(doc) cards(ex); else fill(S0); sync();
   var readNow=!!doc||!!d.again, Ag=[]; if(d.again){ d.again.forEach(function(q){ var k=cdCard(q.c,null,function(){ Ag.splice(Ag.indexOf(k),1); k.node.remove(); }); k.q=q; k.rid=uuid(); Ag.push(k); }); if(Ag.length) box.appendChild(el('section',{class:'pm-form','data-cd-again':String(Ag.length)},[el('h3',{text:'Yeniden okumada bulunan sertifikalar ('+Ag.length+')'}),el('div',{class:'cc-l'},Ag.map(function(k){ return k.node; }))])); }
-  var save=el('button',{type:'submit',class:'btn primary'},[isNew?'Belgeyi kaydet':renew?'Yeni sürümü kaydet':'Değişikliği kaydet']), form=el('form',{class:'pm-form'},[ex&&ex.doc.notes.length?el('div',{class:'pm-note',role:'status'},ex.doc.notes.map(function(t){ return el('p',{text:t}); })):null,readNow&&d.type!=='CV'?el('p',{class:'sm','data-cd-who':'1',text:d.who?'Belgede yazan isim: '+d.who+'. Senin adın mı, kontrol et.':'Belgedeki isim okunamadı; belgenin sana ait olduğunu kontrol et.'}):null,pmField('Belge türü',F.type),pmField('Belge adı',F.name),cdProof(pmField('Belge numarası',F.number),F.number,K.number,d.or),pmField('Düzenleyen kuruluş',F.issuer),cdProof(pmField('Düzenlenme tarihi',F.issued),F.issued,K.issued),readNow&&!d.issued?cdSeen(d.seen,'Belgede okunan tarih, düzenlenme ise dokun:',function(v){ F.issued.value=v; F.issued._gap(); }):null,expF,dateF,readNow&&d.expiry==='UNREAD'?cdSeen(d.seen,'Belgede okunan tarih, bitişse dokun:',function(v){ F.expiry.value='DATE'; F.expires.value=v; sync(); F.expiry._gap(); F.expires._gap(); }):null,selfF,pmField('Not',F.notes),el('label',{class:'pm-ck'},[ok,'Bilgileri belgeyle karşılaştırdım, doğru']),see?el('div',{class:'pm-acts'},[el('button',{type:'button',class:'btn','data-cd-see':'1',onclick:function(e){ see(1,e.currentTarget); }},['Belgeyi göster'])]):null,box,el('div',{class:'pm-acts'},[save,isNew||renew?null:(function(){ var b=el('button',{type:'button',class:'btn'},['Belgeyi sil']); b.addEventListener('click',function(){ pmSure(b,(d.older||[]).length?'Dosya ve eski sürümleri silinir. Silmek için yeniden bas':(d.certs||[]).length?'Dosya ve içindeki sertifika kayıtları silinir. Silmek için yeniden bas':'Dosya da silinir. Silmek için yeniden bas',function(){ callSure('api_careerDocDelete',d.id).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Belge silinemedi.'); ppForget(); closeDrawer(); toast(r.kept?'Belge silindi. Dosyasındaki diğer sayfalar başka bir belgede kullanıldığı için dosya duruyor.':'Belge silindi.'); cdLoad(); }).catch(function(e){ b.disabled=false; m.say(e.message,true); }); }); }); return b; })()]),m]);
+  var save=el('button',{type:'submit',class:'btn primary'},[isNew?'Belgeyi kaydet':renew?'Yeni sürümü kaydet':'Değişikliği kaydet']), form=el('form',{class:'pm-form'},[ex&&ex.doc.notes.length?el('div',{class:'pm-note',role:'status'},ex.doc.notes.map(function(t){ return el('p',{text:t}); })):null,readNow&&d.type!=='CV'?el('p',{class:'sm','data-cd-who':'1',text:d.who?'Belgede yazan isim: '+d.who+'. Senin adın mı, kontrol et.':'Belgedeki isim okunamadı; belgenin sana ait olduğunu kontrol et.'}):null,readNow&&d.conf>0?el('p',{class:'sm','data-cd-conf':String(Math.round(d.conf)),text:'Okuma güveni: %'+Math.round(d.conf)+(d.conf>=80?' (iyi)':d.conf>=60?' (orta)':' (zayıf)')+'. Güven yüksek olsa da her alanı belgeyle karşılaştır.'}):null,pmField('Belge türü',F.type),pmField('Belge adı',F.name),cdProof(pmField('Belge numarası',F.number),F.number,K.number,d.or),pmField('Düzenleyen kuruluş',F.issuer),odd?el('p',{class:'sm','data-cd-odd':'1',text:'Kayıttaki “'+odd+'” belgedeki bir soru yanıtı, kurum adı değil. Alan boş gösteriliyor; kaydedene kadar kayıt değişmez.'}):null,cdProof(pmField('Düzenlenme tarihi',F.issued),F.issued,K.issued),readNow&&!d.issued?cdSeen(d.seen,'Belgede okunan tarih, düzenlenme ise dokun:',function(v){ F.issued.value=v; F.issued._gap(); }):null,expF,dateF,readNow&&d.expiry==='UNREAD'?cdSeen(d.seen,'Belgede okunan tarih, bitişse dokun:',function(v){ F.expiry.value='DATE'; F.expires.value=v; sync(); F.expiry._gap(); F.expires._gap(); }):null,selfF,pmField('Not',F.notes),el('label',{class:'pm-ck'},[ok,'Bilgileri belgeyle karşılaştırdım, doğru']),see?el('div',{class:'pm-acts'},[el('button',{type:'button',class:'btn','data-cd-see':'1',onclick:function(e){ see(1,e.currentTarget); }},['Belgeyi göster'])]):null,box,el('div',{class:'pm-acts'},[save,isNew||renew?null:(function(){ var b=el('button',{type:'button',class:'btn'},['Belgeyi sil']); b.addEventListener('click',function(){ pmSure(b,(d.older||[]).length?'Dosya ve eski sürümleri silinir. Silmek için yeniden bas':(d.certs||[]).length?'Dosya ve içindeki sertifika kayıtları silinir. Silmek için yeniden bas':'Dosya da silinir. Silmek için yeniden bas',function(){ callSure('api_careerDocDelete',d.id).then(function(r){ if(!r||!r.ok) throw new Error((r&&r.error)||'Belge silinemedi.'); ppForget(); closeDrawer(); toast(r.kept?'Belge silindi. Dosyasındaki diğer sayfalar başka bir belgede kullanıldığı için dosya duruyor.':'Belge silindi.'); cdLoad(); }).catch(function(e){ b.disabled=false; m.say(e.message,true); }); }); }); return b; })()]),m]);
   if((readNow||d.verify==='AUTO'&&d.method&&d.method!=='HAND')&&d.type!=='CV'){ var sf=d.soft||{}, cvN=function(f){ return function(){ return F.type.value!=='CV'&&f(); }; }; cdGap(form,F.number,sf.number,cvN(function(){ return !F.number.value; })); cdGap(form,F.issuer,false,cvN(function(){ return !F.issuer.value; })); cdGap(form,F.issued,sf.issued,cvN(function(){ return !F.issued.value; })); cdGap(form,F.expiry,false,function(){ return F.expiry.value==='UNREAD'; }); cdGap(form,F.expires,sf.expires); cdGap(form,F.type,false,function(){ return F.type.value==='OTHER'; }); F.type.addEventListener('change',function(){ [F.number,F.issuer,F.issued,F.expiry].forEach(function(i){ i._gap(); }); }); }
   if(isNew){ var tw=el('p',{class:'pm-note','data-cd-twin':'1',role:'status'}), twin=function(){ var x=cdTwin({type:F.type.value,number:F.number.value},((state.cd||{}).data||{}).docs); tw.hidden=!x; tw.textContent=x?'Bu numarayla aynı türde bir belge zaten kayıtlı: '+x.name+'. Yenilenmiş hâliyse o belgeyi açıp “Yeni sürüm yükle” kullan.':''; }; form.insertBefore(tw,save.parentNode); F.number.addEventListener('input',twin); F.type.addEventListener('change',twin); twin(); }
   form.addEventListener('submit',function(e){ e.preventDefault(); if(save.disabled) return; if(F.expiry.value==='DATE'&&!F.expires.value){ m.say('Bitiş tarihini yaz ya da "Tarih okunamadı" seç.',true); F.expires.focus(); return; } if(S.stcw.value&&!cqCode(S.stcw.value)){ m.say('STCW kuralını VI/1 biçiminde yaz ya da boş bırak.',true); selfF.open=true; S.stcw.focus(); return; }
@@ -10150,14 +10162,14 @@ function cdAdd(files,old,more){
   files=[].concat(files); more=more||[]; var K=files.map(pgKind), pdf=files.filter(function(f,i){ return K[i]==='pdf'; }), img=files.filter(function(f,i){ return K[i]==='img'; }); if(pdf.length+img.length<files.length){ toast('Yalnız PDF, JPG ve PNG okunabilir.','err'); return; } if(pdf.length&&img.length){ toast('PDF’leri ve fotoğrafları ayrı ayrı ekle.','err'); return; } if(old&&pdf.length>1){ toast('Yeni sürüm için tek PDF seç.','err'); return; }
   if(pdf.length>1){ cdAdd([pdf[0]],old,pdf.slice(1).map(function(f){ return [f]; }).concat(more)); return; }
   var m=pmMsg(), host=el('div',{class:'af pm-dr'}), left=more.length?' · sırada '+more.length+' belge daha':'', tray=img.length&&(img.length>1||img[0]._cam); openDrawer2(old?'Yeni sürüm: '+old.name:'Belge ekle',(tray?'Fotoğraflar':files[0].name)+left,host);
-  var next=more.length?function(){ cdAdd(more[0],null,more.slice(1)); }:null, read=function(F){ host.appendChild(m); m.say('Belge okunuyor…'); (F.length>1?pgRead(F,m.say):pgAwake(ppRead(F[0],m.say,pmPass(host),true))).then(function(doc){ if(!host.isConnected) return; var X=cqExtract(doc.pages), x=X.doc; var said=cdSay(X,doc.conf); m.say(said.t,said.bad); if(old&&x.type!==old.type&&x.type!=='OTHER') x.notes.push('Bu dosya "'+CD_T[x.type]+'" gibi okundu; kayıt "'+CD_T[old.type]+'". Doğru dosya mı, kontrol et.'); cdForm(Object.assign({method:doc.method},x,{notes:''},old?{id:old.id,updated:old.updated,type:old.type,name:old.name,notes:old.notes}:{}),X,doc,host,next); }).catch(function(e){ m.say(e.message,true); if(next) host.appendChild(el('div',{class:'pm-acts'},[el('button',{type:'button',class:'btn',onclick:next},['Sıradaki belgeye geç'])])); }); };
+  var next=more.length?function(){ cdAdd(more[0],null,more.slice(1)); }:null, read=function(F){ host.appendChild(m); m.say('Belge okunuyor…'); (F.length>1?pgRead(F,m.say):pgAwake(ppRead(F[0],m.say,pmPass(host),true))).then(function(doc){ if(!host.isConnected) return; var X=cqExtract(doc.pages), x=X.doc; var said=cdSay(X,doc.conf); m.say(said.t,said.bad); if(old&&x.type!==old.type&&x.type!=='OTHER') x.notes.push('Bu dosya "'+CD_T[x.type]+'" gibi okundu; kayıt "'+CD_T[old.type]+'". Doğru dosya mı, kontrol et.'); cdForm(Object.assign({method:doc.method,conf:doc.conf},x,{notes:''},old?{id:old.id,updated:old.updated,type:old.type,name:old.name,notes:old.notes}:{}),X,doc,host,next); }).catch(function(e){ m.say(e.message,true); if(next) host.appendChild(el('div',{class:'pm-acts'},[el('button',{type:'button',class:'btn',onclick:next},['Sıradaki belgeye geç'])])); }); };
   if(!tray){ read(files); return; } pgTray(host,img,function(F,how){ if(how==='group'&&typeof cgPhotos==='function'){ cgPhotos(F,next); return; } if(!how){ read(F); return; } F[0]._cam=0; cdAdd(F[0],old,F.slice(1).map(function(f){ return [f]; }).concat(more)); },!!old);
 }
 /** A photo from the camera first shows the pages: the next page of the same paper can follow. */
 function cdPicks(old){ return pgPicks(function(F,cam){ if(cam) F.forEach(function(f){ f._cam=1; }); cdAdd(F,old); }); }
 /** Reads a stored paper once more on this device: nothing is uploaded, nothing is stored before the owner saves. */
 function cdAgain(d,b,m,host){
-  b.disabled=true; m.say('Belge özel depodan getiriliyor…'); pgAwake(cgLoad([d],function(t){ m.say(t); }).then(function(L){ var S=L[0].set, P=[], one=function(i){ if(i>=S.length) return Promise.resolve(); m.say('Sayfa '+(i+1)+' / '+S.length+' yeniden okunuyor…'); return S[i].read(function(){}).then(function(r){ P.push(r); return one(i+1); }); }; return one(0).then(function(){ return cgPages(P); }).finally(function(){ L[0].close(); ppOcrEnd(); }); })).then(function(P){ if(!host.isConnected) return; var X=cqExtract(P,d.type==='SEAMAN'?'SEAMAN':undefined), f=cdFill(d,X), n=f.filled+f.again.length, left=cdGot(f).no; host.textContent=''; host.appendChild(m); cdForm(f,null,null,host);
+  b.disabled=true; m.say('Belge özel depodan getiriliyor…'); pgAwake(cgLoad([d],function(t){ m.say(t); }).then(function(L){ var S=L[0].set, P=[], one=function(i){ if(i>=S.length) return Promise.resolve(); m.say('Sayfa '+(i+1)+' / '+S.length+' yeniden okunuyor…'); return S[i].read(function(){}).then(function(r){ P.push(r); return one(i+1); }); }; return one(0).then(function(){ return cgPages(P); }).finally(function(){ L[0].close(); ppOcrEnd(); }); })).then(function(P){ if(!host.isConnected) return; var X=cqExtract(P,d.type==='SEAMAN'?'SEAMAN':undefined), f=cdFill(d,X), read=[].concat(P).filter(function(p){ return p.conf>0; }); f.conf=read.length?Math.round(read.reduce(function(a,p){ return a+p.conf; },0)/read.length):0; var n=f.filled+f.again.length, left=cdGot(f).no; host.textContent=''; host.appendChild(m); cdForm(f,null,null,host);
     m.say(n?(f.filled?f.filled+' boş alan dolduruldu. ':'')+(f.again.length?f.again.length+' sertifika bulundu ya da tamamlandı. ':'')+(left.length?'Hâlâ okunamayan: '+left.join(', ')+'. ':'')+'Belgeyle karşılaştırıp kaydet; kaydetmeden hiçbir şey değişmez.':'Yeni bir bilgi okunamadı. Boş alanları belgeye bakıp yaz ya da "Yeni sürüm yükle" ile daha yakından çekilmiş bir fotoğraf ekle.',!n); }).catch(function(e){ b.disabled=false; if(e.message!=='AUTH') m.say(e.message,true); });
 }
 function cdEdit(d){ var host=el('div',{class:'af pm-dr'}); openDrawer2('Belge bilgileri',(CD_T[d.type]||'')+' · sürüm '+(d.version||1),host); if(typeof cgLoad==='function'&&cdThin(d)){ var form=el('div'), am=pmMsg(), ab=el('button',{type:'button',class:'btn primary','data-cd-again':'1',onclick:function(){ cdAgain(d,ab,am,form); }},['Boş alanları yeniden oku']); form.appendChild(el('p',{class:'sm',text:'Bu belgede okunamayan alan var. Yeniden yüklemeden, bu cihazda bir kez daha okunabilir.'})); form.appendChild(el('div',{class:'pm-acts'},[ab])); form.appendChild(am); host.appendChild(form); cdForm(d,null,null,form); } else cdForm(d,null,null,host);
@@ -10196,7 +10208,7 @@ function cdClassic(){ return !(typeof hoOn==='function'&&hoOn()); }
 function cdView(v,d){
   var C=state.cd=state.cd||{}, u=ui.cd=ui.cd||{q:'',lv:'',ty:''}, root=el('div',{class:'af afcareer cws',id:'careerdocs'}); root.appendChild(afTabs(d,'docs')); v.appendChild(root); if(!C.loaded&&!C.busy) cdLoad(); var r=C.data;
   if(cdWaiting(root,C)) return;
-  var D=cdSort(cdAll(r.docs)), n={}, Pf=cdProfile(r.docs); D.forEach(function(x){ n[x.level]=(n[x.level]||0)+1; }); var set=function(k,val){ return function(){ u[k]=u[k]===val?'':val; render(); }; };
+  var D=cdSort(cdAll(r.docs).map(function(x){ return cdState(x)===x.level?x:Object.assign({},x,{level:cdState(x)}); })), n={}, Pf=cdProfile(r.docs); D.forEach(function(x){ n[x.level]=(n[x.level]||0)+1; }); var set=function(k,val){ return function(){ u[k]=u[k]===val?'':val; render(); }; };
   root.appendChild(el('section',{class:'pm-cnt','data-pm':'say','aria-label':'Belge durumları'},CD_ORD.filter(function(k){ return n[k]||k==='OK'; }).map(function(k){ return el('button',{type:'button',class:'afc pm-c '+CD_L[k][1]+(u.lv===k?' on':''),'data-cdl':k,'aria-pressed':u.lv===k?'true':'false',onclick:set('lv',k)},[el('span',{class:'num',text:String(n[k]||0)}),el('span',{text:CD_L[k][0]})]); })));
   if(typeof pgLeft==='function'){ var lf=pgLeft(); if(lf) root.appendChild(lf); }
   var Rd=typeof cgLoad==='function'?cdRedo(r.docs):[]; if(Rd.length) root.appendChild(el('section',{class:'afc','data-cd-redo':String(Rd.length)},[el('p',{class:'sm',text:Rd.length+' belgede okunamayan alan var. Yeniden yüklemeden, bu cihazda bir kez daha okunabilir. Sen kaydetmeden hiçbir şey değişmez.'}),el('div',{class:'pm-acts'},Rd.slice(0,4).map(function(x){ return el('button',{type:'button',class:'btn sm','data-cd-redo-open':x.id,onclick:function(){ cdEdit(x); }},[x.name+': yeniden oku']); }))]));
@@ -10204,7 +10216,7 @@ function cdView(v,d){
   var q=pmIn('search',u.q,{placeholder:'Ad, numara veya kuruluş ara','aria-label':'Belgelerde ara'}), ty=pmSel([['','Bütün türler']].concat(Object.keys(CD_T).map(function(k){ return [k,CD_T[k]]; })),u.ty,{'aria-label':'Belge türü'}), lv=pmSel([['','Bütün durumlar']].concat(CD_ORD.map(function(k){ return [k,CD_L[k][0]]; })),u.lv,{'aria-label':'Durum'}), body=el('tbody'), foot=el('p',{class:'sm',role:'status'}), shown=[];
   var draw=function(){ var w=ppFold(u.q); shown=D.filter(function(x){ return (!u.lv||x.level===u.lv)&&(!u.ty||x.type===u.ty)&&(!w||ppFold([CD_T[x.type],x.name,x.number,x.issuer,x.notes,x.stcw,x.rank,x.key?cqLabel(x.key):'',x.doc?x.doc.name:''].join(' ')).indexOf(w)>=0); }); body.textContent='';
     var gone=function(x){ return x.verify==='OWNER'||x.type==='CV'?'—':'Eksik'; }; shown.forEach(function(x){ var o=el('button',{type:'button',class:'btn sm','aria-label':x.name+': dosyayı aç'},['Aç']); o.addEventListener('click',function(){ pgOpen(x.file,o,x.name,x.doc?x.page||1:0,x.pages); }); var td=function(h,k){ return el('td',{'data-h':h},[].concat(k)); };
-      body.appendChild(el('tr',x.doc?{'data-cc':x.id,'data-level':x.level}:{'data-cd':x.id,'data-level':x.level},[td('Belge',[el('b',{text:x.name}),el('span',{class:'sm',text:x.doc?[x.stcw&&'STCW '+x.stcw,x.rank,x.doc.name+(x.page?', sayfa '+x.page:'')].filter(Boolean).join(' · '):CD_T[x.type]+(x.version>1?' · sürüm '+x.version:'')+((x.certs||[]).length?' · '+x.certs.length+' kayıt':'')+(x.notes?' · '+x.notes:'')})]),td('Numara',x.number||gone(x)),td('Düzenleyen',x.issuer||'—'),td('Düzenlenme',x.issued?finDate(x.issued):gone(x)),td('Bitiş',x.expiry==='DATE'?finDate(x.expires):x.type==='CV'?'—':x.expiry==='NONE'?'Süresiz':'Okunamadı'),td('Kalan',cdDays(x)||'—'),td('Durum',[tg(x.type==='CV'?'Güncel sürüm':CD_L[x.level][0],CD_L[x.level][1]),el('span',{class:'sm',text:x.verify==='OWNER'?'Kontrol edildi':'Otomatik okundu, kontrol et'})]),td('',[el('span',{class:'pm-acts'},[o,el('button',Object.assign({type:'button',class:'btn sm',onclick:function(){ if(x.doc) cdCertEdit(x,x.doc); else cdEdit(x); }},x.doc?{'data-cc-edit':x.id}:{'data-cd-edit':x.id}),['Düzenle'])])])])); });
+      body.appendChild(el('tr',x.doc?{'data-cc':x.id,'data-level':x.level}:{'data-cd':x.id,'data-level':x.level},[td('Belge',[el('b',{text:x.name}),el('span',{class:'sm',text:x.doc?[x.stcw&&'STCW '+x.stcw,x.rank,x.doc.name+(x.page?', sayfa '+x.page:'')].filter(Boolean).join(' · '):CD_T[x.type]+(x.version>1?' · sürüm '+x.version:'')+((x.certs||[]).length?' · '+x.certs.length+' kayıt':'')+(x.notes?' · '+x.notes:'')})]),td('Numara',x.number||gone(x)),td('Düzenleyen',cdBare(x).issuer||'—'),td('Düzenlenme',x.issued?finDate(x.issued):gone(x)),td('Bitiş',x.expiry==='DATE'?finDate(x.expires):x.type==='CV'?'—':x.expiry==='NONE'?'Süresiz':'Okunamadı'),td('Kalan',cdDays(x)||'—'),td('Durum',[tg(x.type==='CV'?'Güncel sürüm':CD_L[x.level][0],CD_L[x.level][1]),el('span',{class:'sm',text:x.verify==='OWNER'?'Kontrol edildi':'Otomatik okundu, kontrol et'})]),td('',[el('span',{class:'pm-acts'},[o,el('button',Object.assign({type:'button',class:'btn sm',onclick:function(){ if(x.doc) cdCertEdit(x,x.doc); else cdEdit(x); }},x.doc?{'data-cc-edit':x.id}:{'data-cd-edit':x.id}),['Düzenle'])])])])); });
     foot.textContent=!D.length?'Henüz belge yok. CV, pasaport, gemiadamı cüzdanı, CoC, DP, STCW, BOSIET, sağlık belgesi veya vizeni yukarıdan ekle.':shown.length===D.length?r.docs.length+' belge'+(D.length>r.docs.length?', '+(D.length-r.docs.length)+' sertifika':''):shown.length+' / '+D.length+' kayıt gösteriliyor'; };
   q.addEventListener('input',function(){ u.q=q.value; draw(); }); keepFocus(q,'cdq'); ty.addEventListener('change',function(){ u.ty=ty.value; draw(); }); lv.addEventListener('change',function(){ u.lv=lv.value; render(); });
   var csv=el('button',{type:'button',class:'btn','data-cd-csv':'1',onclick:function(){ var a=el('a',{href:URL.createObjectURL(new Blob([cdCsv(shown)],{type:'text/csv;charset=utf-8'})),download:'pcc-belgeler-'+r.today+'.csv'}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },6e4); }},['CSV indir']); draw(); csv.disabled=!D.length;
@@ -14420,6 +14432,262 @@ document.addEventListener('pointerover',function(e){ if(e.target.closest&&e.targ
 document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-open-portal]'); if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||PC.can!==true||!pcDesktop()||!safeHttps(a.href)) return; e.preventDefault(); pcOpen(a.href); });
 setTimeout(pcLook,4000);
 PCCM.ok('61-portal-chrome');
+</script>
+<script data-mod="61a-portal-fill">
+'use strict';
+/* ---------- Portal form filling (owner's order, 2 Jan 2027; contract: docs/PORTAL-ASSISTANT.md). Two halves. On PCC the owner sees every value that would be handed over, confirms, and a short-lived package for that one portal goes to the clipboard.
+   On the portal, in his own Chrome, he starts the bookmark "PCC Doldur", pastes, sees field by field what will happen and presses the fill button.
+   pflRun runs on the portal: it is put into the bookmark as text, so it uses nothing from outside itself. It never presses a button of the page, never sends, never ticks a box, never picks a file,
+   never writes a password, a code or the number of an identity paper, never overwrites. Nothing here changes a record: "applied" stays the owner's own statement. ---------- */
+function pflRun(){
+  'use strict';
+  var W=window, D=document, ID='pcc-portal-fill', was=D.getElementById(ID); if(was) was.remove();
+  var host=D.createElement('div'); host.id=ID; host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;width:400px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto';
+  var root=host.attachShadow?host.attachShadow({mode:'open'}):host;
+  function mk(tag,text,css,attr){ var n=D.createElement(tag); if(text!=null) n.textContent=text; if(css) n.style.cssText=css; if(attr) Object.keys(attr).forEach(function(k){ n.setAttribute(k,attr[k]); }); return n; }
+  var box=mk('div',null,'background:#0B1322;color:#EDF3FF;border:1px solid #25364E;border-radius:12px;padding:14px;font:13px/1.5 "Segoe UI",system-ui,sans-serif;text-align:left',{'data-pfl':'box'});
+  function btn(label,fn,main,attr){ var b=mk('button',label,'font:inherit;min-height:36px;padding:0 12px;margin:8px 8px 0 0;border-radius:8px;cursor:pointer;border:1px solid #25364E;'+(main?'background:#79AAFF;color:#0B1322;font-weight:600':'background:transparent;color:#EDF3FF'),attr); b.type='button'; b.addEventListener('click',fn); return b; }
+  function line(text,muted,attr){ return mk('div',text,'margin-top:6px'+(muted?';color:#94A5BE':''),attr); }
+  function head(){ box.textContent=''; box.appendChild(mk('div','PCC · form doldurma','font-weight:600;font-size:15px')); }
+  function shut(){ host.remove(); }
+  function site(){ return String(W.location.hostname||'').toLowerCase().replace(/^www\./,''); }
+  function read(s){ s=String(s||'').trim(); if(s.indexOf('PCCPORTAL1:')!==0) return null; try{ var j=JSON.parse(s.slice(11)); return j&&j.v===1&&j.f&&typeof j.f==='object'&&typeof j.host==='string'?j:null; }catch(e){ return null; } }
+  function refuse(k){ if(!k) return 'Bu bir PCC doldurma paketi değil.'; if(!(k.until>Date.now())) return 'Paketin süresi doldu. PCC\'den yeniden kopyala.'; if(k.host!==site()) return 'Bu paket '+k.host+' için; burası '+site()+'. Hiçbir şey yazılmadı.'; return ''; }
+  function txt(n){ if(!n) return ''; var c=n.cloneNode(true); if(c.querySelectorAll) [].forEach.call(c.querySelectorAll('select,textarea,script,style'),function(x){ x.remove(); }); return String(c.textContent||'').replace(/\s+/g,' ').trim(); }
+  function low(s){ return String(s||'').replace(/İ/g,'i').replace(/I/g,'i').toLowerCase().replace(/[_\-\[\]]+/g,' ').replace(/\s+/g,' ').trim(); }
+  function labelOf(e){
+    var a=[], doc=e.ownerDocument; if(e.labels) [].forEach.call(e.labels,function(l){ a.push(txt(l)); });
+    if(!a.join('')){ String(e.getAttribute('aria-labelledby')||'').split(' ').forEach(function(i){ if(i) a.push(txt(doc.getElementById(i))); }); a.push(e.getAttribute('aria-label')||''); }
+    if(!a.join('')){ var p=e.previousElementSibling; if(p&&!/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(p.tagName)&&!p.querySelector('input,select,textarea')) a.push(txt(p).slice(0,120)); }
+    if(!a.join('')){ var c=e.closest('td'); if(c&&c.previousElementSibling) a.push(txt(c.previousElementSibling).slice(0,120)); }
+    if(!a.join('')){ var g=e.closest('.form-group,.form-row,.field,li,p'); if(g&&g.querySelectorAll('input,select,textarea').length===1) a.push(txt(g).slice(0,120)); }
+    return a.join(' ').replace(/\s+/g,' ').trim();
+  }
+  var SECRET=/passport ?(no\b|num|#)|pasaport ?(no\b|numara)|seaman.{0,4} ?(book)? ?(no\b|num)|discharge book|\bcdc ?(no|num)|national ?id|identity ?(card|no\b|num)|kimlik ?no|\bssn\b|\btax ?(id|no\b|num)|\biban\b|\bbank|card ?num|\bcvv\b|password|passcode|parola|şifre|\botp\b|(verification|authori[sz]ation|security) ?code|captcha|signature|\bimza\b/;
+  var OTHERS=/next of kin|\bkin\b|emergency|mother|father|spouse|\bwife\b|husband|\bchild|referee|reference|(captain|master).?s? (name|phone|mail)|company (contact|name|e)|agent.?s? (name|mail|phone)/;
+  var CERTS=[['dp',/\bdp\b|dynamic position/],['coc',/\bcoc\b|certificate of competenc|yeterlik/],['bosiet',/bosiet|\bfoet\b|\bhuet\b/],['bst',/basic safety|\bbst\b|stcw basic/],['medical',/medical|\beng ?1\b/],['passport',/passport|pasaport/],['seaman',/seaman.{0,4} ?book|discharge book/]];
+  var RULES=[['email',/e ?mail|e posta/],['middle',/middle ?name|patronymic/],['full',/full ?name|your name|candidate.?s? name|^name\b\*?$|ad(ı)? ?(ve )?soyad/],['first',/first ?name|given ?name|fore ?name|\bfname\b|^adı?\b|\badınız\b/],['last',/last ?name|sur ?name|family ?name|\blname\b|soyad/],
+    ['dob',/birth ?date|date of birth|\bdob\b|birth ?day|\bbday\b|doğum tarih/],['phone',/mobile|cell ?phone|hand ?phone|whatsapp|phone|\btel\b|telefon|\bgsm\b/],['nationality',/nationality|citizenship|citizen of|uyruk/],['country',/country of residence|residence country|country you live|ikamet ülke/],['location',/(current|present) (location|residence)|(city|place) of residence|yaşadığın/],
+    ['position',/position (applied|sought|required|desired|interested)|applied (position|rank)|applying for|rank applied|desired (rank|position)|vacancy|başvurulan/],['rank',/(current|present|last|held|your) (rank|position)|^rank\b|mevcut (görev|rütbe)/]];
+  function keyOf(s,e){
+    var i, c; for(i=0;i<CERTS.length;i++) if(CERTS[i][1].test(s)){ c=CERTS[i][0]; if(/expir|valid(ity| until| till| to)|bitiş|geçerlilik/.test(s)) return c+'.exp'; if(/issue ?date|date of issue|issued on|düzenlenme/.test(s)) return c+'.iss'; if(/issued by|issuing|authority|veren/.test(s)) return c+'.by'; if(/\bno\b|number|numara|#/.test(s)) return c+'.no'; break; }
+    for(i=0;i<RULES.length;i++) if(RULES[i][1].test(s)){ if(RULES[i][0]==='phone'&&/home ?phone|(phone|country|dial) ?code|extension/.test(s)) return ''; if(RULES[i][0]==='position'&&/vessel|\bship\b|contract/.test(s)) return ''; /* a kind of ship or contract is not a position */ return RULES[i][0]; }
+    if(e.tagName==='TEXTAREA'&&/experience|sea ?service|background|deneyim/.test(s)) return 'summary';
+    return '';
+  }
+  function dateText(e,iso,label){
+    if(e.type==='date') return iso; var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso); if(!m) return '';
+    var f=low0(e.inputmask&&e.inputmask.opts&&e.inputmask.opts.inputFormat)||low0([e.getAttribute('data-date-format'),e.getAttribute('data-format'),e.getAttribute('placeholder'),label].filter(Boolean).join(' ')), r;
+    if((r=/dd([.\/\- ])mm\1yyyy/.exec(f))) return m[3]+r[1]+m[2]+r[1]+m[1]; if((r=/mm([.\/\- ])dd\1yyyy/.exec(f))) return m[2]+r[1]+m[3]+r[1]+m[1]; if((r=/yyyy([.\/\- ])mm\1dd/.exec(f))) return m[1]+r[1]+m[2]+r[1]+m[3];
+    return '';
+  }
+  function low0(s){ return String(s||'').toLowerCase(); }
+  function norm(s){ return low(s).replace(/[^a-z0-9çğıöşü]/g,''); }
+  function optionFor(e,v){
+    var want=norm(v), alias=/^(turkish|turkey|türkiye)$/.test(want)?['turkish','turkey','türkiye','turkiye']:[want];
+    var hit=[].filter.call(e.options,function(o){ return o.value!==''&&(alias.indexOf(norm(o.text))>=0||alias.indexOf(norm(o.value))>=0); });
+    return hit.length===1?hit[0]:null;
+  }
+  function filled(e){ if(e.tagName==='SELECT'){ var o=e.options[e.selectedIndex]; return !!o&&o.value!==''&&o.value!=='0'&&!/select|choose|seç|please|^ ?-/i.test(o.text); } return String(e.value||'').trim()!==''; }
+  function docs(){ var L=[D]; [].forEach.call(D.querySelectorAll('iframe'),function(f){ try{ if(f.contentDocument) L.push(f.contentDocument); }catch(x){} }); return L; }
+  function scan(k){
+    var rows=[];
+    docs().forEach(function(doc){ [].forEach.call(doc.querySelectorAll('input,select,textarea'),function(e){
+      var type=low0(e.type), seen=e.getClientRects().length&&doc.defaultView.getComputedStyle(e).visibility!=='hidden';
+      if(/^(hidden|submit|button|image|reset|search)$/.test(type)) return;
+      var bar=/^(checkbox|radio)$/.test(type)&&e.closest('[id*="ookie"],[class*="ookie"]'); if(bar&&!/^(BODY|HTML)$/.test(bar.tagName)) return; /* the switches of a cookie notice are no part of the form */
+      var label=labelOf(e), s=low(label||e.getAttribute('placeholder')), h=low([e.getAttribute('name'),e.id,e.getAttribute('autocomplete')].join(' ')), show=(label||e.getAttribute('placeholder')||e.getAttribute('name')||e.id||'adsız alan').slice(0,80);
+      var put=function(state,why,value){ rows.push({e:e,label:show,state:state,why:why,value:value||'',req:!!e.required}); };
+      if(type==='file') return put('you','dosyayı sen eklersin'); if(!seen) return; if(type==='checkbox') return put('you','onay kutusu: okuyup sen işaretlersin'); if(type==='radio'){ if(!rows.some(function(r){ return r.e.type==='radio'&&r.e.name===e.name; })) put('you','seçimi sen yaparsın'); return; }
+      if(type==='password'||SECRET.test(s)||SECRET.test(h)) return put('you','şifre, kod veya kimlik numarası: yalnız sen yazarsın');
+      if(OTHERS.test(s)||OTHERS.test(h)) return put('you','başka kişi veya kayıt bilgisi: sana bırakıldı');
+      if(filled(e)) return put('kept','dokunulmuyor'); if(e.disabled||e.readOnly) return put('you','kilitli alan: sayfadaki seçiciden sen seç');
+      var key=keyOf(s,e)||keyOf(h,e); if(!key) return put('unknown','tanınmadı: sana bırakıldı');
+      var v=key==='full'?[k.f.first,k.f.last].filter(Boolean).join(' '):k.f[key]; if(key==='full'&&!(k.f.first&&k.f.last)) v=''; if(!v) return put('missing','profilde doğrulanmış değer yok');
+      v=String(v);
+      if(/^\d{4}-\d\d-\d\d$/.test(v)){ var d=dateText(e,v,label); if(!d) return put('you','tarih biçimi belli değil; elle yaz: '+v.split('-').reverse().join('.')); v=d; }
+      else if(key==='phone'&&(e.getAttribute('inputmode')==='numeric'||type==='number'||/international format \+?\d{8}/.test(s))&&!/\+/.test(label)) v=v.replace(/\D/g,'');
+      if(e.tagName==='SELECT'){ var o=optionFor(e,v); if(!o) return put('you','listede tam karşılığı yok: '+v); return put('fill','',o.value); }
+      if(e.maxLength>0&&v.length>e.maxLength) return put('you','alan kısa; elle yaz: '+v);
+      put('fill','',v);
+    }); });
+    return rows;
+  }
+  function write(r){
+    var e=r.e, win=e.ownerDocument.defaultView, P=e.tagName==='TEXTAREA'?win.HTMLTextAreaElement:e.tagName==='SELECT'?win.HTMLSelectElement:win.HTMLInputElement;
+    try{ if(e.inputmask) e.value=r.value; else Object.getOwnPropertyDescriptor(P.prototype,'value').set.call(e,r.value);
+      ['input','change','blur'].forEach(function(t){ e.dispatchEvent(new win.Event(t,{bubbles:t!=='blur'})); });
+      return e.tagName==='SELECT'?e.value===r.value:norm(e.value)===norm(r.value); }catch(x){ return false; }
+  }
+  var SAY={fill:['yazılacak','#79AAFF'],done:['yazıldı','#55C6A0'],failed:['yazılamadı, elle yaz','#E47D86'],you:['senin','#E1B56A'],missing:['eksik','#E1B56A'],unknown:['tanınmadı','#94A5BE'],kept:['dolu','#94A5BE']};
+  function list(rows){
+    var ul=mk('div',null,'margin-top:8px;border-top:1px solid #25364E',{'data-pfl':'rows'});
+    rows.forEach(function(r){ var w=SAY[r.state], d=mk('div',null,'padding:6px 0;border-bottom:1px solid #25364E',{'data-pfl-row':r.state});
+      d.appendChild(mk('div',r.label+(r.req?' *':''),'font-weight:600')); d.appendChild(mk('div',w[0]+(r.value?': '+(r.e.tagName==='SELECT'?txt(r.e.querySelector('option[value="'+r.value.replace(/["\\]/g,'\\$&')+'"]')):r.value):r.why?' — '+r.why:''),'color:'+w[1]+';white-space:pre-wrap')); ul.appendChild(d); });
+    return ul;
+  }
+  function tail(k){
+    if(k.job) box.appendChild(line('Başvurulan: '+k.job,false,{'data-pfl':'job'}));
+    box.appendChild(line('Bu işverenle önceki temas varsa PCC kartında yazar; buraya taşınmaz.',true,{'data-pfl':'earlier'}));
+    box.appendChild(line('Ekleyeceğin belgeler: '+((k.files||[]).join(', ')||'seçilmedi'),true,{'data-pfl':'files'}));
+  }
+  function preview(k){
+    var rows=scan(k), n=rows.filter(function(r){ return r.state==='fill'; }).length; head();
+    box.appendChild(line(n?n+' alan yazılacak. Henüz hiçbir şey yazılmadı.':'Bu sayfada yazılacak boş alan yok.',false,{'data-pfl':'count'}));
+    if(n) box.appendChild(btn('Bu alanları doldur',function(){ var bad=refuse(k); if(bad) return ask(bad); rows.forEach(function(r){ if(r.state==='fill') r.state=write(r)?'done':'failed'; }); result(k,rows); },true,{'data-pfl':'go'}));
+    box.appendChild(btn('Yeniden tara',function(){ preview(k); },false,{'data-pfl':'again'})); box.appendChild(btn('Kapat',shut)); box.appendChild(list(rows)); tail(k);
+  }
+  function result(k,rows){
+    var count=function(s){ return rows.filter(function(r){ return r.state===s; }).length; }, left=rows.filter(function(r){ return r.state!=='done'&&r.state!=='kept'; }).length; head();
+    box.appendChild(line('Doldurulan: '+count('done')+' · Sana kalan: '+left+(count('failed')?' · Yazılamayan: '+count('failed'):''),false,{'data-pfl':'sum'}));
+    box.appendChild(line('Gönderilmedi. Sayfadaki Submit / Gönder düğmesine yalnız sen basarsın.',false,{'data-pfl':'nosend'}));
+    box.appendChild(btn('Yeniden tara',function(){ preview(k); },false,{'data-pfl':'again'})); box.appendChild(btn('Panoyu temizle',function(){ if(W.navigator.clipboard) W.navigator.clipboard.writeText(' ').then(null,function(){}); W.__pccPortal=null; shut(); },false,{'data-pfl':'wipe'})); box.appendChild(btn('Kapat',shut)); box.appendChild(list(rows)); tail(k);
+  }
+  function ask(why){
+    head(); if(why) box.appendChild(mk('div',why,'margin-top:8px;color:#E1B56A',{role:'alert','data-pfl':'why'}));
+    box.appendChild(line('PCC\'de kopyaladığın paketi aşağıya yapıştır (Ctrl+V).'));
+    var t=mk('textarea',null,'width:100%;box-sizing:border-box;height:64px;margin-top:8px;border-radius:8px;border:1px solid #25364E;background:#142136;color:#EDF3FF;font:inherit;padding:8px',{'data-pfl':'paste','aria-label':'PCC doldurma paketi'});
+    t.addEventListener('input',function(){ var k=read(t.value), bad=refuse(k); if(bad) return ask(bad); W.__pccPortal=k; preview(k); });
+    box.appendChild(t); box.appendChild(btn('Kapat',shut)); setTimeout(function(){ t.focus(); },0);
+  }
+  root.appendChild(box); D.documentElement.appendChild(host);
+  if(W.__pccPortal&&!refuse(W.__pccPortal)) preview(W.__pccPortal); else ask('');
+}
+function pflBook(){ return 'javascript:'+encodeURIComponent('('+String(pflRun)+')();void 0'); }
+
+/* ---------- the PCC half ---------- */
+var PFL_KEY='x:portal', PFL_LIFE=30*60000;
+var PFL_ASK=[['first','Ad (pasaporttaki yazımla)','text'],['last','Soyad (pasaporttaki yazımla)','text'],['email','Başvuru e-postası','email'],['phone','Cep telefonu (+ ülke koduyla)','tel'],['dob','Doğum tarihi','date'],['nationality','Uyruk (İngilizce)','text'],['location','Yaşadığın yer (İngilizce)','text'],['country','İkamet ülkesi (İngilizce)','text']];
+/** Pure. '' = fine; else what is wrong with a value the owner typed. An empty value is not wrong, it is missing. */
+function pflBad(k,v){ v=String(v||'').trim(); if(!v) return ''; if(k==='email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'':'E-posta adresi geçersiz.';
+  if(k==='phone') return /^\+[\d ()-]+$/.test(v)&&/^\d{8,15}$/.test(v.replace(/\D/g,''))?'':'Telefonu + ve ülke koduyla yaz.'; if(k==='dob'){ var y=Number(v.slice(0,4)), now=new Date().getFullYear(); return /^\d{4}-\d\d-\d\d$/.test(v)&&y>now-80&&y<now-15?'':'Doğum tarihini kontrol et.'; } return ''; }
+/** Pure. The one site a package is made for; '' = this address is no portal. */
+function pflHost(u){ var x=null; try{ x=new URL(String(u||'')); }catch(e){} return x&&x.protocol==='https:'&&!/(^|\.)(t\.me|telegram\.(me|org)|mail\.google\.com)$/.test(x.hostname)?x.hostname.toLowerCase().replace(/^www\./,''):''; }
+/** Pure. What the checked papers say. Only a row the owner confirmed, with a known end date, not over, is used; the numbers of a passport or a seaman's book are never taken. */
+function pflCerts(docs){ var f={}, left=[];
+  cdRows(docs||[]).forEach(function(r){ var x=r.x; if(!r.ok){ left.push(r.label+': '+(!x?'belgelerde yok':x.level==='EXPIRED'?'süresi geçti':'henüz doğrulanmadı')); return; }
+    if(x.expiry==='DATE'&&x.expires) f[r.key+'.exp']=x.expires; if(x.issued) f[r.key+'.iss']=x.issued; if(x.issuer&&r.key!=='medical') f[r.key+'.by']=x.issuer; if(x.number&&!/^(passport|seaman|medical)$/.test(r.key)) f[r.key+'.no']=x.number; });
+  return {f:f,left:left}; }
+/** Pure. Rank and sea service from the profile the server sends (approved CV): [vessel · rank, employer · from – to · area]. */
+function pflService(profile){ var H=(profile&&profile.history)||[], part=function(h){ return String(h[0]).split(' · '); };
+  var now=H[0]&&/bugün/.test(H[0][1])?(part(H[0])[1]||'').split(' / ')[0]:'';
+  return {rank:now,summary:H.map(function(h){ var p=part(h); return (p[1]||'')+', '+p[0]+' ('+String(h[1]).replace('bugün','present').split(' · ').join(', ')+')'; }).join('\n')}; }
+/* Contact details stand in no server profile. They are read from the text already kept of the owner's confirmed passport and CV, and only offered: the owner sees each one in the card before anything is copied. */
+/** The confirmed, not outdated passport and CV papers. */
+function pflSources(docs){ return cdAll(docs||[]).filter(function(x){ return (x.type==='PASSPORT'||x.type==='CV')&&x.verify==='OWNER'&&x.file&&!/^(EXPIRED|UNREAD|NEWER)$/.test(x.level); }); }
+/** Pure. What the two machine lines of a passport say about its holder; nothing is taken from the rest of the page. A birth date counts only when its check digit is right. */
+function pflPass(lines){
+  var out={}, fix=function(x){ return x.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/B/g,'8').replace(/S/g,'5').replace(/Z/g,'2'); };
+  (lines||[]).forEach(function(t){
+    var s=ppFold(t).replace(/«/g,'<<').replace(/[^A-Z0-9<]/g,''), m;
+    if(/^P[A-Z<][A-Z]{3}[A-Z<]{12,}/.test(s)&&s.indexOf('<<')>0){ var N=s.slice(5).split('<<').map(function(x){ return x.replace(/</g,' ').trim(); }); if(N[0]&&N[1]){ out.last=N[0]; out.first=N[1]; } return; }
+    m=/^[A-Z0-9<]{9}[0-9OQDILBSZ]([A-Z<]{3})([0-9OQDILBSZ]{6})([0-9OQDILBSZ])[MFX<][0-9OQDILBSZ]{7}/.exec(s); if(!m) return;
+    var b=fix(m[2]); if(String(cdSum(b))!==fix(m[3])) return; var y=2000+Number(b.slice(0,2)); if(y>new Date().getFullYear()-15) y-=100;
+    var iso=ppIso(y,b.slice(2,4),b.slice(4,6)); if(iso) out.dob=iso; if(m[1]==='TUR') out.nationality='Turkish';
+  });
+  return out;
+}
+/** Pure. Mail addresses and numbers with a country code that stand in a CV, each once. A CV may name other people, so several are never chosen between. */
+function pflContact(lines){
+  var mail={}, tel={};
+  (lines||[]).forEach(function(t){
+    (String(t).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)||[]).forEach(function(x){ mail[x.toLowerCase()]=x.toLowerCase(); });
+    (String(t).match(/\+ ?\d[\d ().-]{6,18}\d/g)||[]).forEach(function(x){ var d=x.replace(/\D/g,''); if(d.length>=8&&d.length<=15) tel[d]=x.replace(/\./g,' ').replace(/^\+ /,'+').replace(/ +/g,' '); });
+  });
+  var all=function(o){ return Object.keys(o).map(function(k){ return o[k]; }); };
+  return {email:all(mail),phone:all(tel)};
+}
+/** -> { n: papers looked at, read: pages with kept text, pass, cv }. Only the kept text is asked for; no file is opened and nothing leaves the owner's own PCC. */
+function pflRead(docs){
+  var S=pflSources(docs).map(function(d){ return {d:d,refs:pgRefs(d.pages)||[[d.file,0]]}; }), ids={};
+  S.forEach(function(x){ x.refs.forEach(function(r){ ids[r[0]]=1; }); });
+  if(!S.length) return Promise.resolve({n:0,read:0,pass:{},cv:pflContact([])});
+  return callRead('api_careerTextGet',Object.keys(ids)).then(function(a){
+    if(!a||!a.ok) throw new Error((a&&a.error)||'Okunan yazı alınamadı.');
+    var read=0, lines=function(type){ return S.filter(function(x){ return x.d.type===type; }).reduce(function(L,x){
+      (a.pages||[]).forEach(function(p){ if(!x.refs.some(function(r){ return r[0]===p.file&&(!r[1]||r[1]===p.n); })) return; var j=null; try{ j=JSON.parse(p.lines); }catch(e){ return; } read++; (j.l||[]).forEach(function(l){ L.push(l[2].map(function(q){ return q[0]; }).join(' ')); }); });
+      return L; },[]); };
+    var pass=pflPass(lines('PASSPORT')), cv=pflContact(lines('CV'));
+    return {n:S.length,read:read,pass:pass,cv:cv};
+  });
+}
+/** Pure. Records of the same employer that already carry a contact: a second application is the owner's decision, made with this in view. */
+function pflEarlier(a,all){ var key=function(v){ var w=afParts(v).company.toLocaleLowerCase('en').split(/[^a-z0-9çğıöşü]+/).filter(Boolean); return w.slice(0,(w[0]||'').length<4?2:1).join(' '); }, me=key(a);
+  return (all||[]).filter(function(v){ return v&&!v.gone&&key(v)===me&&(v.lastContact||(v.portalTask&&v.portalTask.state==='DONE')||/^(SENT|REPLIED|FOLLOW_UP|INTERVIEW|ACKNOWLEDGED|WAIT_DUE|AUTO_REPLY)/.test(v.status||'')); }); }
+/* What may go along. The scripts of the portal can read the whole package, asked for or not: only the contact fields are chosen beforehand, every other group is the owner's own tick, each time anew. */
+var PFL_GRP=[['contact','İletişim: ad, soyad, e-posta, telefon, pozisyon',1],['person','Kişisel: doğum tarihi, uyruk, yaşadığın yer, ikamet ülkesi',0],['service','Rütbe ve deniz hizmeti',0],['certs','Doğrulanmış sertifikalar',0]];
+/** Pure. The group of a field; a field nobody put into a group counts as a certificate, so it never goes along unasked. */
+function pflGroup(k){ return /^(first|last|email|phone|position)$/.test(k)?'contact':/^(dob|nationality|location|country)$/.test(k)?'person':/^(rank|summary)$/.test(k)?'service':'certs'; }
+/** Pure. The package: one site, thirty minutes, only values that are there and whose group is chosen. Earlier contacts with the employer stay on the card of PCC. */
+function pflPack(url,values,job,files,now,groups){ var f={}; Object.keys(values).forEach(function(k){ var v=String(values[k]||'').trim(); if(v&&(groups||['contact']).indexOf(pflGroup(k))>=0) f[k]=v; }); return {v:1,host:pflHost(url),until:now+PFL_LIFE,job:job||'',files:files||[],f:f}; }
+function pflCopy(text){ var c=navigator.clipboard; return c&&c.writeText?c.writeText(text):Promise.reject(new Error('pano yok')); }
+function pflButton(a){ var url=afRoute(a).url; if(!pflHost(url)) return null; return el('button',{type:'button',class:'btn primary','data-pfl-open':a.id,onclick:function(){ pflOpen(a); }},['Formu doldur']); }
+function pflOpen(a){
+  var url=afRoute(a).url, host=el('div',{class:'af pm-dr','data-pfl-panel':a.id}); openDrawer2('Portal formunu doldur',afWhich(a)+' · '+pflHost(url),host);
+  host.appendChild(el('div',{class:'sm',role:'status',text:'Profil ve belgeler okunuyor…'}));
+  Promise.all([callRead('api_getCareerDocs'),lkLoad(PFL_KEY).catch(function(){ return null; })]).then(function(R){
+    if(!host.isConnected) return; var r=R[0]; if(!r||!r.ok) throw new Error((r&&r.error)||'Profil okunamadı.'); pflDraw(host,a,url,r,(R[1]&&R[1].data)||{});
+  }).catch(function(e){ if(!host.isConnected) return; host.textContent=''; host.appendChild(el('div',{class:'evx',role:'alert'},['Okunamadı: '+e.message+' Bu, bilgin yok demek değildir.'])); host.appendChild(el('button',{type:'button',class:'btn',onclick:function(){ pflOpen(a); }},['Yeniden dene'])); });
+}
+/** Puts what the confirmed papers say beside the typed fields: one clear value fills an empty box and says where it came from; anything else is a button the owner may press. */
+function pflOffer(docs,F,asked,note){
+  pflRead(docs).then(function(X){
+    if(!note.isConnected) return; var found=0;
+    var offer=function(k,list,from){ var i=F[k]; if(!list.length) return; found++; if(!i.value&&list.length===1){ i.value=list[0]; asked[k].appendChild(el('span',{class:'sm','data-pfl-from':k,text:from+' okundu, kontrol et.'})); return; }
+      list.filter(function(v){ return v.toLowerCase()!==i.value.trim().toLowerCase(); }).forEach(function(v){ asked[k].appendChild(el('button',{type:'button',class:'btn sm','data-pfl-use':k,onclick:function(e){ e.preventDefault(); i.value=v; }},[from+': '+v])); }); };
+    ['first','last','dob','nationality'].forEach(function(k){ offer(k,X.pass[k]?[X.pass[k]]:[],'Onaylı pasaporttan'); });
+    ['email','phone'].forEach(function(k){ offer(k,X.cv[k],'Onaylı CV\'den'); });
+    note.setAttribute('data-pfl-docs',found?'found':'none');
+    note.textContent=!X.n?'Onaylanmış pasaport veya CV yok; bilgileri sen yaz.':!X.read?'Onaylı pasaport/CV için kayıtlı okunmuş yazı yok; bilgileri sen yaz.':!found?'Onaylı belgelerde bu alanlar okunamadı; sen yaz.':'Belgeden okunanlar yalnız öneridir; göndermeden önce kontrol et.';
+  }).catch(function(e){ if(!note.isConnected) return; note.setAttribute('data-pfl-docs','fail'); note.textContent='Belge yazısı okunamadı ('+e.message+'); bilgileri sen yaz.'; });
+}
+function pflDraw(host,a,url,r,kept){
+  var C=pflCerts(r.docs), S=pflService(r.profile), F={}, files=[], P=afParts(a), all=careerAll(state.data||{}), E=pflEarlier(a,all);
+  var said=E.map(function(v){ return afParts(v).role+' — '+statLab(v.status)+(v.lastContact?', son temas '+finDate(v.lastContact):''); });
+  var field=function(k,label,type,value){ var css='display:block;width:100%;box-sizing:border-box;margin-top:4px', i=type==='area'?el('textarea',{rows:'4','data-pfl-in':k,style:css}):el('input',{type:type,'data-pfl-in':k,autocomplete:'off',style:css}); i.value=value||''; F[k]=i; return el('label',{style:'display:block;margin-top:8px'},[el('span',{class:'sm',text:label}),i]); };
+  host.textContent='';
+  if(E.length) host.appendChild(el('div',{class:'evx',role:'alert','data-pfl-earlier':String(E.length)},[el('b',{text:'Bu işverenle önceki temas var: '+E.length+' kayıt. İkinci başvuru açmadan bak.'})].concat(said.map(function(t){ return el('div',{class:'sm',text:t}); }))));
+  host.appendChild(el('h3',{text:'Senin yazdığın bilgiler'}));
+  host.appendChild(el('div',{class:'sm',text:'PCC tahmin etmez; boş bıraktığın alan portalda da boş kalır. Bu cihazda şifreli tutulur; 14 gün kullanılmazsa veya oturum kapanınca silinir.'}));
+  var asked={}; PFL_ASK.forEach(function(q){ asked[q[0]]=field(q[0],q[1],q[2],kept[q[0]]); host.appendChild(asked[q[0]]); });
+  var note=el('div',{class:'sm',role:'status','data-pfl-docs':'wait',text:'Onaylı pasaport ve CV yazısına bakılıyor…'}); host.appendChild(note); pflOffer(r.docs,F,asked,note);
+  host.appendChild(el('h3',{text:'Bu başvuru için'}));
+  host.appendChild(field('url','Formun adresi (form başka bir sitede açılıyorsa oradaki adresi yapıştır)','url',url));
+  host.appendChild(field('position','Başvurulan pozisyon (ilan yoksa boşalt)','text',P.role==='Pozisyon belirtilmemiş'?'':P.role));
+  host.appendChild(field('rank','Mevcut rütbe (onaylı CV)','text',S.rank));
+  host.appendChild(field('summary','Deniz hizmeti (onaylı CV, yalnız deneyim kutusuna)','area',S.summary));
+  host.appendChild(el('h3',{text:'Doğrulanmış belgelerden'}));
+  var keys=Object.keys(C.f); host.appendChild(keys.length?evKv(CD_NEED.map(function(n){ var v=keys.filter(function(k){ return k.indexOf(n[0]+'.')===0; }).map(function(k){ var x=C.f[k]; return ({no:'no ',exp:'bitiş ',iss:'veriliş ',by:''})[k.split('.')[1]]+(/^\d{4}-\d\d-\d\d$/.test(x)?finDate(x):x); }).join(' · '); return [n[1],v]; })):el('div',{class:'sm',text:'Doğrulanmış sertifika yok; sertifika alanları boş bırakılır.'}));
+  if(C.left.length) host.appendChild(el('div',{class:'sm','data-pfl-left':'1',text:'Kullanılmayanlar: '+C.left.join('; ')+'.'}));
+  var papers=cdAll(r.docs||[]).filter(function(d){ return !d.doc&&d.level!=='EXPIRED'&&d.verify==='OWNER'; });
+  host.appendChild(el('h3',{text:'Portala senin ekleyeceğin belgeler'}));
+  if(!papers.length) host.appendChild(el('div',{class:'sm',text:'Belgeler\'de onaylı dosya yok. CV dosyanı kendin seç.'}));
+  papers.forEach(function(d){ var c=el('input',{type:'checkbox','data-pfl-file':d.id}); c.checked=d.type==='CV'; files.push([c,d.name]); host.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;min-height:32px'},[c,el('span',{text:d.name})])); });
+  var G={}; host.appendChild(el('h3',{text:'Pakete girecek bilgiler'}));
+  host.appendChild(el('div',{class:'sm',text:'Portal sitesi, yapıştırılan paketin tamamını okuyabilir. Yalnız o adımda sorulanları seç; seçmediğin hiçbir değer kopyalanmaz.'}));
+  PFL_GRP.forEach(function(g){ var c=el('input',{type:'checkbox','data-pfl-grp':g[0]}); c.checked=!!g[2]; G[g[0]]=c; host.appendChild(el('label',{style:'display:flex;gap:8px;align-items:center;min-height:32px'},[c,el('span',{text:g[1]})])); });
+  var out=el('div',{role:'status','data-pfl-out':'1',style:'margin-top:8px'});
+  var go=el('button',{type:'button',class:'btn primary','data-pfl-copy':'1',onclick:function(){
+    var v={}, bad=''; Object.keys(F).forEach(function(k){ v[k]=F[k].value.trim(); bad=bad||pflBad(k,v[k]); }); var to=v.url; delete v.url; bad=bad||(pflHost(to)?'':'Formun adresini https:// ile yaz.'); out.textContent=''; if(bad){ out.appendChild(el('div',{class:'evx',role:'alert',text:bad})); return; }
+    var keep={}; PFL_ASK.forEach(function(q){ if(v[q[0]]) keep[q[0]]=v[q[0]]; }); lkSave(PFL_KEY,keep);
+    Object.keys(C.f).forEach(function(k){ v[k]=C.f[k]; });
+    var on=Object.keys(G).filter(function(g){ return G[g].checked; }); if(!on.length){ out.appendChild(el('div',{class:'evx',role:'alert',text:'Pakete girecek bir grup seç.'})); return; }
+    var k=pflPack(to,v,afWhich(a),files.filter(function(x){ return x[0].checked; }).map(function(x){ return x[1]; }),Date.now(),on), missing=PFL_ASK.filter(function(q){ return G[pflGroup(q[0])].checked&&!v[q[0]]; }).map(function(q){ return q[1]; });
+    pflCopy('PCCPORTAL1:'+JSON.stringify(k)).then(function(){
+      out.appendChild(el('div',{'data-pfl-ready':'1',text:'Paket kopyalandı ('+k.host+' için, 30 dakika). Portalı aç, orada "PCC Doldur" yer imine bas ve Ctrl+V yap.'}));
+      if(missing.length) out.appendChild(el('div',{class:'sm',text:'Eksik: '+missing.join(', ')+'.'}));
+      var link=afRouteLink(a); if(link) out.appendChild(el('div',{class:'afb'},[link]));
+    },function(){ out.appendChild(el('div',{class:'evx',role:'alert',text:'Panoya yazılamadı; tarayıcıda pano iznini kontrol edip yeniden dene.'})); });
+  }},['Onaylıyorum, paketi kopyala']);
+  var book=el('a',{href:pflBook(),class:'btn sm','data-pfl-book':'1',onclick:function(e){ e.preventDefault(); toast('Bu düğmeyi yer imleri çubuğuna sürükle (çubuk: Ctrl+Shift+B).'); }},['PCC Doldur']);
+  var raw=el('button',{type:'button',class:'btn sm','data-pfl-code':'1',onclick:function(){ pflCopy(pflBook()).then(function(){ toast('Yer imi kodu kopyalandı.','ok'); },function(){ toast('Kopyalanamadı.','err'); }); }},['Yer imi kodunu kopyala']);
+  host.appendChild(el('div',{class:'sm','data-pfl-who':'1',style:'margin-top:12px',text:'Otomatik: sayfada tanınan boş alanlar. Sende kalan: tanınmayan alanlar, dosya yükleme, onay kutuları, hesap açma, e-posta kodu, CAPTCHA ve Submit.'}));
+  host.appendChild(el('div',{class:'afb'},[go])); host.appendChild(out);
+  host.appendChild(el('h3',{text:'İlk kurulum (bir kez)'}));
+  host.appendChild(el('div',{class:'sm',text:'"PCC Doldur" düğmesini Chrome\'un yer imleri çubuğuna sürükle. Doldurma yalnız sen bu yer imine basıp onayladığında olur; başvuru gönderilmez.'}));
+  host.appendChild(el('div',{class:'afb'},[book,raw]));
+}
+PCCM.ok('61a-portal-fill');
 </script>
 <script data-mod="99-boot">
 'use strict';
